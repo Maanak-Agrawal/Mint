@@ -1,0 +1,82 @@
+cmake_minimum_required(VERSION 3.20)
+project(Mint C)
+set(CMAKE_C_STANDARD 17)
+
+# Mint core
+add_library(MintCore
+    src/core/time.c
+)
+
+target_include_directories(MintCore
+    PUBLIC headers/external
+    PRIVATE headers/internal
+)
+
+# Mint platform layer
+if (APPLE)
+    set(PLATFORM_SRC
+        src/platform/mac/mac_file.c
+        src/platform/mac/mac_time.c
+    )
+
+    find_library(COCOA Cocoa REQUIRED)
+    find_library(OPENGL OpenGL REQUIRED)
+
+elseif (WIN32)
+    set(PLATFORM_SRC
+        src/platform/windows/windows_file.c
+        src/platform/windows/windows_time.c
+    )
+
+elseif (UNIX)
+    set(PLATFORM_SRC
+        src/platform/linux/linux_file.c
+        src/platform/linux/linux_time.c
+    )
+
+endif()
+
+add_library(MintPlatform
+    ${PLATFORM_SRC}
+)
+
+# Dont expose anything through platform.
+target_include_directories(MintPlatform
+    PRIVATE headers/external
+    PRIVATE headers/internal
+)
+
+# In the future, renderer, physics, etc. would have their own library.
+#   ${COCOA}
+#   ${OPENGL}
+
+# Mint API libraries will go in here
+#[[
+target_link_libraries(Mint
+    PUBLIC
+    MintCore
+)
+#]]
+
+# Mint internals will go in here
+#[[
+target_link_libraries(Mint
+    PRIVATE
+    MintPlatform
+)
+#]]
+
+# Client code goes in here
+add_library(MintGame
+)
+
+add_executable(MintApp
+    src/client/main.c
+)
+
+target_link_libraries(MintApp
+#    Mint
+    MintPlatform
+    MintCore
+    MintGame
+)

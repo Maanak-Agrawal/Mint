@@ -1,0 +1,3 @@
+Bake logger into EVERYTHING.
+Basically, any time a function fails (something like an OS call) we should log data into a file. Itll be a bittt messy, but I still think it is very worth it.
+Similar to laravel.log (ask andy about what he thinks I should do)
