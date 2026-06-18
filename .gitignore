@@ -1,0 +1,76 @@
+# =========================
+# Build directories
+# =========================
+build/
+cmake-build-*/
+out/
+bin/
+lib/
+
+# Ninja / CMake artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# =========================
+# Compiler artifacts
+# =========================
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Precompiled headers
+*.gch
+*.pch
+
+# =========================
+# Debug / crash dumps
+# =========================
+*.log
+*.stackdump
+core.*
+*.dmp
+
+# =========================
+# IDE / editor (generic)
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+
+# Cursor / modern editors
+.cursor/
+.cursor-cache/
+*.cursor*
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# =========================
+# CMake user presets
+# =========================
+CMakeUserPresets.json
+CMakePresets.json.user
+
+# =========================
+# Environment / tooling
+# =========================
+.env
+.cache/
+.vcpkg/

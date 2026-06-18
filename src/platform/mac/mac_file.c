@@ -8,16 +8,16 @@ Mint_File_Handle file_open(const char* path, File_Mode mode)
     u32 flag;
     switch(mode)
     {
-        case File_Mode.READ:
+        case READ:
             flag = O_RDONLY;
             break;
-        case File_Mode.WRITE:
+        case WRITE:
             flag = O_WRONLY | O_CREAT | O_TRUNC;
             break;
-        case File_Mode.READ_WRITE:
+        case READ_WRITE:
             flag = O_RDWR | O_CREAT;
             break;
-        case File_Mode.WRITE_APPEND:
+        case WRITE_APPEND:
             flag = O_WRONLY | O_CREAT | O_APPEND;
             break;
     }

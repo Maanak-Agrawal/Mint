@@ -13,11 +13,11 @@ Mint_Time mint_now()
 
 f64 time_to_s(Mint_Time time)
 {
-    return (f64)time / 1'000'000'000.0;
+    return (f64)time / 1000000000.0;
 }
 
 f64 time_to_ms(Mint_Time time)
 {
-    return (f64)time / 1'000'000;
+    return (f64)time / 1000000;
 }
 

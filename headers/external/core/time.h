@@ -18,7 +18,7 @@ typedef struct  {
     i32 second;
 } Mint_Date_Time;
 
-void mint_time_initialize();
+void mint_time_init();
 
 /*
  *  Returns the current real world time (monotonic, like a gyro)

@@ -22,12 +22,12 @@ typedef struct
     b8 is_directory;
 } File_Info;
 
-typedef enum (
+typedef enum {
     READ,
     WRITE,
     READ_WRITE,
     WRITE_APPEND
-) File_Mode
+} File_Mode;
 
 /*
  *  Files created this way will be:

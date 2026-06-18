@@ -15,3 +15,5 @@ typedef float f32;
 typedef double f64;
 
 typedef u8 b8;
+#define false ((b8)(0))
+#define true ((b8)(1))

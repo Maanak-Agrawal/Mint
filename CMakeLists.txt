@@ -67,8 +67,10 @@ target_link_libraries(Mint
 #]]
 
 # Client code goes in here
+#[[
 add_library(MintGame
 )
+#]]
 
 add_executable(MintApp
     src/client/main.c
@@ -78,5 +80,5 @@ target_link_libraries(MintApp
 #    Mint
     MintPlatform
     MintCore
-    MintGame
+#   MintGame
 )
