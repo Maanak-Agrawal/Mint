@@ -1,5 +1,6 @@
 #pragma once
 #include"core/types.h"
+#include"core/time.h"
 
 /*
  *  This is here to lessen dependency on stdio
@@ -16,18 +17,24 @@ typedef struct
 {
     u64 size;
     // In absolute time
-    u64 last_write;
+    Mint_Time last_write;
 
     b8 exists;
     b8 is_directory;
 } File_Info;
 
 typedef enum {
-    READ,
-    WRITE,
-    READ_WRITE,
-    WRITE_APPEND
+    FILE_READ,
+    FILE_WRITE,
+    FILE_READ_WRITE,
+    FILE_WRITE_APPEND
 } File_Mode;
+
+typedef enum {
+    FILE_SEEK_END,
+    FILE_SEEK_BEGIN,
+    FILE_SEEK_CURRENT
+} File_Seek_Mode;
 
 /*
  *  Files created this way will be:
@@ -59,7 +66,22 @@ u64 file_write(Mint_File_Handle handle, const void* buffer, u64 size);
 void file_truncate(Mint_File_Handle handle);
 
 /*
- *  This cannot currently be written due to the lack of time platform.
+ *  Moves file cursor
+ */
+b8 file_seek(Mint_File_Handle handle, i64 offset, File_Seek_Mode mode);
+
+/*
+ *  Returns the current file cursor position
+ */
+u64 file_tell(Mint_File_Handle handle);
+
+/*
+ *  Returns the size of the file while maintaining cursor position.
+ */
+u64 file_size(Mint_File_Handle handle);
+
+/*
+ *   Returns a fully populated File_Info struct with information from whatever is at path.
  */
 File_Info file_info(const char* path);
 

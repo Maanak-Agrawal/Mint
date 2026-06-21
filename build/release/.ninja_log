@@ -1,7 +1,0 @@
-# ninja log v7
-0	63	1781753725662012046	CMakeFiles/MintCore.dir/src/core/time.c.o	8aab02bb8bb05f45
-0	63	1781753725662175713	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_file.c.o	1ab0004e1c7d0a88
-0	64	1781753725662391504	CMakeFiles/MintApp.dir/src/client/main.c.o	2b6719935cacd408
-0	66	1781753725662285921	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_time.c.o	b20b0e54287c2dd5
-63	91	1781753725725002776	libMintCore.a	d3eb214809c6119a
-66	92	1781753725728006529	libMintPlatform.a	a917f393cd73a810

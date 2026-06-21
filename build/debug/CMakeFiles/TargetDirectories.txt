@@ -1,5 +1,0 @@
-/Users/maanak-agrawal/Documents/Mint/build/debug/CMakeFiles/MintCore.dir
-/Users/maanak-agrawal/Documents/Mint/build/debug/CMakeFiles/MintPlatform.dir
-/Users/maanak-agrawal/Documents/Mint/build/debug/CMakeFiles/MintApp.dir
-/Users/maanak-agrawal/Documents/Mint/build/debug/CMakeFiles/edit_cache.dir
-/Users/maanak-agrawal/Documents/Mint/build/debug/CMakeFiles/rebuild_cache.dir

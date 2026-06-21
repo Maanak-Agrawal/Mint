@@ -8,16 +8,16 @@ Mint_File_Handle file_open(const char* path, File_Mode mode)
     u32 flag;
     switch(mode)
     {
-        case READ:
+        case FILE_READ:
             flag = O_RDONLY;
             break;
-        case WRITE:
+        case FILE_WRITE:
             flag = O_WRONLY | O_CREAT | O_TRUNC;
             break;
-        case READ_WRITE:
+        case FILE_READ_WRITE:
             flag = O_RDWR | O_CREAT;
             break;
-        case WRITE_APPEND:
+        case FILE_WRITE_APPEND:
             flag = O_WRONLY | O_CREAT | O_APPEND;
             break;
     }
@@ -92,3 +92,82 @@ void file_truncate(Mint_File_Handle handle)
     int fd = (int)(handle.handle);
     ftruncate(fd, 0);
 }
+
+
+b8 file_seek(Mint_File_Handle handle, i64 offset, File_Seek_Mode mode)
+{
+    if (!handle.valid)
+    {
+        return false;
+    }
+    int whence;
+
+    switch(mode)
+    {
+        case FILE_SEEK_END:
+            whence = SEEK_END;
+            break;
+        case FILE_SEEK_BEGIN:
+            whence = SEEK_SET;
+            break;
+        case FILE_SEEK_CURRENT:
+            whence = SEEK_CUR;
+            break;
+    }
+
+    int fd = (int)(handle.handle);
+    return lseek(fd, offset, whence) != -1;
+}
+
+u64 file_tell(Mint_File_Handle handle)
+{
+    if (!handle.valid)
+    {
+        return 0;
+    }
+
+    int fd = (int)(handle.handle);
+    off_t result = lseek(fd, 0, SEEK_CUR);
+
+    if (result == -1)
+    {
+        return 0;
+    }
+    return (u64)(result);
+}
+
+u64 file_size(Mint_File_Handle handle)
+{
+    if (!handle.valid)
+    {
+        return 0;
+    }
+    u64 current = file_tell(handle);
+
+    file_seek(handle, 0, FILE_SEEK_END);
+    u64 size = file_tell(handle);
+
+    file_seek(handle, current, FILE_SEEK_BEGIN);
+
+    return size;
+}
+
+File_Info file_info(const char* path)
+{
+    File_Info info = {0};
+
+    struct stat st;
+    if (stat(path, &st) != 0)
+    {
+        return info;
+    }
+
+    info.exists = true;
+    info.size = (u64)st.st_size;
+    info.is_directory = S_ISDIR(st.st_mode);
+
+    // Seconds since Unix epoch
+    info.last_write= (Mint_Time)st.st_mtimespec.tv_sec* 1000000000 +
+                (Mint_Time)st.st_mtimespec.tv_nsec;
+    return info;
+} 
