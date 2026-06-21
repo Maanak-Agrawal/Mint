@@ -54,6 +54,11 @@ u64 file_read(Mint_File_Handle handle, void* buffer, u64 size);
 u64 file_write(Mint_File_Handle handle, const void* buffer, u64 size);
 
 /*
+ *  Deletes all of the contents of the file.
+ */
+void file_truncate(Mint_File_Handle handle);
+
+/*
  *  This cannot currently be written due to the lack of time platform.
  */
 File_Info file_info(const char* path);

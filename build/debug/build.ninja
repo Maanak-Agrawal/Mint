@@ -58,6 +58,15 @@ build CMakeFiles/MintCore.dir/src/core/time.c.o: C_COMPILER__MintCore_unscanned_
   OBJECT_FILE_DIR = CMakeFiles/MintCore.dir/src/core
   TARGET_SUPPORT_DIR = CMakeFiles/MintCore.dir
 
+build CMakeFiles/MintCore.dir/src/core/logger.c.o: C_COMPILER__MintCore_unscanned_Debug /Users/maanak-agrawal/Documents/Mint/src/core/logger.c || cmake_object_order_depends_target_MintCore
+  CONFIG = Debug
+  DEP_FILE = CMakeFiles/MintCore.dir/src/core/logger.c.o.d
+  FLAGS = -g -std=gnu17 -arch arm64
+  INCLUDES = -I/Users/maanak-agrawal/Documents/Mint/headers/external -I/Users/maanak-agrawal/Documents/Mint/headers/internal
+  OBJECT_DIR = CMakeFiles/MintCore.dir
+  OBJECT_FILE_DIR = CMakeFiles/MintCore.dir/src/core
+  TARGET_SUPPORT_DIR = CMakeFiles/MintCore.dir
+
 
 # =============================================================================
 # Link build statements for STATIC_LIBRARY target MintCore
@@ -66,7 +75,7 @@ build CMakeFiles/MintCore.dir/src/core/time.c.o: C_COMPILER__MintCore_unscanned_
 #############################################
 # Link the static library libMintCore.a
 
-build libMintCore.a: C_STATIC_LIBRARY_LINKER__MintCore_Debug CMakeFiles/MintCore.dir/src/core/time.c.o
+build libMintCore.a: C_STATIC_LIBRARY_LINKER__MintCore_Debug CMakeFiles/MintCore.dir/src/core/time.c.o CMakeFiles/MintCore.dir/src/core/logger.c.o
   ARCH_FLAGS = -arch arm64
   CONFIG = Debug
   LANGUAGE_COMPILE_FLAGS = -g

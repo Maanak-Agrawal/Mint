@@ -81,3 +81,14 @@ u64 file_write(Mint_File_Handle handle, const void* buffer, u64 size)
     }
     return (u64)(bytes);
 }
+
+void file_truncate(Mint_File_Handle handle)
+{
+    if (!handle.valid)
+    {
+        return;
+    }
+
+    int fd = (int)(handle.handle);
+    ftruncate(fd, 0);
+}

@@ -5,11 +5,27 @@ set(CMAKE_C_STANDARD 17)
 # Mint core
 add_library(MintCore
     src/core/time.c
+    src/core/logger.c
 )
 
 target_include_directories(MintCore
     PUBLIC headers/external
     PRIVATE headers/internal
+)
+
+#[[
+    The idea with this is to have a list of all of the 'debug types'
+    Say we need to debug the ECS.
+    We add 'MINT_DEBUG_ECS'
+    Say we need to debug the renderer
+    We add 'MINT_DEBUG_RENDERER'
+    etc.
+    Now, this is going here for now. Once we expand beyond just core, itd go in the final linkage of Mint.
+    Keep a list of flags in the list at all times. If it is not being used, comment it out.
+    This keeps it low maintenance while still being efficient and useful.
+]]
+target_compile_definitions(MintCore PRIVATE
+
 )
 
 # Mint platform layer

@@ -1,15 +1,11 @@
 # ninja log v7
-1	44	1781754952747334408	CMakeFiles/MintCore.dir/src/core/time.c.o	4e9fc9ebd50b08b9
-44	75	1781754952791157342	libMintCore.a	d3eb214809c6119a
-1	45	1781754952747587909	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_time.c.o	c332913a709cb6a4
-1	58	1781754952747681076	CMakeFiles/MintApp.dir/src/client/main.c.o	45d2de951bac6758
-1	59	1781754952747485992	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_file.c.o	e3cedb6a0af01d7
-59	86	1781754952805918709	libMintPlatform.a	a917f393cd73a810
-86	118	1781754952832932312	MintApp	2efbef9f92e49e52
-1	36	1781754977671444795	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_file.c.o	e3cedb6a0af01d7
-0	39	1781754977671274544	CMakeFiles/MintCore.dir/src/core/time.c.o	4e9fc9ebd50b08b9
-1	46	1781754977671558795	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_time.c.o	c332913a709cb6a4
-1	54	1781754977671662754	CMakeFiles/MintApp.dir/src/client/main.c.o	45d2de951bac6758
-39	69	1781754977709520549	libMintCore.a	d3eb214809c6119a
-46	74	1781754977717309983	libMintPlatform.a	a917f393cd73a810
-74	105	1781754977745031588	MintApp	2efbef9f92e49e52
+1	166	1781839994143272390	CMakeFiles/MintCore.dir/src/core/time.c.o	4e9fc9ebd50b08b9
+29	57	1782024146425979038	libMintCore.a	9b234c2451e425a8
+1	166	1781839994143641934	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_time.c.o	c332913a709cb6a4
+1	27	1782024236665203242	CMakeFiles/MintApp.dir/src/client/main.c.o	45d2de951bac6758
+1	29	1782024146397917728	CMakeFiles/MintPlatform.dir/src/platform/mac/mac_file.c.o	e3cedb6a0af01d7
+29	57	1782024146425616914	libMintPlatform.a	a917f393cd73a810
+27	55	1782024236691423228	MintApp	2efbef9f92e49e52
+1	29	1782024146397758437	CMakeFiles/MintCore.dir/src/core/logger.c.o	4ddccba4ee52e95a
+0	27	1782024246132887435	CMakeFiles/MintApp.dir/src/client/main.c.o	45d2de951bac6758
+27	55	1782024246159134338	MintApp	2efbef9f92e49e52
