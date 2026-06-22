@@ -1,5 +1,14 @@
 #pragma once
 
+
+#if defined(MEMORY_DEBUG) || defined(DEBUG)
+    #define MEMORY_LOG(...) do { mint_log(__VA_ARGS__); } while(0)
+
+#else
+    #define MEMORY_LOG(...) do { } while(0)
+
+#endif
+
 void mint_logger_init();
 void mint_logger_shutdown();
 

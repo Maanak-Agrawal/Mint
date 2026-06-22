@@ -11,6 +11,7 @@ void mint_logger_init()
 {
     g_mint_log = file_open("data/logs/mint.log", FILE_READ_WRITE);
     file_truncate(g_mint_log);
+    mint_log("Initialized Logger");
 }
 
 void mint_logger_shutdown()
@@ -235,6 +236,13 @@ void mint_log(const char* format, ...)
             }
             cur+=length;
         }
+        else if (*format == '\t')
+        {
+            for (u8 i = 0; i < 6; i++)
+            {
+                buffer[cur++] = '\t';
+            }
+        }
         else
         {
             buffer[cur] = *format;
@@ -243,6 +251,8 @@ void mint_log(const char* format, ...)
         format++;
     }
 
+    // add a new line at the very end:
+    buffer[cur++] = '\n';
     file_write(g_mint_log, (void*)(buffer), cur); 
 
     va_end(args);

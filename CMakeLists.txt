@@ -6,6 +6,7 @@ set(CMAKE_C_STANDARD 17)
 add_library(MintCore
     src/core/time.c
     src/core/logger.c
+    src/allocators/arena.c
 )
 
 target_include_directories(MintCore
@@ -25,7 +26,8 @@ target_include_directories(MintCore
     This keeps it low maintenance while still being efficient and useful.
 ]]
 target_compile_definitions(MintCore PRIVATE
-
+    # DEBUG
+    MEMORY_DEBUG
 )
 
 # Mint platform layer
