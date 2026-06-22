@@ -33,6 +33,7 @@ if (APPLE)
     set(PLATFORM_SRC
         src/platform/mac/mac_file.c
         src/platform/mac/mac_time.c
+        src/platform/mac/mac_virtual_memory.c
     )
 
     find_library(COCOA Cocoa REQUIRED)

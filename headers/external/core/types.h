@@ -1,6 +1,6 @@
 #pragma once
 #include<stdint.h>
- 
+
 typedef uint64_t u64;
 typedef uint32_t u32;
 typedef uint16_t u16;
@@ -17,3 +17,7 @@ typedef double f64;
 typedef u8 b8;
 #define false ((b8)(0))
 #define true ((b8)(1))
+
+#ifndef NULL
+#define NULL (void*)(0)
+#endif
