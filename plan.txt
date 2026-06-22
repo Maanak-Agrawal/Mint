@@ -1,0 +1,15 @@
+Implemented:
+- File platform
+- Time platform
+- Virtual Memory platform
+
+Todo:
+- Malloc independent Allocators (arena)
+- String (add log support)
+- Dynamic Array
+
+Roadmap:
+- Allocators
+- Containers
+- Window platform
+- Scene/Renderer
