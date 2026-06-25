@@ -1,6 +1,7 @@
 #include <stdalign.h>
 #include<string.h>
 #include"core/logger.h"
+#include "core/memory.h"
 #include"core/virtual_memory.h"
 #include"allocators/arena.h"
 
@@ -54,27 +55,28 @@ void arena_destroy(Arena *arena)
     vm_release(arena, arena->reserved);
 }
 
-u8* arena_push(Arena* arena, u64 size, b8 zerod)
+u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags flags)
 {
-    MEMORY_LOG("Arena %p allocating %u bytes (%u zerod)", arena, size, zerod);
-    u64 pos_aligned = ALIGN(arena->pos, ARENA_ALIGN);
-    u64 new_pos = pos_aligned + size;
+    MEMORY_LOG("Arena %p allocating %u bytes with flags %u", arena, size, flags);
+    // Change in position that is aligned properly
+    u64 pos_aligned = ALIGN_UP(arena->pos, alignment);
+    u64 new_pos = arena->pos + pos_aligned;
 
-    // Not enough memory in arena
+    // Tried allocating past available memory
     if (new_pos > arena->reserved)
     {
         MEMORY_LOG("Arena %p attempted to allocate to: %p bytes when only %p bytes are reserved", arena, new_pos, arena->reserved);
         return NULL;
     }
- 
-    // More allocation necessary
+
+    // More pages needed
     if (new_pos > arena->commit_pos)
     {
-        // get new page:
-        u64 new_commit_pos = new_pos + arena->commit_size - 1;
+        u64 new_commit_pos = new_pos + arena->commit_pos + 1;
         new_commit_pos -= (new_commit_pos % arena->commit_size);
-        // cap to reserve size:
-        new_commit_pos = MIN(new_commit_pos, arena->reserved);
+
+        // cap:
+        new_commit_pos = MIN(new_commit_pos, arena->commit_size);
 
         u8* page = (u8*)(arena) + arena->commit_pos;
         u64 commit_size = new_commit_pos - arena->commit_pos;
@@ -93,7 +95,8 @@ u8* arena_push(Arena* arena, u64 size, b8 zerod)
 
     u8* memory = (u8*)(arena) + pos_aligned;
 
-    if (zerod)
+    // parse flags
+    if (flags & MINT_ALLOCATION_ZERO)
     {
         memset(memory, 0, size);
     }
@@ -101,6 +104,7 @@ u8* arena_push(Arena* arena, u64 size, b8 zerod)
     MEMORY_LOG("Arena %p returned memory from %p - %p", arena, pos_aligned, arena->pos);
     return memory;
 }
+
 
 void arena_pop(Arena* arena, u64 pos)
 {

@@ -1,5 +1,6 @@
 #pragma once
 #include"core/types.h"
+#include"core/memory.h"
 
 typedef struct Arena Arena;
 
@@ -15,8 +16,9 @@ void arena_destroy(Arena* arena);
 
 /*
  *  Allocates memory on an arena
+ *  Assumes that alignment is an accurate measurement passed from alignof(...)
  */
-u8* arena_push(Arena* arena, u64 size, b8 zerod);
+u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags flags);
 
 /*
  *  Deallocates memory back by specified pos
