@@ -1,10 +1,23 @@
 #pragma once
+#include "core/memory.h"
 #include"core/types.h"
 
 // Defines a generic container for allocators using function pointers
 
-typedef void*(*allocate_fn)(void* allocator, u64 size, b8 zerod) ;
+#define allocate(generic_allocator, T, flags) ((T*)generic_allocate((generic_allocator), sizeof(T), alignof(T), (flags)))
+#define allocate_n(generic_allocator, T, n, flags) ((T*)generic_allocate((generic_allocator), sizeof(T) * (n), alignof(T), (flags)))
 
+typedef u8*(*allocate_fn)(void* allocator, u64 size, u64 alignment, Mint_Allocation_Flags flags);
+// typedef void(*free_fn)(void* allocator, u8* memory);
+
+// This is basically just a wrapper around allocators. This allows systems to behave in allocator agnostic ways.
+// e.g. we can pass in an arena/pool into an ECS, and (assuming everything works cleanly with the pool block size), itd just use the memory without worrying about where it comes frm.
+// Mostly here for convenience (and containers).
 typedef struct {
-    u8* (allocatefn)
+    void* ctx;
+    allocate_fn alloc;
 } Generic_Allocator;
+
+
+void* generic_allocate(Generic_Allocator* allocator, u64 size, u64 alignment, Mint_Allocation_Flags flags);
+

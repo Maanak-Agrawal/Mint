@@ -2,6 +2,8 @@
 #include"core/types.h"
 #include"core/memory.h"
 
+#define arallocate(arena, T, flags) ((T*)arena_alloc(arena, sizeof(T), alignof(T), (flags)))
+#define arallocate_n(arena, T, n, flags) ((T*)generic_allocate(arena, sizeof(T) * (n), alignof(T), (flags)))
 typedef struct Arena Arena;
 
 /*
@@ -35,3 +37,8 @@ void arena_popto(Arena* arena, u64 pos);
  */
 void arena_clear(Arena* arena);
 
+// Generic allocation conversions:
+static u8* arena_generic_alloc(void* allocator, u64 size, u64 alignment, Mint_Allocation_Flags flags)
+{
+    return arena_alloc( (Arena*)allocator, size, alignment, flags);
+}
