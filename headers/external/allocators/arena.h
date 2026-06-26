@@ -3,7 +3,7 @@
 #include"core/memory.h"
 
 #define arallocate(arena, T, flags) ((T*)arena_alloc(arena, sizeof(T), alignof(T), (flags)))
-#define arallocate_n(arena, T, n, flags) ((T*)generic_allocate(arena, sizeof(T) * (n), alignof(T), (flags)))
+#define arallocate_n(arena, T, n, flags) ((T*)arena_alloc(arena, sizeof(T) * (n), alignof(T), (flags)))
 typedef struct Arena Arena;
 
 /*

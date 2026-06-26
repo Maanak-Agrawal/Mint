@@ -17,7 +17,7 @@ struct Arena
 #define ALIGN(n, p) (((u64)(n) + ((u64)(p)-1)) & (~((u64)(p) - 1)))
 #define ARENA_ALIGN (sizeof(void*))
 #define ARENA_BASE_POS (sizeof(Arena))
-#define MIN(x, y) ((x) > (y) ? (x) : (y))
+#define MIN(x, y) ((x) < (y) ? (x) : (y))
 
 Arena* arena_create(u64 reserve_size, u64 commit_size)
 {
@@ -60,7 +60,7 @@ u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags fla
     MEMORY_LOG("Arena %p allocating %u bytes with flags %u", arena, size, flags);
     // Change in position that is aligned properly
     u64 pos_aligned = ALIGN_UP(arena->pos, alignment);
-    u64 new_pos = arena->pos + pos_aligned;
+    u64 new_pos = pos_aligned + size;
 
     // Tried allocating past available memory
     if (new_pos > arena->reserved)
@@ -89,6 +89,7 @@ u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags fla
         }
 
         MEMORY_LOG("Arena %p committed a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
+        arena->commit_pos = new_commit_pos;
     }
 
     arena->pos = new_pos;

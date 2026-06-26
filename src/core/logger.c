@@ -81,7 +81,7 @@ u8 float_str(char* buffer, f64 val)
     buffer[index++] = '.';
 
     char temp[6];
-    for (u8 i = 5; i >= 0; i--)
+    for (u8 i = 6; i > 0; i--)
     {
         temp[i] = (char)('0'+(decimal%10));
         decimal /= 10;
@@ -190,7 +190,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
 void mint_log(const char* format, ...)
 {
     // make a big buffer for the end string:
-    char buffer[4096<<2];
+    char buffer[4 * (1 << 10)];
     u64 cur = 0; // Current index we are at in the buffer
     char temp[32]; // temp buffer passed into str functions
     u8 length; // Length of generated string
@@ -225,7 +225,10 @@ void mint_log(const char* format, ...)
                     break;
                 case 'p':
                 case 'h':
-                    length = hex_str(temp, va_arg(args, u64));
+                    length = hex_str(temp, va_arg(args, void*));
+                    break;
+                default:
+                    length = 0;
                     break;
             }
 

@@ -23,6 +23,7 @@ int main()
     arena_clear(arena);
     idk = allocate(&allocator, u64, MINT_ALLOCATION_NONE);
     mint_log("%u", *idk);
+    idk = allocate_n(&allocator, u64, 10, MINT_ALLOCATION_NONE);
 
     arena_destroy(arena);
     mint_logger_shutdown();
