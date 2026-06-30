@@ -30,7 +30,7 @@ target_include_directories(MintCore
 ]]
 target_compile_definitions(MintCore PRIVATE
     # DEBUG
-    MEMORY_DEBUG
+    # MEMORY_DEBUG
 )
 
 # Mint platform layer
