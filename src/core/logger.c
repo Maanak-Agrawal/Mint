@@ -1,4 +1,5 @@
 #include<stdarg.h>
+#include <stdint.h>
 #include<string.h>
 #include"core/time.h"
 #include"core/types.h"
@@ -148,6 +149,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     cur += length;
     buffer[cur++] = '-';
     length = uint_str(temp_buff, (u64)date.month);
+    if (length == 1) { buffer[cur++] = '0'; }
     for (u8 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
@@ -155,6 +157,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     cur += length;
     buffer[cur++] = '-';
     length = uint_str(temp_buff, (u64)date.day);
+    if (length == 1) { buffer[cur++] = '0'; }
     for (u8 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
@@ -163,6 +166,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     buffer[cur++] = ' ';
 
     length = uint_str(temp_buff, (u64)date.hour);
+    if (length == 1) { buffer[cur++] = '0'; }
     for (u8 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
@@ -170,6 +174,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     cur += length;
     buffer[cur++] = ':';
     length = uint_str(temp_buff, (u64)date.minute);
+    if (length == 1) { buffer[cur++] = '0'; }
     for (u8 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
@@ -177,6 +182,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     cur += length;
     buffer[cur++] = ':';
     length = uint_str(temp_buff, (u64)date.second);
+    if (length == 1) { buffer[cur++] = '0'; }
     for (u8 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
@@ -224,6 +230,11 @@ void mint_log(const char* format, ...)
                     length = float_str(temp, va_arg(args, f64));
                     break;
                 case 'p':
+                {
+                    void* ptr = va_arg(args, void*);
+                    length = hex_str(temp, (uintptr_t)(ptr));
+                    break;
+                }
                 case 'h':
                     length = hex_str(temp, va_arg(args, u64)); 
                     break;
