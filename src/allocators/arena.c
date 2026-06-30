@@ -14,15 +14,14 @@ struct Arena
     u64 commit_pos;
 };
 
-#define ALIGN(n, p) (((u64)(n) + ((u64)(p)-1)) & (~((u64)(p) - 1)))
 #define ARENA_ALIGN (sizeof(void*))
 #define ARENA_BASE_POS (sizeof(Arena))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
 Arena* arena_create(u64 reserve_size, u64 commit_size)
 {
-    reserve_size = ALIGN(reserve_size, ARENA_ALIGN);
-    commit_size = ALIGN(commit_size, ARENA_ALIGN);
+    reserve_size = ALIGN_UP(reserve_size, ARENA_ALIGN);
+    commit_size = ALIGN_UP(commit_size, ARENA_ALIGN);
 
     // reserve memory
     Arena* arena = vm_reserve(reserve_size).data;

@@ -13,3 +13,7 @@ Roadmap:
 - Containers
 - Window platform
 - Scene/Renderer
+
+
+Improvements:
+- Freelist supporting arbitrary alignments

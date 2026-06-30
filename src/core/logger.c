@@ -146,14 +146,14 @@ u8 date_str(char* buffer, Mint_Date_Time date)
         buffer[cur + i] = temp_buff[i];
     }
     cur += length;
-    buffer[cur++] = '/';
+    buffer[cur++] = '-';
     length = uint_str(temp_buff, (u64)date.month);
     for (u8 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
     }
     cur += length;
-    buffer[cur++] = '/';
+    buffer[cur++] = '-';
     length = uint_str(temp_buff, (u64)date.day);
     for (u8 i = 0; i < length; i++)
     {
@@ -225,7 +225,7 @@ void mint_log(const char* format, ...)
                     break;
                 case 'p':
                 case 'h':
-                    length = hex_str(temp, va_arg(args, void*));
+                    length = hex_str(temp, va_arg(args, u64)); 
                     break;
                 default:
                     length = 0;

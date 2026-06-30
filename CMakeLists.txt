@@ -7,6 +7,7 @@ add_library(MintCore
     src/core/time.c
     src/core/logger.c
     src/allocators/arena.c
+    src/allocators/freelist.c
     src/allocators/generic_allocator.c
 )
 
@@ -28,7 +29,7 @@ target_include_directories(MintCore
 ]]
 target_compile_definitions(MintCore PRIVATE
     # DEBUG
-    # MEMORY_DEBUG
+    MEMORY_DEBUG
 )
 
 # Mint platform layer
