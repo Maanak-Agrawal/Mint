@@ -6,6 +6,7 @@ set(CMAKE_C_STANDARD 17)
 add_library(MintCore
     src/core/time.c
     src/core/logger.c
+    src/core/memory_context.c
     src/allocators/arena.c
     src/allocators/freelist.c
     src/allocators/generic_allocator.c
