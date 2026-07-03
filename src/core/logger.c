@@ -136,6 +136,13 @@ u8 hex_str(char* buffer, u64 hex)
     return 18;
 }
 
+u8 char_str(char* buffer, char* chars)
+{
+    u8 length = strlen(chars);
+    memcpy(buffer, chars, length);
+    return length;
+}
+
 u8 date_str(char* buffer, Mint_Date_Time date)
 {
     char temp_buff[8];
@@ -238,6 +245,9 @@ void mint_log(const char* format, ...)
                 case 'h':
                     length = hex_str(temp, va_arg(args, u64)); 
                     break;
+                case 'c':
+                    length = char_str(temp, va_arg(args, char*));
+                    break;
                 default:
                     length = 0;
                     break;
@@ -248,7 +258,7 @@ void mint_log(const char* format, ...)
             {
                 buffer[cur + i] = temp[i];
             }
-            cur+=length;
+            cur += length;
         }
         else if (*format == '\t')
         {
