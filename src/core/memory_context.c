@@ -5,6 +5,8 @@
 #include"core/logger.h"
 #include <stdlib.h>
 
+Memory_Context memory_context;
+
 void mint_memory_context_init()
 {
     mint_log("Initializing Memory_Context with 1 GB persistent_arena, 15 MB scratch_arena, and 2 GB persistent_heap");

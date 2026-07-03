@@ -1,5 +1,6 @@
 #include"data_structures/array.h"
 #include"allocators/freelist.h"
+#include"core/logger.h"
 #include"core/memory.h"
 #include<string.h>
 
@@ -21,18 +22,60 @@ struct Array
 #define capacity_multiplier 2
 #define element_size(arr) (arr->mode == Array_Reference ? sizeof(void*) : arr->data_size)
 
+static const char* array_mode_str(Array_Mode mode)
+{
+    switch (mode)
+    {
+        case Array_Value: return "Value";
+        case Array_Reference: return "Reference";
+        default: return "Unknown";
+    }
+}
+
 
 Array* array_create(const u64 data_size, const u64 data_alignment, const u64 capacity, const Array_Mode mode, Freelist* heap)
 {
+    DATA_STRUCTURE_LOG(
+        "Creating array on heap %p\n"
+        "\tMode: %c\n"
+        "\tData size: %u\n"
+        "\tData alignment: %u\n"
+        "\tInitial capacity: %u",
+        heap, array_mode_str(mode), data_size, data_alignment, capacity
+    );
+
     Array* arr = flallocate(heap, Array, MINT_ALLOCATION_NONE);
+    if (arr == NULL)
+    {
+        DATA_STRUCTURE_LOG("Failed to allocate Array header on heap %p", heap);
+        return NULL;
+    }
+
     arr->data_alignment = data_alignment;
     arr->data_size = data_size;
     arr->heap = heap;
     arr->mode = mode;
     arr->capacity = capacity;
     arr->length = 0;
-    u64 element_size = element_size(arr);
-    arr->data = freelist_alloc(heap, capacity* element_size, data_alignment, MINT_ALLOCATION_ZERO);
+    u64 elem_size = element_size(arr);
+    arr->data = freelist_alloc(heap, capacity * elem_size, data_alignment, MINT_ALLOCATION_ZERO);
+    if (arr->data == NULL)
+    {
+        DATA_STRUCTURE_LOG(
+            "Array %p failed to allocate data buffer (%u elements, %u bytes each)",
+            arr, capacity, elem_size
+        );
+        freelist_free(heap, (b8*)arr);
+        return NULL;
+    }
+
+    DATA_STRUCTURE_LOG(
+        "Array %p initialized\n"
+        "\tData buffer at %p\n"
+        "\tCapacity: %u\n"
+        "\tLength: %u",
+        arr, arr->data, arr->capacity, arr->length
+    );
 
     return arr;
 }
@@ -41,11 +84,20 @@ void array_destroy(Array* array)
 {
     if (array == NULL)
     {
+        DATA_STRUCTURE_LOG("array_destroy called with NULL array");
         return;
     }
 
+    DATA_STRUCTURE_LOG(
+        "Destroying array %p\n"
+        "\tData buffer at %p\n"
+        "\tLength: %u\n"
+        "\tCapacity: %u",
+        array, array->data, array->length, array->capacity
+    );
+
     Freelist* heap = array->heap;
-    array_clear(array); // zero out array to make issues incredibly obvious.
+    array_clear(array);
     freelist_free(heap, (b8*)array->data);
     freelist_free(heap, (b8*)array);
 }
@@ -54,14 +106,35 @@ void array_push(Array* array, const void* data)
 {
     if (array == NULL || data == NULL)
     {
+        DATA_STRUCTURE_LOG(
+            "array_push failed: array=%p data=%p",
+            array, data
+        );
         return;
     }
 
     if (array->length >= array->capacity)
     {
-        u64 element_size = element_size(array);
-        array->data = freelist_realloc(array->heap, array->data, array->capacity * element_size, array->capacity * capacity_multiplier * element_size, array->data_alignment, MINT_ALLOCATION_ZERO);
-        array->capacity *= capacity_multiplier;
+        u64 old_capacity = array->capacity;
+        u64 new_capacity = old_capacity * capacity_multiplier;
+        u64 elem_size = element_size(array);
+        void* old_data = array->data;
+        array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
+        if (array->data == NULL)
+        {
+            DATA_STRUCTURE_LOG(
+                "Array %p failed to grow from capacity %u to %u during push",
+                array, old_capacity, new_capacity
+            );
+            return;
+        }
+
+        array->capacity = new_capacity;
+        DATA_STRUCTURE_LOG(
+            "Array %p grew from capacity %u to %u during push\n"
+            "\tData reallocated %p -> %p",
+            array, old_capacity, new_capacity, old_data, array->data
+        );
     }
 
     if (array->mode == Array_Reference)
@@ -80,21 +153,42 @@ void array_insert(Array* array, const void* data, const u64 index)
 {
     if (array == NULL || data == NULL || index > array->length)
     {
+        DATA_STRUCTURE_LOG(
+            "array_insert failed: array=%p data=%p index=%u length=%u",
+            array, data, index, array != NULL ? array->length : 0
+        );
         return;
     }
 
     if (array->length >= array->capacity)
     {
-        u64 element_size = element_size(array);
-        array->data = freelist_realloc(array->heap, array->data, array->capacity * element_size, array->capacity * capacity_multiplier * element_size, array->data_alignment, MINT_ALLOCATION_ZERO);
-        array->capacity *= capacity_multiplier;
+        u64 old_capacity = array->capacity;
+        u64 new_capacity = old_capacity * capacity_multiplier;
+        u64 elem_size = element_size(array);
+        void* old_data = array->data;
+        array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
+        if (array->data == NULL)
+        {
+            DATA_STRUCTURE_LOG(
+                "Array %p failed to grow from capacity %u to %u during insert",
+                array, old_capacity, new_capacity
+            );
+            return;
+        }
+
+        array->capacity = new_capacity;
+        DATA_STRUCTURE_LOG(
+            "Array %p grew from capacity %u to %u during insert\n"
+            "\tData reallocated %p -> %p",
+            array, old_capacity, new_capacity, old_data, array->data
+        );
     }
 
     u8* arr_data = (u8*)(array->data);
-    u32 element_size = element_size(array);
-    u64 size = ((array->length - index) * element_size); 
-    void* start = arr_data + index * element_size;
-    void* to = arr_data + (index + 1) * element_size;
+    u32 elem_size = element_size(array);
+    u64 size = ((array->length - index) * elem_size); 
+    void* start = arr_data + index * elem_size;
+    void* to = arr_data + (index + 1) * elem_size;
     memmove(to, start, size);
 
     if (array->mode == Array_Reference)
@@ -113,6 +207,10 @@ void array_set(Array* array, const void* data, const u64 index)
 {
     if (array == NULL || data == NULL || index >= array->length)
     {
+        DATA_STRUCTURE_LOG(
+            "array_set failed: array=%p data=%p index=%u length=%u",
+            array, data, index, array != NULL ? array->length : 0
+        );
         return;
     }
 
@@ -131,23 +229,34 @@ void array_clear(Array *array)
 {
     if (array == NULL)
     {
+        DATA_STRUCTURE_LOG("array_clear called with NULL array");
         return;
     }
 
+    u64 cleared_length = array->length;
     memset(array->data, 0, element_size(array) * array->length);
     array->length = 0;
+
+    DATA_STRUCTURE_LOG(
+        "Array %p cleared %u elements (length now 0, capacity %u)",
+        array, cleared_length, array->capacity
+    );
 }
 
 b8 array_pop(Array* array, void* out)
 {
     if (array == NULL || array->length == 0)
     {
+        DATA_STRUCTURE_LOG(
+            "array_pop failed: array=%p length=%u",
+            array, array != NULL ? array->length : 0
+        );
         return false;
     }
 
     b8 popped = false;
-    u32 element_size = element_size(array);
-    u8* location = (u8*)(array->data) + (array->length - 1) * element_size;
+    u32 elem_size = element_size(array);
+    u8* location = (u8*)(array->data) + (array->length - 1) * elem_size;
     if (out != NULL)
     {
         popped = true;
@@ -161,7 +270,7 @@ b8 array_pop(Array* array, void* out)
         }
     }
 
-    memset(location, 0, element_size);
+    memset(location, 0, elem_size);
     array->length--;
     return popped;
 }
@@ -170,10 +279,14 @@ void array_remove(Array* array, const u64 index, void* out)
 {
     if (array == NULL || index >= array->length)
     {
+        DATA_STRUCTURE_LOG(
+            "array_remove failed: array=%p index=%u length=%u",
+            array, index, array != NULL ? array->length : 0
+        );
         return;
     }
 
-    u32 element_size = element_size(array);
+    u32 elem_size = element_size(array);
     if (out != NULL)
     {
         if (array->mode == Array_Reference)
@@ -182,17 +295,17 @@ void array_remove(Array* array, const u64 index, void* out)
         }
         else if (array->mode == Array_Value)
         {
-            u8* location = (u8*)(array->data) + index * element_size;
+            u8* location = (u8*)(array->data) + index * elem_size;
             memcpy(out, location, array->data_size);
         }
     }
 
     b8* data = (b8*)(array->data);
-    u64 move_amount = (array->length - index - 1) * element_size;
-    void* dest = data + element_size * index;
-    void* start = data + element_size * (index + 1);
+    u64 move_amount = (array->length - index - 1) * elem_size;
+    void* dest = data + elem_size * index;
+    void* start = data + elem_size * (index + 1);
     memmove(dest, start, move_amount);
-    memset(data + (array->length - 1) * element_size, 0, element_size);
+    memset(data + (array->length - 1) * elem_size, 0, elem_size);
     array->length--;
 }
 
@@ -200,11 +313,15 @@ void array_swap_remove(Array* array, const u64 index, void* out)
 {
     if (array == NULL || index >= array->length)
     {
+        DATA_STRUCTURE_LOG(
+            "array_swap_remove failed: array=%p index=%u length=%u",
+            array, index, array != NULL ? array->length : 0
+        );
         return;
     }
 
-    u32 element_size = element_size(array);
-    u8* location = (u8*)(array->data) + index * element_size;
+    u32 elem_size = element_size(array);
+    u8* location = (u8*)(array->data) + index * elem_size;
     if (out != NULL)
     {
         if (array->mode == Array_Reference)
@@ -218,9 +335,9 @@ void array_swap_remove(Array* array, const u64 index, void* out)
         }
     }
 
-    void* end = (b8*)(array->data) + (array->length - 1) * element_size;
-    memcpy(location, end, element_size);
-    memset(end, 0, element_size);
+    void* end = (b8*)(array->data) + (array->length - 1) * elem_size;
+    memcpy(location, end, elem_size);
+    memset(end, 0, elem_size);
     array->length--;
 }
 
@@ -228,6 +345,10 @@ void* array_get(Array* array, const u64 index)
 {
     if (array == NULL || index >= array->length)
     {
+        DATA_STRUCTURE_LOG(
+            "array_get failed: array=%p index=%u length=%u",
+            array, index, array != NULL ? array->length : 0
+        );
         return NULL;
     }
 
@@ -263,6 +384,7 @@ u64 array_index_of(Array* array, const void* data)
 {
     if (array == NULL || data == NULL)
     {
+        DATA_STRUCTURE_LOG("array_index_of failed: array=%p data=%p", array, data);
         return -1;
     }
 
@@ -294,11 +416,34 @@ u64 array_index_of(Array* array, const void* data)
 
 void array_reserve(Array* array, u64 capacity)
 {
-    if (array == NULL || capacity <= array->capacity)
+    if (array == NULL)
+    {
+        DATA_STRUCTURE_LOG("array_reserve called with NULL array");
+        return;
+    }
+
+    if (capacity <= array->capacity)
     {
         return;
     }
-    u64 element_size = element_size(array);
-    array->data = freelist_realloc(array->heap, array->data, array->capacity * element_size, capacity * element_size, array->data_alignment, MINT_ALLOCATION_ZERO);
+
+    u64 old_capacity = array->capacity;
+    u64 elem_size = element_size(array);
+    void* old_data = array->data;
+    array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
+    if (array->data == NULL)
+    {
+        DATA_STRUCTURE_LOG(
+            "Array %p failed to reserve capacity %u (was %u)",
+            array, capacity, old_capacity
+        );
+        return;
+    }
+
     array->capacity = capacity;
+    DATA_STRUCTURE_LOG(
+        "Array %p reserved capacity %u -> %u\n"
+        "\tData reallocated %p -> %p",
+        array, old_capacity, capacity, old_data, array->data
+    );
 }

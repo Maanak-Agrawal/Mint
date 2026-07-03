@@ -9,6 +9,14 @@
 
 #endif
 
+#if defined(DATA_STRUCTURE_DEBUG) || defined(DEBUG)
+    #define DATA_STRUCTURE_LOG(...) do { mint_log(__VA_ARGS__); } while(0)
+
+#else
+    #define DATA_STRUCTURE_LOG(...) do { } while(0)
+
+#endif
+
 void mint_logger_init();
 void mint_logger_shutdown();
 

@@ -7,7 +7,7 @@ typedef struct {
     Freelist* persistent_heap;
 } Memory_Context;
 
-static Memory_Context memory_context;
+extern Memory_Context memory_context;
 
 void mint_memory_context_init();
 

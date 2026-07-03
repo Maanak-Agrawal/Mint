@@ -10,6 +10,7 @@ add_library(MintCore
     src/allocators/arena.c
     src/allocators/freelist.c
     src/allocators/generic_allocator.c
+    src/data_structures/array.c
 )
 
 target_include_directories(MintCore
@@ -31,6 +32,7 @@ target_include_directories(MintCore
 target_compile_definitions(MintCore PRIVATE
     # DEBUG
     # MEMORY_DEBUG
+    DATA_STRUCTURE_DEBUG
 )
 
 # Mint platform layer
