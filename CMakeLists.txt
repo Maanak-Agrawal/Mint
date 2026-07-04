@@ -2,7 +2,9 @@ cmake_minimum_required(VERSION 3.20)
 project(Mint C)
 set(CMAKE_C_STANDARD 17)
 
-# Mint core
+# -------------------------
+# Core
+# -------------------------
 add_library(MintCore
     src/core/time.c
     src/core/logger.c
@@ -36,12 +38,14 @@ target_link_libraries(MintCore PUBLIC glfw)
     This keeps it low maintenance while still being efficient and useful.
 ]]
 target_compile_definitions(MintCore PRIVATE
-    # DEBUG
     # MEMORY_DEBUG
     DATA_STRUCTURE_DEBUG
+    RENDER_DEBUG
 )
 
-# Mint platform layer
+# -------------------------
+# Platform
+# -------------------------
 if (APPLE)
     set(PLATFORM_SRC
         src/platform/mac/mac_file.c
@@ -68,53 +72,57 @@ endif()
 
 add_library(MintPlatform
     ${PLATFORM_SRC}
-    external/glad/glad.c
-)
-target_link_libraries(MintPlatform
-    PUBLIC glfw
-    PRIVATE ${COCOA} ${OPENGL}
 )
 
-# Dont expose anything through platform.
+if (APPLE)
+    target_link_libraries(MintPlatform PRIVATE
+        ${COCOA}
+        ${OPENGL}
+    )
+endif()
+
 target_include_directories(MintPlatform
-    PRIVATE headers/external
+    PUBLIC headers/external
     PRIVATE headers/internal
-    PUBLIC external
 )
 
-# In the future, renderer, physics, etc. would have their own library.
-#   ${COCOA}
-#   ${OPENGL}
+add_library(MintRenderer
+    headers/internal/glad/glad.c
+    src/renderer/vao.c
+    src/renderer/vbo.c
+    src/renderer/fbo.c
+    src/renderer/texture.c
+    src/renderer/graphics_program.c
+    src/renderer/stb_image.c
+)
 
-# Mint API libraries will go in here
-#[[
-target_link_libraries(Mint
-    PUBLIC
+target_include_directories(MintRenderer
+    PUBLIC headers/external
+    PRIVATE headers/internal
+)
+
+if (APPLE)
+    target_link_libraries(MintRenderer PRIVATE ${OPENGL})
+endif()
+
+# -------------------------
+# Engine meta target
+# -------------------------
+add_library(Mint INTERFACE)
+
+target_link_libraries(Mint INTERFACE
     MintCore
-)
-#]]
-
-# Mint internals will go in here
-#[[
-target_link_libraries(Mint
-    PRIVATE
+    MintRenderer
     MintPlatform
 )
-#]]
 
-# Client code goes in here
-#[[
-add_library(MintGame
-)
-#]]
-
+# -------------------------
+# App
+# -------------------------
 add_executable(MintApp
     src/client/main.c
 )
 
 target_link_libraries(MintApp
-#    Mint
-    MintPlatform
-    MintCore
-#   MintGame
+    PRIVATE Mint
 )
