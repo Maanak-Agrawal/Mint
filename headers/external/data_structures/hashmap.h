@@ -1,6 +1,7 @@
 #pragma once
 #include"core/types.h"
 #include"core/memory_context.h"
+#include"allocators/arena_list.h"
 
 typedef u64 (*hashfn)(void* key);
 typedef b8 (*equalsfn)(void* key1, void* key2);
@@ -17,7 +18,7 @@ typedef enum
 typedef struct 
 {
     Freelist* heap;
-    Arena* arena;
+    Arena_List arena;
     Hashmap_Ownership ownership;
     hashfn hash;
     equalsfn equals;
@@ -31,7 +32,7 @@ typedef struct
     Entry* entries;
 } Hashmap;
 
-Hashmap hashmap_create(Freelist* heap, const u64 key_size, const u64 key_alignment, const u64 value_size, const u64 value_alignment, hashfn hash, equalsfn equals);
+Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 key_size, const u64 key_alignment, const u64 value_size, const u64 value_alignment, hashfn hash, equalsfn equals);
 // To avoid memory leaks, Entries must be traversed and freed before calling destroy
 void hashmap_destroy(Hashmap* hashmap);
 

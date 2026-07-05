@@ -10,8 +10,8 @@ typedef struct Node
 
 typedef struct 
 {
-    const u64 initial_reserve;
-    const u64 commit_size;
+    u64 initial_reserve;
+    u64 commit_size;
 
     Node* head;
     Node* cur;

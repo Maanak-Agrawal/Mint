@@ -1,5 +1,9 @@
+#include<string.h>
 #include"data_structures/hashmap.h"
+#include "allocators/arena_list.h"
 #include"core/logger.h"
+#include "core/memory.h"
+#include "core/virtual_memory.h"
 
 struct Entry
 {
@@ -21,7 +25,7 @@ struct Entry
 #define entry_size sizeof(Entry)
 #define entry_alignment alignof(Entry)
 
-Hashmap hashmap_create(Freelist* heap, const u64 key_size, const u64 key_alignment, const u64 value_size, const u64 value_alignment, hashfn hash, equalsfn equals)
+Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 key_size, const u64 key_alignment, const u64 value_size, const u64 value_alignment, hashfn hash, equalsfn equals)
 {
     DATA_STRUCTURE_LOG(
         "Creating hashmap on heap %p\n"
@@ -37,6 +41,7 @@ Hashmap hashmap_create(Freelist* heap, const u64 key_size, const u64 key_alignme
 
     Hashmap hashmap = (Hashmap){
         .heap = heap,
+        .ownership = ownership,
         .hash = hash,
         .equals = equals,
         .key_size = key_size,
@@ -46,6 +51,16 @@ Hashmap hashmap_create(Freelist* heap, const u64 key_size, const u64 key_alignme
         .length = 0,
         .capacity = HASHMAP_BASE_CAPACITY,
     };
+
+
+    if (ownership == Hashmap_Owned)
+    {
+        hashmap.arena = arena_list_create(entry_size * hashmap.capacity, vm_page_size());
+    }
+    else 
+    {
+        hashmap.arena = (Arena_List){0}; 
+    }
 
     hashmap.entries = (Entry*)(freelist_alloc(heap, entry_size * hashmap.capacity, entry_alignment, MINT_ALLOCATION_ZERO));
     if (hashmap.entries == NULL)
@@ -83,26 +98,56 @@ void hashmap_destroy(Hashmap *hashmap)
         hashmap, hashmap->entries, hashmap->length, hashmap->capacity
     );
 
+    if (hashmap->ownership == Hashmap_Owned)
+    {
+        arena_list_destroy(&hashmap->arena);
+    }
     freelist_free(hashmap->heap, (b8*)hashmap->entries);
 }
 
-// internal function containing algorithm
-void hashmap_insert(Hashmap* hashmap, void* key, void* value, void* out)
+Entry create_entry(Hashmap* hashmap, void* key, void* value)
 {
-    Entry entry = (Entry){
-        .hash = hashmap->hash(key),
-        .key = key,
-        .value = value,
-        .probe = 0,
-        .occupied = true
-    };
+    Entry entry;
+    if (hashmap->ownership == Hashmap_Owned)
+    {
+        void* copykey = arena_list_alloc(&hashmap->arena, hashmap->key_size, hashmap->key_alignment, MINT_ALLOCATION_ZERO);
+        memcpy(copykey, key, hashmap->key_size); 
+        void* copyvalue = arena_list_alloc(&hashmap->arena, hashmap->value_size, hashmap->value_alignment, MINT_ALLOCATION_ZERO);
+        memcpy(copyvalue, value, hashmap->value_size);
+
+        entry = (Entry){
+            .hash = hashmap->hash(key),
+            .key = copykey,
+            .value = copyvalue,
+            .probe = 0,
+            .occupied = true
+        };
+    }
+    else if (hashmap->ownership == Hashmap_Referenced)
+    {
+        entry = (Entry){
+            .hash = hashmap->hash(key),
+            .key = key,
+            .value = value,
+            .probe = 0,
+            .occupied = true
+        };
+    }
+
+    return entry;
+}
+
+// internal function containing algorithm
+void hashmap_insert(Hashmap* hashmap, Entry entry, void* out)
+{
+
     u64 idx = entry.hash & (hashmap->capacity - 1);
 
     while (true)
     {
         Entry* cur = &hashmap->entries[idx];
 
-        if (cur->occupied == 0)
+        if (!cur->occupied)
         {
             *cur = entry;
             hashmap->length++;
@@ -145,28 +190,26 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
     if (hashmap->length >= hashmap->capacity * HASHMAP_LOAD)
     {
         u64 old_capacity = hashmap->capacity;
-        u64 cap = 1;
-        while (cap < hashmap->capacity) cap <<= 1;
-        Entry* old_entries = hashmap->entries;
+        hashmap->capacity <<= 1;
 
-        Entry* new_entries = (Entry*)freelist_alloc(hashmap->heap, entry_size * cap, entry_alignment, MINT_ALLOCATION_ZERO);
+        Entry* old_entries = hashmap->entries;
+        Entry* new_entries = (Entry*)(freelist_alloc(hashmap->heap, entry_size * hashmap->capacity, entry_alignment, MINT_ALLOCATION_ZERO));
         if (new_entries == NULL)
         {
             DATA_STRUCTURE_LOG(
                 "Hashmap %p failed to grow from capacity %u to %u during put",
-                hashmap, old_capacity, cap
+                hashmap, old_capacity, hashmap->capacity
             );
             return;
         }
 
-        hashmap->capacity = cap;
         hashmap->entries = new_entries;
-        for (u64 i = 0; i < hashmap->length; i++)
+        for (u64 i = 0; i < old_capacity; i++)
         {
             Entry entry = old_entries[i];
             if (entry.occupied)
             {
-                hashmap_insert(hashmap, entry.key, entry.value, NULL);
+                hashmap_insert(hashmap, entry, NULL);
             }
         }
 
@@ -178,7 +221,7 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
         );
     }
 
-    hashmap_insert(hashmap, key, value, out);
+    hashmap_insert(hashmap, create_entry(hashmap, key, value), out);
 }
 
 void* hashmap_get(Hashmap* hashmap, void* key)
@@ -199,7 +242,7 @@ void* hashmap_get(Hashmap* hashmap, void* key)
     do
     {
         Entry* cur = &hashmap->entries[idx];
-        if (cur->occupied == 0)
+        if (!cur->occupied)
         {
             return NULL;
         }
@@ -237,13 +280,13 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
     u64 hash = hashmap->hash(key);
     u64 idx = hash & (hashmap->capacity - 1);
 
-    while (1)
+    while (true)
     {
         Entry* cur = &hashmap->entries[idx];
 
-        if (cur->occupied == 0)
+        if (!cur->occupied)
         {
-            *((void**)out) = NULL;
+            return;
         }
 
         if (cur->hash == hash && hashmap->equals(key, cur->key))
@@ -253,13 +296,13 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
 
         if (cur->probe== 0)
         {
-            *((void**)out) = NULL;
+            return;
         }
 
         idx = (idx + 1) & (hashmap->capacity - 1);
     }
 
-    hashmap->entries[idx].occupied = 0;
+    hashmap->entries[idx].occupied = false;
     hashmap->length--;
     if (out != NULL)
     {
@@ -267,12 +310,12 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
     }
 
     u64 next = (idx + 1) & (hashmap->capacity - 1);
-    while (hashmap->entries[next].occupied == 1 && hashmap->entries[next].probe > 0)
+    while (hashmap->entries[next].occupied && hashmap->entries[next].probe > 0)
     {
         hashmap->entries[idx] = hashmap->entries[next];
         hashmap->entries[idx].probe--;
 
-        hashmap->entries[next].occupied = 0;
+        hashmap->entries[next].occupied = false;
         idx = next;
         next = (next + 1) & (hashmap->capacity - 1);
     }
@@ -317,7 +360,7 @@ b8 hashmap_contains_key(Hashmap* hashmap, void* key)
     {
         Entry* cur = &hashmap->entries[idx];
 
-        if (cur->occupied == 0)
+        if (!cur->occupied)
         {
             return false;
         }

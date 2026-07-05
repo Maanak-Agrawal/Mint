@@ -99,7 +99,7 @@ add_library(MintGame
 #]]
 
 add_executable(MintApp
-    src/client/main2.c
+    src/client/main.c
 )
 
 target_link_libraries(MintApp
