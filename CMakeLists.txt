@@ -12,6 +12,7 @@ add_library(MintCore
     src/allocators/freelist.c
     src/allocators/generic_allocator.c
     src/data_structures/array.c
+    src/data_structures/hashmap.c
 )
 
 target_include_directories(MintCore
@@ -98,7 +99,7 @@ add_library(MintGame
 #]]
 
 add_executable(MintApp
-    src/client/main.c
+    src/client/main2.c
 )
 
 target_link_libraries(MintApp

@@ -13,7 +13,7 @@ struct Array
     u64 length;
     u64 capacity;
     /*
-    *   In value mode it is treated as a b8*
+    *   In value mode it is treated as a u8*
     *   In reference mode it is treated as a void**
     */
     void* data;
@@ -32,8 +32,7 @@ static const char* array_mode_str(Array_Mode mode)
     }
 }
 
-
-Array* array_create(const u64 data_size, const u64 data_alignment, const u64 capacity, const Array_Mode mode, Freelist* heap)
+Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, const u64 data_alignment, const u64 capacity)
 {
     DATA_STRUCTURE_LOG(
         "Creating array on heap %p\n"
@@ -65,7 +64,7 @@ Array* array_create(const u64 data_size, const u64 data_alignment, const u64 cap
             "Array %p failed to allocate data buffer (%u elements, %u bytes each)",
             arr, capacity, elem_size
         );
-        freelist_free(heap, (b8*)arr);
+        freelist_free(heap, (u8*)arr);
         return NULL;
     }
 
@@ -98,8 +97,8 @@ void array_destroy(Array* array)
 
     Freelist* heap = array->heap;
     array_clear(array);
-    freelist_free(heap, (b8*)array->data);
-    freelist_free(heap, (b8*)array);
+    freelist_free(heap, (u8*)array->data);
+    freelist_free(heap, (u8*)array);
 }
 
 void array_push(Array* array, const void* data)
@@ -185,7 +184,7 @@ void array_insert(Array* array, const void* data, const u64 index)
     }
 
     u8* arr_data = (u8*)(array->data);
-    u32 elem_size = element_size(array);
+    u64 elem_size = element_size(array);
     u64 size = ((array->length - index) * elem_size); 
     void* start = arr_data + index * elem_size;
     void* to = arr_data + (index + 1) * elem_size;
@@ -255,7 +254,7 @@ b8 array_pop(Array* array, void* out)
     }
 
     b8 popped = false;
-    u32 elem_size = element_size(array);
+    u64 elem_size = element_size(array);
     u8* location = (u8*)(array->data) + (array->length - 1) * elem_size;
     if (out != NULL)
     {
@@ -286,7 +285,7 @@ void array_remove(Array* array, const u64 index, void* out)
         return;
     }
 
-    u32 elem_size = element_size(array);
+    u64 elem_size = element_size(array);
     if (out != NULL)
     {
         if (array->mode == Array_Reference)
@@ -300,7 +299,7 @@ void array_remove(Array* array, const u64 index, void* out)
         }
     }
 
-    b8* data = (b8*)(array->data);
+    u8* data = (u8*)(array->data);
     u64 move_amount = (array->length - index - 1) * elem_size;
     void* dest = data + elem_size * index;
     void* start = data + elem_size * (index + 1);
@@ -320,7 +319,7 @@ void array_swap_remove(Array* array, const u64 index, void* out)
         return;
     }
 
-    u32 elem_size = element_size(array);
+    u64 elem_size = element_size(array);
     u8* location = (u8*)(array->data) + index * elem_size;
     if (out != NULL)
     {
@@ -335,7 +334,7 @@ void array_swap_remove(Array* array, const u64 index, void* out)
         }
     }
 
-    void* end = (b8*)(array->data) + (array->length - 1) * elem_size;
+    void* end = (u8*)(array->data) + (array->length - 1) * elem_size;
     memcpy(location, end, elem_size);
     memset(end, 0, elem_size);
     array->length--;

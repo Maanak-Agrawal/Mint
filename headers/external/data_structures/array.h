@@ -10,11 +10,11 @@ typedef enum
 } Array_Mode;
 
 #define ARRAY_BASE_RESERVE 8
-#define arr_create(T, mode) (array_create(sizeof(T), alignof(T), ARRAY_BASE_RESERVE, (mode), memory_context.persistent_heap))
-#define arr_create_reserve(T, mode, base_reserve) (array_create(sizeof(T), alignof(T), (base_reserve), (mode), memory_context.persistent_heap))
-#define arr_create_custom(T, mode, base_reserve, heap) (array_create(sizeof(T), alignof(T), (base_reserve), (mode), (heap)))
+#define arr_create(T, mode) (memory_context.persistent_heap, (mode), array_create(sizeof(T), alignof(T), ARRAY_BASE_RESERVE))
+#define arr_create_reserve(T, mode, base_reserve) (memory_context.persistent_heap, (mode), array_create(sizeof(T), alignof(T), (base_reserve)))
+#define arr_create_custom(heap, T, mode, base_reserve) ((heap), (mode), array_create(sizeof(T), alignof(T), (base_reserve))
 
-Array* array_create(const u64 data_size, const u64 data_alignment, const u64 capacity, const Array_Mode mode, Freelist* heap);
+Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, const u64 data_alignment, const u64 capacity);
 void array_destroy(Array* array);
 
 void array_push(Array* array, const void* data);
