@@ -2,18 +2,22 @@ Implemented:
 - File platform
 - Time platform
 - Virtual Memory platform
+- Allocators
+    - Arena
+    - Freelist
+    - Arena List
+- Dynamic Array
+- Hashmap
+- Logging Capabilities
 
 Todo:
-- Malloc independent Allocators (arena)
-- String (add log support)
-- Dynamic Array
+- Scene/Renderer
+- Window platform
 
 Roadmap:
-- Allocators
-- Containers
-- Window platform
-- Scene/Renderer
-
+- String (add log support)
+- File Manager
+- Hot Reloading
 
 Improvements:
-- Freelist supporting arbitrary alignments
+- Asserts
