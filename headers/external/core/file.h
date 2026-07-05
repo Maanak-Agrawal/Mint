@@ -2,12 +2,6 @@
 #include"core/types.h"
 #include"core/time.h"
 
-/*
- *  This is here to lessen dependency on stdio
- *      1) A void* to the appropriate OS file handle
- *      2) A u64 representing the OS file handle
- * 
-*/
 typedef struct {
     u64 handle;
     u8 valid;

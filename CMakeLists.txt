@@ -10,6 +10,7 @@ add_library(MintCore
     src/core/logger.c
     src/core/memory_context.c
     src/core/window.c
+    src/core/hash.c
     src/allocators/arena.c
     src/allocators/arena_list.c
     src/allocators/freelist.c
@@ -38,6 +39,7 @@ target_link_libraries(MintCore PUBLIC glfw)
     This keeps it low maintenance while still being efficient and useful.
 ]]
 target_compile_definitions(MintCore PRIVATE
+    # DEBUG
     # MEMORY_DEBUG
     DATA_STRUCTURE_DEBUG
     RENDER_DEBUG

@@ -32,8 +32,8 @@ typedef struct
     Entry* entries;
 } Hashmap;
 
-#define hmap_create(Tkey, Tvalue, mode, hash, equals) (memory_context.persistent_heap, (mode), sizeof(Tkey), alignof(Tkey), sizeof(Tvalue), alignof(Tvalue), (hash), (equals))
-#define hmap_create_heap(Tkey, Tvalue, mode, heap, hash, equals) ((heap), (mode), sizeof(Tkey), alignof(Tkey), sizeof(Tvalue), alignof(Tvalue), (hash), (equals))
+#define hmap_create(Tkey, Tvalue, mode, hash, equals) (hashmap_create(memory_context.persistent_heap, (mode), sizeof(Tkey), alignof(Tkey), sizeof(Tvalue), alignof(Tvalue), (hash), (equals)))
+#define hmap_create_heap(Tkey, Tvalue, mode, heap, hash, equals) (hashmap_create((heap), (mode), sizeof(Tkey), alignof(Tkey), sizeof(Tvalue), alignof(Tvalue), (hash), (equals)))
 
 
 Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 key_size, const u64 key_alignment, const u64 value_size, const u64 value_alignment, hashfn hash, equalsfn equals);
