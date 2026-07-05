@@ -1,3 +1,4 @@
+#pragma once
 #include"allocators/arena.h"
 #include"allocators/freelist.h"
 
