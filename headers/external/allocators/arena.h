@@ -2,9 +2,19 @@
 #include"core/types.h"
 #include"core/memory.h"
 
+typedef struct
+{
+    u64 reserved;
+    u64 commit_size;
+
+    u64 pos;
+    u64 commit_pos;
+} Arena;
+
+#define ARENA_ALIGN (sizeof(void*))
+#define ARENA_BASE_POS (sizeof(Arena))
 #define arallocate(arena, T, flags) ((T*)arena_alloc(arena, sizeof(T), alignof(T), (flags)))
 #define arallocate_n(arena, T, n, flags) ((T*)arena_alloc(arena, sizeof(T) * (n), alignof(T), (flags)))
-typedef struct Arena Arena;
 
 /*
  *  Initializes an arena for use

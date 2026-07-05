@@ -5,17 +5,6 @@
 #include"core/virtual_memory.h"
 #include"allocators/arena.h"
 
-struct Arena
-{
-    u64 reserved;
-    u64 commit_size;
-
-    u64 pos;
-    u64 commit_pos;
-};
-
-#define ARENA_ALIGN (sizeof(void*))
-#define ARENA_BASE_POS (sizeof(Arena))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
 Arena* arena_create(u64 reserve_size, u64 commit_size)

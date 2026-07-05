@@ -8,6 +8,7 @@ add_library(MintCore
     src/core/logger.c
     src/core/memory_context.c
     src/allocators/arena.c
+    src/allocators/arena_list.c
     src/allocators/freelist.c
     src/allocators/generic_allocator.c
     src/data_structures/array.c
