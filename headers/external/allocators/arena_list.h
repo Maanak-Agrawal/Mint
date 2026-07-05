@@ -17,6 +17,9 @@ typedef struct
     Node* cur;
 } Arena_List;
 
+#define arlallocate(arena_list, T, flags) (arena_list_alloc((arena_list), sizeof(T), alignof(T), (flags)))
+#define arlallocate_n(arena_list, T, n, flags) (arena_list_alloc((arena_list), sizeof(T) * (n), alignof(T), (flags)))
+
 Arena_List arena_list_create(u64 initial_reserve, u64 commit_size);
 
 void arena_list_destroy(Arena_List* arena_list);
