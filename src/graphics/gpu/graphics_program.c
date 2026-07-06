@@ -1,4 +1,4 @@
-#include"renderer/graphics_program.h"
+#include"graphics/gpu/graphics_program.h"
 #include"allocators/generic_allocator.h"
 #include "core/file.h"
 #include"core/hash.h"

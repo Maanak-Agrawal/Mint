@@ -1,5 +1,5 @@
 #pragma once
-#include"renderer/texture.h"
+#include"graphics/gpu/texture.h"
 
 typedef struct
 {

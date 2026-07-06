@@ -4,21 +4,6 @@
 #include"core/memory.h"
 #include<string.h>
 
-struct Array
-{
-    Freelist* heap;
-    Array_Mode mode;
-    u64 data_size;
-    u64 data_alignment;
-    u64 length;
-    u64 capacity;
-    /*
-    *   In value mode it is treated as a u8*
-    *   In reference mode it is treated as a void**
-    */
-    void* data;
-};
-
 #define capacity_multiplier 2
 #define element_size(arr) (arr->mode == Array_Reference ? sizeof(void*) : arr->data_size)
 

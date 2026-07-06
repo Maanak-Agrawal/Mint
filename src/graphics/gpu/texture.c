@@ -1,4 +1,4 @@
-#include"renderer/texture.h"
+#include"graphics/gpu/texture.h"
 #include<stb_image.h>
 
 Texture texture_create_file(const char* file_path, GLenum format, GLenum wrap, GLenum filter)

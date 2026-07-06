@@ -1,4 +1,4 @@
-#include"renderer/vao.h"
+#include"graphics/gpu/vao.h"
 
 VAO vao_create()
 {

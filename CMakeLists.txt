@@ -42,7 +42,7 @@ target_compile_definitions(MintCore PRIVATE
     # DEBUG
     # MEMORY_DEBUG
     DATA_STRUCTURE_DEBUG
-    RENDER_DEBUG
+    GRAPHICS_DEBUG
 )
 
 # -------------------------
@@ -90,12 +90,19 @@ target_include_directories(MintPlatform
 
 add_library(MintRenderer
     headers/internal/glad/glad.c
-    src/renderer/vao.c
-    src/renderer/vbo.c
-    src/renderer/fbo.c
-    src/renderer/texture.c
-    src/renderer/graphics_program.c
-    src/renderer/stb_image.c
+    src/graphics/gpu/vao.c
+    src/graphics/gpu/vbo.c
+    src/graphics/gpu/fbo.c
+    src/graphics/gpu/texture.c
+    src/graphics/gpu/graphics_program.c
+    src/graphics/gpu/stb_image.c
+    src/graphics/pipeline/internal/batch.c
+    src/graphics/pipeline/image/instance.c
+    src/graphics/pipeline/image/pipeline.c
+    src/graphics/pipeline/image/uniform.c
+    src/graphics/pipeline/rectangle/instance.c
+    src/graphics/pipeline/rectangle/pipeline.c
+    src/graphics/pipeline/rectangle/uniform.c
 )
 
 target_include_directories(MintRenderer

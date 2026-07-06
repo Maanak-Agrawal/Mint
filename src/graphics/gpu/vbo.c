@@ -1,4 +1,4 @@
-#include"renderer/vbo.h"
+#include"graphics/gpu/vbo.h"
 
 VBO vbo_create(const b8* data,  const u64 size, const GLenum usage)
 {

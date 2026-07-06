@@ -1,4 +1,4 @@
-#include"renderer/fbo.h"
+#include"graphics/gpu/fbo.h"
 #include<glad/glad.h>
 
 FBO fbo_create(u32 width, u32 height)
