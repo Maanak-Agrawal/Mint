@@ -1,57 +1,95 @@
 #include"core/window.h"
+#include"core/logger.h"
 #include<GLFW/glfw3.h>
 
-b8 window_create(Mint_Window* window, int width, int height, const char* title)
+typedef struct
+{
+    GLFWwindow* handle;
+    u32 width;
+    u32 height;
+    b8 vsync;
+} MintWindow;
+
+static MintWindow g_window = {0};
+
+b8 mint_window_init(u32 width, u32 height, const char* title)
 {
     if (!glfwInit())
     {
-        return 0;
-    } 
+        mint_log("Failed to initialize GLFW");
+        return false;
+    }
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-#ifdef __APPLE__
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
-
     GLFWwindow* handle = glfwCreateWindow(width, height, title, NULL, NULL);
     if (!handle)
     {
-        return 0;
-    } 
+        mint_log("Failed to create window (%ux%u, \"%c\")", width, height, title);
+        glfwTerminate();
+        return false;
+    }
 
     glfwMakeContextCurrent(handle);
 
-    window->handle = handle;
-    window->width = width;
-    window->height = height;
+    g_window.handle = handle;
+    g_window.width = width;
+    g_window.height = height;
+    g_window.vsync = false;
 
-    return 1;
+    mint_log("Initialized Window (%ux%u, \"%c\")", width, height, title);
+    return true;
 }
 
-void window_destroy(Mint_Window* window)
+void mint_window_shutdown()
 {
-    if (window->handle)
+    mint_log("Destroying Window");
+
+    if (g_window.handle)
     {
-        glfwDestroyWindow(window->handle);
+        glfwDestroyWindow(g_window.handle);
+        g_window.handle = NULL;
     }
 
     glfwTerminate();
 }
 
-b8 window_should_close(Mint_Window* window)
+b8 mint_window_should_close()
 {
-    return glfwWindowShouldClose(window->handle);
+    return glfwWindowShouldClose(g_window.handle);
 }
 
-void poll_events()
+void mint_window_poll_events()
 {
     glfwPollEvents();
 }
 
-void window_swap_buffers(Mint_Window* window)
+void mint_window_swap_buffers()
 {
-    glfwSwapBuffers(window->handle);
+    glfwSwapBuffers(g_window.handle);
+}
+
+void mint_window_set_vsync(b8 enabled)
+{
+    g_window.vsync = enabled;
+    glfwSwapInterval(enabled ? 1 : 0);
+}
+
+void mint_window_get_size(u32* width, u32* height)
+{
+    if (width)
+    {
+        *width = g_window.width;
+    }
+    if (height)
+    {
+        *height = g_window.height;
+    }
+}
+
+void* mint_window_native_handle()
+{
+    return (void*)g_window.handle;
 }
