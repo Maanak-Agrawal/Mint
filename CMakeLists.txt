@@ -7,6 +7,7 @@ add_library(MintCore
     src/core/time.c
     src/core/logger.c
     src/core/memory_context.c
+    src/core/window.c
     src/allocators/arena.c
     src/allocators/arena_list.c
     src/allocators/freelist.c
@@ -19,6 +20,9 @@ target_include_directories(MintCore
     PUBLIC headers/external
     PRIVATE headers/internal
 )
+
+find_package(glfw3 CONFIG REQUIRED)
+target_link_libraries(MintCore PUBLIC glfw)
 
 #[[
     The idea with this is to have a list of all of the 'debug types'
@@ -64,12 +68,18 @@ endif()
 
 add_library(MintPlatform
     ${PLATFORM_SRC}
+    external/glad/glad.c
+)
+target_link_libraries(MintPlatform
+    PUBLIC glfw
+    PRIVATE ${COCOA} ${OPENGL}
 )
 
 # Dont expose anything through platform.
 target_include_directories(MintPlatform
     PRIVATE headers/external
     PRIVATE headers/internal
+    PUBLIC external
 )
 
 # In the future, renderer, physics, etc. would have their own library.
