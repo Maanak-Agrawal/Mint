@@ -2,8 +2,6 @@
 #include"core/logger.h"
 #include"core/memory_context.h"
 #include"core/window.h"
-#include<glad/glad.h>
-#include<GLFW/glfw3.h>
 
 // Main function meant for testing. Main should be client defined.
 int main()
