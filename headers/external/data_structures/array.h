@@ -33,6 +33,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
 void array_destroy(Array* array);
 
 void array_push(Array* array, const void* data);
+void array_push_bytes(Array* array, const void* data, const u64 size);
 void array_insert(Array* array, const void* data, const u64 index);
 void array_set(Array* array, const void* data, const u64 index);
 

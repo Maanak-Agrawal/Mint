@@ -133,6 +133,41 @@ void array_push(Array* array, const void* data)
     array->length++;
 }
 
+void array_push_bytes(Array* array, const void* data, const u64 size)
+{
+    if (array == NULL || data == NULL || array->mode == Array_Reference ||array->data_size != 1)
+    {
+        return;
+    }
+
+    if (array->length + size > array->capacity)
+    {
+        u64 old_capacity = array->capacity;
+        u64 new_capacity = old_capacity * capacity_multiplier;
+        u64 elem_size = element_size(array);
+        void* old_data = array->data;
+        array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
+        if (array->data == NULL)
+        {
+            DATA_STRUCTURE_LOG(
+                "Array %p failed to grow from capacity %u to %u during push",
+                array, old_capacity, new_capacity
+            );
+            return;
+        }
+
+        array->capacity = new_capacity;
+        DATA_STRUCTURE_LOG(
+            "Array %p grew from capacity %u to %u during push\n"
+            "\tData reallocated %p -> %p",
+            array, old_capacity, new_capacity, old_data, array->data
+        );
+    }
+
+    memcpy((u8*)array->data + array->length * array->data_size, data, size);
+    array->length += size;
+}
+
 void array_insert(Array* array, const void* data, const u64 index)
 {
     if (array == NULL || data == NULL || index > array->length)

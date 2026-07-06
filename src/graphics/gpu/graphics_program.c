@@ -141,4 +141,13 @@ void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32
     glUniform1f(graphics_program_find_uniform(program, uniform), data);
 }
 
+void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Vec2 data)
+{
+    if (program == NULL || uniform == NULL)
+    {
+        return;
+    }
+
+    glUniform2f(graphics_program_find_uniform(program, uniform), data.x, data.y);
+}
 
