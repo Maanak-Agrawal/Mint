@@ -1,3 +1,4 @@
+#pragma once
 #include"allocators/freelist.h"
 #include"core/types.h"
 // needed for clean macro expansion

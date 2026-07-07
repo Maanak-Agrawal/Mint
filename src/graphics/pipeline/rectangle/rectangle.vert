@@ -7,15 +7,11 @@ layout (location = 2) in vec2 pos;
 layout (location = 3) in vec2 size;
 layout (location = 4) in vec3 color;
 
-// future expansion after base tests complete
-// layout (location = 4) in float rotation;
-
 uniform mat3 projection;
 uniform float cam_zoom;
 uniform vec2 cam_pos;
 
 out vec3 v_color;
-
 
 void main()
 {
@@ -24,7 +20,7 @@ void main()
 
     vec3 clip = projection * vec3(camera, 1.0);
 
-    gl_Position = vec4(clip.xy, depth, 1.0); 
+    gl_Position = vec4(clip.xy, float(instance_depth), 1.0);
 
     v_color = color;
 }

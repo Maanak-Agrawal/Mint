@@ -17,6 +17,14 @@
 
 #endif
 
+#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
+    #define GRAPHICS_LOG(...) do { mint_log(__VA_ARGS__); } while(0)
+
+#else
+    #define GRAPHICS_LOG(...) do { } while(0)
+
+#endif
+
 void mint_logger_init();
 void mint_logger_shutdown();
 

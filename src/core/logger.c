@@ -5,6 +5,7 @@
 #include"core/types.h"
 #include"core/file.h"
 #include"core/logger.h"
+#include"core/memory.h"
 
 static Mint_File_Handle g_mint_log;
 
@@ -203,9 +204,9 @@ u8 date_str(char* buffer, Mint_Date_Time date)
 void mint_log(const char* format, ...)
 {
     // make a big buffer for the end string:
-    char buffer[4 * (1 << 10)];
+    char buffer[KB(20)];
     u64 cur = 0; // Current index we are at in the buffer
-    char temp[32]; // temp buffer passed into str functions
+    char temp[KB(5)]; // temp buffer passed into str functions
     u8 length; // Length of generated string
 
     // add time in front of the format string

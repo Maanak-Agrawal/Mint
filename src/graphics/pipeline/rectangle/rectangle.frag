@@ -1,9 +1,9 @@
 #version 330 core
 
 in vec3 v_color;
-out vec4 color;
+out vec4 FragColor;
 
 void main()
 {
-    color = vec4(color.xyz, 1.0);
+    FragColor = vec4(v_color, 1.0);
 }

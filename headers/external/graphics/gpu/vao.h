@@ -9,7 +9,6 @@ typedef struct
 
 VAO vao_create();
 void vao_destroy(VAO* vao);
-void vao_free(VAO* vao);
 void vao_bind(VAO* vao);
 void vao_unbind();
 void vao_link_attrib(VAO* vao, const GLuint layout, const GLuint numComponents, const GLenum type, const u64 stride, const void* offset);

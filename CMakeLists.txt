@@ -34,15 +34,14 @@ target_link_libraries(MintCore PUBLIC glfw)
     Say we need to debug the renderer
     We add 'MINT_DEBUG_RENDERER'
     etc.
-    Now, this is going here for now. Once we expand beyond just core, itd go in the final linkage of Mint.
     Keep a list of flags in the list at all times. If it is not being used, comment it out.
     This keeps it low maintenance while still being efficient and useful.
 ]]
 target_compile_definitions(MintCore PRIVATE
     # DEBUG
     # MEMORY_DEBUG
-    DATA_STRUCTURE_DEBUG
-    GRAPHICS_DEBUG
+    # DATA_STRUCTURE_DEBUG
+    # GRAPHICS_DEBUG
 )
 
 # -------------------------
@@ -96,6 +95,7 @@ add_library(MintRenderer
     src/graphics/gpu/texture.c
     src/graphics/gpu/graphics_program.c
     src/graphics/gpu/stb_image.c
+
     src/graphics/pipeline/internal/batch.c
     src/graphics/pipeline/image/instance.c
     src/graphics/pipeline/image/pipeline.c
@@ -113,6 +113,11 @@ target_include_directories(MintRenderer
 if (APPLE)
     target_link_libraries(MintRenderer PRIVATE ${OPENGL})
 endif()
+
+target_compile_definitions(MintRenderer PRIVATE
+    DEBUG
+    # GRAPHICS_DEBUG
+)
 
 # -------------------------
 # Engine meta target
@@ -134,4 +139,13 @@ add_executable(MintApp
 
 target_link_libraries(MintApp
     PRIVATE Mint
+)
+
+target_compile_definitions(MintApp PRIVATE
+    DEBUG
+    # GRAPHICS_DEBUG
+)
+
+target_include_directories(MintApp
+    PRIVATE headers/internal
 )
