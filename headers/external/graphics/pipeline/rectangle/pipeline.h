@@ -19,7 +19,7 @@ typedef struct
     Freelist* heap;
 } Rectangle_Pipeline;
 
-Rectangle_Pipeline* rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* vertex_shader, Mint_File_Handle* fragment_shader, Freelist* heap);
+Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* vertex_shader, Mint_File_Handle* fragment_shader, Freelist* heap);
 void rectangle_pipeline_destroy(Rectangle_Pipeline* pipeline);
 void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Rectangle_Uniform uniform);
 void rectangle_pipeline_render(Rectangle_Pipeline* pipeline);

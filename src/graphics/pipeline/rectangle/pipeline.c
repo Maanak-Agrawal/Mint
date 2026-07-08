@@ -1,4 +1,6 @@
 #include"graphics/pipeline/rectangle/pipeline.h"
+#include "data_structures/array.h"
+#include "graphics/gpu/graphics_program.h"
 #include"graphics/mesh.h"
 #include<glad/glad.h>
 #include<string.h>
@@ -46,47 +48,40 @@ static void rectangle_pipeline_link_mesh(Rectangle_Pipeline* pipeline, VAO* vao)
     vbo_unbind(&pipeline->mesh_vbo);
 }
 
-Rectangle_Pipeline* rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* vertex_shader, Mint_File_Handle* fragment_shader, Freelist* heap)
+Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* vertex_shader, Mint_File_Handle* fragment_shader, Freelist* heap)
 {
     if (heap == NULL || vertex_shader == NULL || fragment_shader == NULL)
     {
-        return NULL;
+        return (Rectangle_Pipeline){0};
     }
 
-    Rectangle_Pipeline* pipeline = flallocate(heap, Rectangle_Pipeline, MINT_ALLOCATION_ZERO);
-    if (pipeline == NULL)
-    {
-        return NULL;
-    }
-
-    pipeline->heap = heap;
-    pipeline->projection = projection;
-    pipeline->program = graphics_program_create(memory_context.scratch_arena, vertex_shader, fragment_shader);
+    Rectangle_Pipeline pipeline = (Rectangle_Pipeline){
+        .heap = heap,
+        .projection = projection,
+        .program = graphics_program_create(memory_context.scratch_arena, vertex_shader, fragment_shader),
+        .mesh_vbo = vbo_create(
+            (const u8*)rectangle_mesh,
+            sizeof(rectangle_mesh),
+            GL_STATIC_DRAW
+        ),
+        .mesh_ebo = ebo_create(
+            rectangle_mesh_indices,
+            sizeof(rectangle_mesh_indices),
+            GL_STATIC_DRAW
+        ),
+        .batches = hmap_create_heap(
+            Rectangle_Uniform,
+            Batch,
+            Hashmap_Owned,
+            heap,
+            rectangle_uniform_hash,
+            rectangle_uniform_equals
+        ),
+        .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
+    };
     GRAPHICS_LOG("Vertex shader path: src/graphics/pipeline/rectangle/rectangle.vert");
     GRAPHICS_LOG("Fragment shader path: src/graphics/pipeline/rectangle/rectangle.frag");
-    graphics_program_compile(&pipeline->program);
-
-    pipeline->mesh_vbo = vbo_create(
-        (const u8*)rectangle_mesh,
-        sizeof(rectangle_mesh),
-        GL_STATIC_DRAW
-    );
-    pipeline->mesh_ebo = ebo_create(
-        rectangle_mesh_indices,
-        sizeof(rectangle_mesh_indices),
-        GL_STATIC_DRAW
-    );
-
-    pipeline->batches = hmap_create_heap(
-        Rectangle_Uniform,
-        Batch,
-        Hashmap_Owned,
-        heap,
-        rectangle_uniform_hash,
-        rectangle_uniform_equals
-    );
-
-    pipeline->batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8);
+    graphics_program_compile(&pipeline.program);
 
     return pipeline;
 }

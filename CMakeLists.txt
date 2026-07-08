@@ -8,7 +8,7 @@ set(CMAKE_C_STANDARD 17)
 add_library(MintConfig INTERFACE)
 
 target_compile_definitions(MintConfig INTERFACE
-    # DEBUG
+    DEBUG
     # MEMORY_DEBUG
     # DATA_STRUCTURE_DEBUG
     # GRAPHICS_DEBUG
@@ -85,7 +85,7 @@ target_include_directories(MintPlatform
     PRIVATE headers/internal
 )
 
-add_library(MintRenderer
+add_library(MintGraphics
     headers/internal/glad/glad.c
     src/graphics/gpu/vao.c
     src/graphics/gpu/vbo.c
@@ -102,16 +102,18 @@ add_library(MintRenderer
     src/graphics/pipeline/rectangle/instance.c
     src/graphics/pipeline/rectangle/pipeline.c
     src/graphics/pipeline/rectangle/uniform.c
+
+    src/graphics/graphics.c
 )
 
-target_include_directories(MintRenderer
+target_include_directories(MintGraphics
     PUBLIC headers/external
     PRIVATE headers/internal
 )
-target_link_libraries(MintRenderer PUBLIC MintConfig)
+target_link_libraries(MintGraphics PUBLIC MintConfig)
 
 if (APPLE)
-    target_link_libraries(MintRenderer PRIVATE ${OPENGL})
+    target_link_libraries(MintGraphics PRIVATE ${OPENGL})
 endif()
 
 
@@ -122,7 +124,7 @@ add_library(Mint INTERFACE)
 
 target_link_libraries(Mint INTERFACE
     MintCore
-    MintRenderer
+    MintGraphics
     MintPlatform
 )
 

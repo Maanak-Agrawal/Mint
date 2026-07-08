@@ -9,14 +9,14 @@ Implemented:
 - Dynamic Array
 - Hashmap
 - Logging Capabilities
+- Graphics
+- Window
 
 Todo:
-- Scene/Renderer
-- Window platform
-
-Roadmap:
 - String (add log support)
 - File Manager
+
+Roadmap:
 - Hot Reloading
 
 Improvements:

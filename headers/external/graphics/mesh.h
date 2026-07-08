@@ -1,5 +1,6 @@
 #pragma once
 #include"core/types.h"
+#include"core/math/vec2.h"
 
 static const f32 rectangle_mesh[] =
 {
