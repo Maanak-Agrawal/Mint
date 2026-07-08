@@ -1,17 +1,18 @@
 #pragma once
 #include"core/math/mat3.h"
 #include"core/file.h"
-#include"allocators/freelist.h"
 #include"data_structures/hashmap.h"
 #include"graphics/gpu/graphics_program.h"
-#include"graphics/gpu/vbo.h"
 #include"graphics/pipeline/rectangle/instance.h"
 #include"graphics/pipeline/rectangle/uniform.h"
+#include"graphics/gpu/ebo.h"
+#include"graphics/pipeline/internal/batch.h"
 
 typedef struct
 {
     Graphics_Program program;
-    VBO quad_vbo;
+    VBO mesh_vbo;
+    EBO mesh_ebo;
     Mat3 projection;
     Hashmap batches;
     Array* batch_list;

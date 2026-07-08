@@ -18,6 +18,7 @@ int main()
     mint_time_init();
     mint_memory_context_init();
     mint_window_init(800, 800, "Mint");
+    mint_window_set_vsync(true);
 
     if (!gladLoadGL())
     {
@@ -61,21 +62,37 @@ int main()
         0,
         vec2((f32)width * 0.5f, (f32)height * 0.5f),
         vec2(200.0f, 200.0f),
-        color
+        color,
+        0
     );
 
     glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
 
+    Mint_Time start = time_now();
+    u64 f = 0;
     while (!mint_window_should_close())
     {
         glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
         mint_window_poll_events();
 
         glClear(GL_COLOR_BUFFER_BIT);
-        rectangle_pipeline_add(pipeline, rect, rectangle_uniform_create());
+        rect.rotation += 0.05;
+        rect.size.x += 0.05;
+        rect.size.y += 0.025;
+        for (int i = 0; i < 1000000; i++)
+        {
+            rectangle_pipeline_add(pipeline, rect, rectangle_uniform_create());
+        }
         rectangle_pipeline_render(pipeline);
         mint_window_swap_buffers();
+        Mint_Time temp = time_now();
+        if (time_to_s(temp - start) >= 1)
+        {
+            break;
+        }
+        f++;
     }
+    mint_log("%u Frames in 1 second", f);
 
     rectangle_pipeline_destroy(pipeline);
     file_close(&vertex_shader);

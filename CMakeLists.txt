@@ -3,6 +3,18 @@ project(Mint C)
 set(CMAKE_C_STANDARD 17)
 
 # -------------------------
+# Config 
+# -------------------------
+add_library(MintConfig INTERFACE)
+
+target_compile_definitions(MintConfig INTERFACE
+    # DEBUG
+    # MEMORY_DEBUG
+    # DATA_STRUCTURE_DEBUG
+    # GRAPHICS_DEBUG
+)
+
+# -------------------------
 # Core
 # -------------------------
 add_library(MintCore
@@ -26,23 +38,8 @@ target_include_directories(MintCore
 
 find_package(glfw3 CONFIG REQUIRED)
 target_link_libraries(MintCore PUBLIC glfw)
+target_link_libraries(MintCore PUBLIC MintConfig)
 
-#[[
-    The idea with this is to have a list of all of the 'debug types'
-    Say we need to debug the ECS.
-    We add 'MINT_DEBUG_ECS'
-    Say we need to debug the renderer
-    We add 'MINT_DEBUG_RENDERER'
-    etc.
-    Keep a list of flags in the list at all times. If it is not being used, comment it out.
-    This keeps it low maintenance while still being efficient and useful.
-]]
-target_compile_definitions(MintCore PRIVATE
-    # DEBUG
-    # MEMORY_DEBUG
-    # DATA_STRUCTURE_DEBUG
-    # GRAPHICS_DEBUG
-)
 
 # -------------------------
 # Platform
@@ -81,6 +78,7 @@ if (APPLE)
         ${OPENGL}
     )
 endif()
+target_link_libraries(MintPlatform PUBLIC MintConfig)
 
 target_include_directories(MintPlatform
     PUBLIC headers/external
@@ -91,6 +89,7 @@ add_library(MintRenderer
     headers/internal/glad/glad.c
     src/graphics/gpu/vao.c
     src/graphics/gpu/vbo.c
+    src/graphics/gpu/ebo.c
     src/graphics/gpu/fbo.c
     src/graphics/gpu/texture.c
     src/graphics/gpu/graphics_program.c
@@ -109,15 +108,12 @@ target_include_directories(MintRenderer
     PUBLIC headers/external
     PRIVATE headers/internal
 )
+target_link_libraries(MintRenderer PUBLIC MintConfig)
 
 if (APPLE)
     target_link_libraries(MintRenderer PRIVATE ${OPENGL})
 endif()
 
-target_compile_definitions(MintRenderer PRIVATE
-    DEBUG
-    # GRAPHICS_DEBUG
-)
 
 # -------------------------
 # Engine meta target
@@ -139,11 +135,6 @@ add_executable(MintApp
 
 target_link_libraries(MintApp
     PRIVATE Mint
-)
-
-target_compile_definitions(MintApp PRIVATE
-    DEBUG
-    # GRAPHICS_DEBUG
 )
 
 target_include_directories(MintApp

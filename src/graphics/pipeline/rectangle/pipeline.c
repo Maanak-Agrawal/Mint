@@ -11,30 +11,39 @@ static void rectangle_batch_link(VAO* vao, VBO* vbo)
     vao_bind(vao);
     vbo_bind(vbo);
 
+    // depth
     vao_link_attrib(vao, 1, 1, GL_INT, RECTANGLE_INSTANCE_STRIDE, (void*)0);
     vao_attrib_divisor(vao, 1, 1);
 
+    // pos 
     vao_link_attrib(vao, 2, 2, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)sizeof(i32));
     vao_attrib_divisor(vao, 2, 1);
 
+    // size 
     vao_link_attrib(vao, 3, 2, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)(sizeof(i32) + sizeof(Vec2)));
     vao_attrib_divisor(vao, 3, 1);
 
+    // color
     vao_link_attrib(vao, 4, 3, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2)));
     vao_attrib_divisor(vao, 4, 1);
+
+    // rotation
+    vao_link_attrib(vao, 5, 1, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(f32) * 3)));
+    vao_attrib_divisor(vao, 5, 1);
 
     vao_unbind();
     vbo_unbind(vbo);
 }
 
-static void rectangle_pipeline_link_quad(Rectangle_Pipeline* pipeline, VAO* vao)
+static void rectangle_pipeline_link_mesh(Rectangle_Pipeline* pipeline, VAO* vao)
 {
     vao_bind(vao);
-    vbo_bind(&pipeline->quad_vbo);
+    vbo_bind(&pipeline->mesh_vbo);
+    // mesh
     vao_link_attrib(vao, 0, 2, GL_FLOAT, sizeof(f32) * 2, (void*)0);
     vao_attrib_divisor(vao, 0, 0);
     vao_unbind();
-    vbo_unbind(&pipeline->quad_vbo);
+    vbo_unbind(&pipeline->mesh_vbo);
 }
 
 Rectangle_Pipeline* rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* vertex_shader, Mint_File_Handle* fragment_shader, Freelist* heap)
@@ -57,9 +66,14 @@ Rectangle_Pipeline* rectangle_pipeline_create(Mat3 projection, Mint_File_Handle*
     GRAPHICS_LOG("Fragment shader path: src/graphics/pipeline/rectangle/rectangle.frag");
     graphics_program_compile(&pipeline->program);
 
-    pipeline->quad_vbo = vbo_create(
+    pipeline->mesh_vbo = vbo_create(
         (const u8*)rectangle_mesh,
         sizeof(rectangle_mesh),
+        GL_STATIC_DRAW
+    );
+    pipeline->mesh_ebo = ebo_create(
+        rectangle_mesh_indices,
+        sizeof(rectangle_mesh_indices),
         GL_STATIC_DRAW
     );
 
@@ -101,7 +115,8 @@ void rectangle_pipeline_destroy(Rectangle_Pipeline* pipeline)
 
     array_destroy(pipeline->batch_list);
     hashmap_destroy(&pipeline->batches);
-    vbo_destroy(&pipeline->quad_vbo);
+    vbo_destroy(&pipeline->mesh_vbo);
+    ebo_destroy(&pipeline->mesh_ebo);
     graphics_program_destroy(&pipeline->program);
     freelist_free(pipeline->heap, (b8*)pipeline);
 }
@@ -131,7 +146,7 @@ void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Re
             rectangle_batch_link
         );
 
-        rectangle_pipeline_link_quad(pipeline, &new_batch.vao);
+        rectangle_pipeline_link_mesh(pipeline, &new_batch.vao);
         hashmap_put(&pipeline->batches, uniform_storage, &new_batch, NULL);
         batch = (Batch*)hashmap_get(&pipeline->batches, uniform_storage);
 
@@ -150,6 +165,7 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
 
     graphics_program_bind(&pipeline->program);
     graphics_program_set_uniform_mat3(&pipeline->program, "projection", pipeline->projection);
+    ebo_bind(&pipeline->mesh_ebo);
 
     for (u64 i = 0; i < pipeline->batch_list->length; i++)
     {
@@ -161,14 +177,14 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
 
         batch_upload(batch, &pipeline->program);
         GRAPHICS_LOG(
-            "DrawArraysInstanced\n\tProgram: %u\n\tVAO: %u\n\tVBO: %u\n\tVertices: %u\n\tInstances: %u",
-            (u64)pipeline->program.id,
-            (u64)batch->vao.id,
-            (u64)batch->vbo.id,
-            (u64)rectangle_vertex_count,
+            "Draw Call VAO: %u VBO: %u EBO: %u Mesh vertex count: %u Instance Count: %u",
+            batch->vao.id,
+            batch->vbo.id,
+            pipeline->mesh_ebo.id,
+            pipeline->mesh_ebo.count,
             batch->instance_count
         );
-        glDrawArraysInstanced(GL_TRIANGLES, 0, rectangle_vertex_count, (GLsizei)batch->instance_count);
+        glDrawElementsInstanced(GL_TRIANGLES, pipeline->mesh_ebo.count, GL_UNSIGNED_INT, NULL, batch->instance_count);
         batch_reset(batch);
     }
 
