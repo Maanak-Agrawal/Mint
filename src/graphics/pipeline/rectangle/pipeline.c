@@ -4,7 +4,7 @@
 #include<string.h>
 #include"core/logger.h"
 
-#define RECTANGLE_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(f32) * 3))
+#define RECTANGLE_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(f32) * 4))
 
 static void rectangle_batch_link(VAO* vao, VBO* vbo)
 {
