@@ -1,23 +1,40 @@
 Implemented:
-- File platform
-- Time platform
-- Virtual Memory platform
+- Platforms
+    - File
+    - Time
+    - Virtual Memory
 - Allocators
     - Arena
     - Freelist
     - Arena List
-- Dynamic Array
-- Hashmap
+- Containers (all generic)
+    - Dynamic Array
+    - Hashmap
 - Logging Capabilities
 - Graphics
+    - Rectangles
 - Window
 
 Todo:
 - String (add log support)
 - File Manager
-
-Roadmap:
 - Hot Reloading
 
+Roadmap:
+- ECS structuring. Decide on architecture (pool based vs archetypes)
+- Decide on scripting language. Current choice is python
+
+
 Improvements:
-- Asserts
+- More Debug Options
+    - Log gets flooded very quickly due to verbose logging. Move more logs to be 'trace' and add a proper hierarchy to logger to fix.
+    - Trace, Debug, Error, Assert, etc.
+- More pipelines
+    - Circle Pipeline (necessary for things such as particles, though these would ideally be on a compute shader on platforms that can run them)
+    - Polygonal Pipeline (necessary for things such as sparks, water, etc.)
+- Improved Platform Layer
+    - Focus on Windows first (since I dont have a linux machine)
+    - Could expose more window API.
+    -
+- Better build hierarchy
+    - Not bad currently. Could use some re-structuring for better maintainability.
