@@ -79,3 +79,4 @@ CMakePresets.json.user
 # AI agent workspace
 # =========================
 .ai/
+AGENTS.md
