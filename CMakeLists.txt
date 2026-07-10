@@ -29,6 +29,7 @@ add_library(MintCore
     src/allocators/generic_allocator.c
     src/data_structures/array.c
     src/data_structures/hashmap.c
+    src/data_structures/string.c
 )
 
 target_include_directories(MintCore
