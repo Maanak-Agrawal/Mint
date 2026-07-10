@@ -16,8 +16,8 @@ typedef struct
     u64 length;
 } String_View;
 
-String create_string(const char* str);
-String create_string_from_view(String_View view);
+String string_create(const char* str);
+String string_from_view(String_View view);
 String_View string_view_from_cstr(const char* str);
 String_View string_view(String* string);
 void string_destroy(String* string);

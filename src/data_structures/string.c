@@ -98,7 +98,7 @@ static b8 string_view_pattern_len(const char* pattern, u64* out_len)
     return true;
 }
 
-String create_string(const char* str)
+String string_create(const char* str)
 {
     String string = {0};
 
@@ -127,7 +127,7 @@ String create_string(const char* str)
     return string;
 }
 
-String create_string_from_view(String_View view)
+String string_from_view(String_View view)
 {
     String string = {0};
 
@@ -147,7 +147,7 @@ String create_string_from_view(String_View view)
 
     if (string.chars == NULL)
     {
-        DATA_STRUCTURE_LOG("create_string_from_view failed to allocate %u bytes", string.capacity + 1);
+        DATA_STRUCTURE_LOG("string_from_view failed to allocate %u bytes", string.capacity + 1);
         return (String){0};
     }
 
@@ -549,7 +549,7 @@ static Array* string_view_split_internal(String_View view, const char* delimeter
 
     if (view.chars == NULL || view.length == 0)
     {
-        String empty = create_string("");
+        String empty = string_create("");
         array_push(parts, &empty);
         return parts;
     }
@@ -560,7 +560,7 @@ static Array* string_view_split_internal(String_View view, const char* delimeter
         if (memcmp(view.chars + i, delimeter, delim_len) == 0)
         {
             String_View segment = { .chars = view.chars + start, .length = i - start };
-            String part = create_string_from_view(segment);
+            String part = string_from_view(segment);
             array_push(parts, &part);
             i += delim_len - 1;
             start = i + 1;
@@ -568,7 +568,7 @@ static Array* string_view_split_internal(String_View view, const char* delimeter
     }
 
     String_View tail = { .chars = view.chars + start, .length = view.length - start };
-    String part = create_string_from_view(tail);
+    String part = string_from_view(tail);
     array_push(parts, &part);
     return parts;
 }
@@ -616,7 +616,7 @@ String string_join(Array* chars, const char* seperator)
         {
             if (result.chars == NULL)
             {
-                result = create_string_from_view(string_view(part));
+                result = string_from_view(string_view(part));
             }
             else
             {
@@ -627,7 +627,7 @@ String string_join(Array* chars, const char* seperator)
 
     if (result.chars == NULL)
     {
-        result = create_string("");
+        result = string_create("");
     }
 
     return result;

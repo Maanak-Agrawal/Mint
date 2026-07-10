@@ -6,6 +6,7 @@
 #include"core/file.h"
 #include"core/logger.h"
 #include"core/memory.h"
+#include"data_structures/string.h"
 
 static Mint_File_Handle g_mint_log;
 
@@ -21,10 +22,10 @@ void mint_logger_shutdown()
     file_close(&g_mint_log);
 }
 
-u8 uint_str(char* buffer, u64 val)
+u64 uint_str(char* buffer, u64 val)
 {
     char temp[32];
-    u32 digit_count = 0;
+    u64 digit_count = 0;
 
     if (val == 0)
     {
@@ -39,7 +40,7 @@ u8 uint_str(char* buffer, u64 val)
         val /= 10;
     }
 
-    for (u8 i = 0; i < digit_count; i++)
+    for (u64 i = 0; i < digit_count; i++)
     {
         buffer[i] = temp[digit_count - i - 1];
     }
@@ -48,7 +49,7 @@ u8 uint_str(char* buffer, u64 val)
     return digit_count;
 }
 
-u8 int_str(char* buffer, i64 val)
+u64 int_str(char* buffer, i64 val)
 {
     if (val >= 0)
     {
@@ -61,9 +62,9 @@ u8 int_str(char* buffer, i64 val)
     return 1 + uint_str(buffer+1, magnitude);
 }
 
-u8 float_str(char* buffer, f64 val)
+u64 float_str(char* buffer, f64 val)
 {
-    u8 index = 0;
+    u64 index = 0;
     if (val < 0.0)
     {
         buffer[index++] = '-';
@@ -100,7 +101,7 @@ u8 float_str(char* buffer, f64 val)
 
 // Only going to support unsigned ints because hex on anything but ptrs is unnecessary from my knowledge
 // Also automatically aligns the hex to 16 digits.
-u8 hex_str(char* buffer, u64 hex)
+u64 hex_str(char* buffer, u64 hex)
 {
     const char digits[] = {
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
@@ -120,7 +121,7 @@ u8 hex_str(char* buffer, u64 hex)
         return 3;
     }
 
-    u8 index = 15;
+    u64 index = 15;
     while(hex > 0)
     {
         temp[index--]= digits[hex & 0xF];
@@ -137,20 +138,20 @@ u8 hex_str(char* buffer, u64 hex)
     return 18;
 }
 
-u8 char_str(char* buffer, char* chars)
+u64 char_str(char* buffer, char* chars)
 {
-    u8 length = strlen(chars);
+    u64 length = strlen(chars);
     memcpy(buffer, chars, length);
     return length;
 }
 
-u8 date_str(char* buffer, Mint_Date_Time date)
+u64 date_str(char* buffer, Mint_Date_Time date)
 {
     char temp_buff[8];
-    u8 cur = 1;
+    u64 cur = 1;
     buffer[0] = '[';
-    u8 length = uint_str(temp_buff, (u64)date.year);
-    for (u8 i = 0; i < length; i++)
+    u64 length = uint_str(temp_buff, (u64)date.year);
+    for (u64 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
     }
@@ -158,7 +159,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     buffer[cur++] = '-';
     length = uint_str(temp_buff, (u64)date.month);
     if (length == 1) { buffer[cur++] = '0'; }
-    for (u8 i = 0; i < length; i++)
+    for (u64 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
     }
@@ -166,7 +167,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     buffer[cur++] = '-';
     length = uint_str(temp_buff, (u64)date.day);
     if (length == 1) { buffer[cur++] = '0'; }
-    for (u8 i = 0; i < length; i++)
+    for (u64 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
     }
@@ -175,7 +176,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
 
     length = uint_str(temp_buff, (u64)date.hour);
     if (length == 1) { buffer[cur++] = '0'; }
-    for (u8 i = 0; i < length; i++)
+    for (u64 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
     }
@@ -183,7 +184,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     buffer[cur++] = ':';
     length = uint_str(temp_buff, (u64)date.minute);
     if (length == 1) { buffer[cur++] = '0'; }
-    for (u8 i = 0; i < length; i++)
+    for (u64 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
     }
@@ -191,7 +192,7 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     buffer[cur++] = ':';
     length = uint_str(temp_buff, (u64)date.second);
     if (length == 1) { buffer[cur++] = '0'; }
-    for (u8 i = 0; i < length; i++)
+    for (u64 i = 0; i < length; i++)
     {
         buffer[cur + i] = temp_buff[i];
     }
@@ -201,13 +202,25 @@ u8 date_str(char* buffer, Mint_Date_Time date)
     return cur;
 }
 
+u64 string_view_str(char* buffer, String_View string)
+{
+    memcpy(buffer, string.chars, string.length);
+    return string.length;
+}
+
+u64 string_str(char* buffer, String string)
+{
+    memcpy(buffer, string.chars, string.length);
+    return string.length;
+}
+
 void mint_log(const char* format, ...)
 {
     // make a big buffer for the end string:
     char buffer[KB(20)];
     u64 cur = 0; // Current index we are at in the buffer
     char temp[KB(5)]; // temp buffer passed into str functions
-    u8 length; // Length of generated string
+    u64 length; // Length of generated string
 
     // add time in front of the format string
     cur += date_str(buffer, time_to_date(time_now_wall()));
@@ -249,13 +262,26 @@ void mint_log(const char* format, ...)
                 case 'c':
                     length = char_str(temp, va_arg(args, char*));
                     break;
+                case 's':
+                    format++;
+                    switch (*format)
+                    {
+                        case 'v':
+                            length = string_view_str(temp, va_arg(args, String_View));
+                            break;
+                        default:
+                            length = string_str(temp, va_arg(args, String));
+                            format--;
+                            break;
+                    }
+                    break;
                 default:
                     length = 0;
                     break;
             }
 
             // write temp buffer into permanent buffer:
-            for (u8 i = 0; i < length; i++)
+            for (u64 i = 0; i < length; i++)
             {
                 buffer[cur + i] = temp[i];
             }
@@ -263,7 +289,7 @@ void mint_log(const char* format, ...)
         }
         else if (*format == '\t')
         {
-            for (u8 i = 0; i < 6; i++)
+            for (u16 i = 0; i < 6; i++)
             {
                 buffer[cur++] = '\t';
             }
