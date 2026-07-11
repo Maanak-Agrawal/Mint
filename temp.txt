@@ -1,0 +1,63 @@
+
+typedef struct {
+    u64 handle;
+    u8 valid;
+} Mint_File_Handle;
+
+typedef struct
+{
+    u64 size;
+    // In absolute time
+    Mint_Time last_write;
+
+    b8 exists;
+    b8 is_directory;
+} File_Info;
+
+
+File info should move to the file center. File info yes, is communicating to the OS but imo its more so just a compilation of OS retrieved data. The current call should be seperated out into a few different calls that take in a handle.
+
+Then we should have it store the following:
+
+- Absolute Path
+- Project Path
+- Handle
+- Directory
+- Size
+
+absolute path is the pre-normalization path, project path is post normalization
+
+Then, file center should map it using a sparse set in 1 location.
+
+1) Macro to register a code file within the register (in/out of a subsystem)
+2) Subsystem level src organization
+
+file normalization has been mentioned:
+1) Turn something like data/logs/... -> file_name.log
+2) Turn something like: src/subsystem/... -> .../file_name.c
+3) Shaders should be normalized as such: src/graphics/pipeline/pipeline_name/shader_name (for now at least). This can be resolved -> shader_name
+
+For non-standard locations, we can override this and set a flag in the info class thatll let us know its abnormal
+
+
+
+
+Thats a quick little idea. Im gonna sort this out a biiit more cleanly now.
+
+Path Manipulation
+
+1) All camelCase should be converted to snake_case
+
+File organization
+Right now im kinda just placing stuff where it makes sense. Im not too worried about it. I think this is true for a looot of things like source code and headers, but for other things... not so much.
+
+1) All MATH api should go inside of core/math
+2) All allocator implementation details should go within allocators/
+3) All Platform code should go in platform/os_type/
+4) All logs should reside within data/logs/
+5) Shaders, instances, pipelines, uniform_data, etc. should live at: graphics/pipelines/pipeline_name/
+6) All GPU primitves should live within graphics/gpu/ (if extended to support Vulkan/Metal, route through graphics/gpu/communication_lib)
+7) All data structures that are commonly used (e.g. array, hashmap, string) should go in data_structures/
+8) Asset location is gray. In my opinion we should just do something like: data/assets/
+9) Config file location is gray. In my opinion we should just do something like: data/config/
+

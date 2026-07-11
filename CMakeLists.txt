@@ -15,26 +15,30 @@ target_compile_definitions(MintConfig INTERFACE
 )
 
 # -------------------------
-# Core
+# Core (foundation)
 # -------------------------
 add_library(MintCore
-    src/core/time.c
-    src/core/logger.c
-    src/core/memory_context.c
-    src/core/window.c
-    src/core/hash.c
-    src/allocators/arena.c
-    src/allocators/arena_list.c
-    src/allocators/freelist.c
-    src/allocators/generic_allocator.c
-    src/data_structures/array.c
-    src/data_structures/hashmap.c
-    src/data_structures/string.c
+    src/foundation/core/time.c
+    src/foundation/core/logger.c
+    src/foundation/core/memory_context.c
+    src/foundation/core/window.c
+    src/foundation/core/hash.c
+    src/foundation/allocators/arena.c
+    src/foundation/allocators/arena_list.c
+    src/foundation/allocators/freelist.c
+    src/foundation/allocators/generic_allocator.c
+    src/foundation/data_structures/array.c
+    src/foundation/data_structures/hashmap.c
+    src/foundation/data_structures/string.c
 )
 
+# Disk: include/external/foundation/{core,platform,...} and include/external/graphics/
+# Includes skip those roots: #include"core/...", "platform/...", "graphics/..."
 target_include_directories(MintCore
-    PUBLIC headers/external
-    PRIVATE headers/internal
+    PUBLIC
+        include/external/foundation
+        include/external
+    PRIVATE include/internal
 )
 
 find_package(glfw3 CONFIG REQUIRED)
@@ -47,9 +51,9 @@ target_link_libraries(MintCore PUBLIC MintConfig)
 # -------------------------
 if (APPLE)
     set(PLATFORM_SRC
-        src/platform/mac/mac_file.c
-        src/platform/mac/mac_time.c
-        src/platform/mac/mac_virtual_memory.c
+        src/foundation/platform/mac/mac_file.c
+        src/foundation/platform/mac/mac_time.c
+        src/foundation/platform/mac/mac_virtual_memory.c
     )
 
     find_library(COCOA Cocoa REQUIRED)
@@ -57,14 +61,14 @@ if (APPLE)
 
 elseif (WIN32)
     set(PLATFORM_SRC
-        src/platform/windows/windows_file.c
-        src/platform/windows/windows_time.c
+        src/foundation/platform/windows/windows_file.c
+        src/foundation/platform/windows/windows_time.c
     )
 
 elseif (UNIX)
     set(PLATFORM_SRC
-        src/platform/linux/linux_file.c
-        src/platform/linux/linux_time.c
+        src/foundation/platform/linux/linux_file.c
+        src/foundation/platform/linux/linux_time.c
     )
 
 endif()
@@ -82,12 +86,14 @@ endif()
 target_link_libraries(MintPlatform PUBLIC MintConfig)
 
 target_include_directories(MintPlatform
-    PUBLIC headers/external
-    PRIVATE headers/internal
+    PUBLIC
+        include/external/foundation
+        include/external
+    PRIVATE include/internal
 )
 
 add_library(MintGraphics
-    headers/internal/glad/glad.c
+    include/internal/glad/glad.c
     src/graphics/gpu/vao.c
     src/graphics/gpu/vbo.c
     src/graphics/gpu/ebo.c
@@ -108,8 +114,10 @@ add_library(MintGraphics
 )
 
 target_include_directories(MintGraphics
-    PUBLIC headers/external
-    PRIVATE headers/internal
+    PUBLIC
+        include/external/foundation
+        include/external
+    PRIVATE include/internal
 )
 target_link_libraries(MintGraphics PUBLIC MintConfig)
 
@@ -141,5 +149,5 @@ target_link_libraries(MintApp
 )
 
 target_include_directories(MintApp
-    PRIVATE headers/internal
+    PRIVATE include/internal
 )

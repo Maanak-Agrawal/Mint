@@ -1,11 +1,11 @@
 #include"graphics/graphics.h"
-#include "core/file.h"
+#include "platform/file.h"
 #include"core/window.h"
 #include"core/memory_context.h"
-#include"core/file.h"
+#include"platform/file.h"
 #include"core/logger.h"
-#include"core/math/mat3.h"
-#include"core/math/vec2.h"
+#include"math/mat3.h"
+#include"math/vec2.h"
 #include"graphics/pipeline/rectangle/pipeline.h"
 #include<glad/glad.h>
 

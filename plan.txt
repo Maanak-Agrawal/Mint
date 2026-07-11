@@ -37,4 +37,21 @@ Improvements:
     - Could expose more window API.
     -
 - Better build hierarchy
-    - Not bad currently. Could use some re-structuring for better maintainability.
+    - Restructured: foundation/ (core, memory, math, data_structures, platform) vs engine subsystems (graphics); dual PUBLIC include roots
+
+Todo BEFORE File manager (clean up architecture and make engine much more usable)
+1) Reorganize project structure ✅
+
+2) Modify logger so that it is much more usable. Add the hierarchy (read above) and add options for logging locations; consider creating an internal 'log' struct that logs to a specific file, then make a front facing log API that will add to different files as needed. Logging will grow as the engine grows, so eventually we will be logging into multiple files (mint_runtime.log, mint_compile.log, etc.)
+
+3) Create Compile command that will currently just wrap around cmake so we can run 'mint compile', in the future this will convert all external resources into engine usable resources.
+
+4) CLI that Mint will find useful (im not too sure what there is, but im confident a good CLI will be handy). An idea I had was to have a 'mint debug' thatd launch the debug runtime, and tail whatever logs I request. If possible, adding in backtrace to trace things back will be handy, as well as build in grepping. It should all work cross platform (so I cant just use linux/unix commands to do it all for me).
+
+TODO for File Manager
+1) Create mint wrappers around existing primitives
+
+2) Create importers that will load mint files
+
+3) Create File System thats basically the public facing API
+
