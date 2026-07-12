@@ -14,7 +14,7 @@ Arena* arena_create(u64 reserve_size, u64 commit_size)
 
     // reserve memory
     Arena* arena = vm_reserve(reserve_size).data;
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Arena %p\n"
         "\tReserved %u bytes\n"
         "\tCommitting %u bytes",
@@ -22,7 +22,7 @@ Arena* arena_create(u64 reserve_size, u64 commit_size)
     );
     if (!vm_commit(arena, commit_size))
     {
-        MEMORY_LOG("Arena %p failed to commit %u bytes", arena, commit_size);
+        MEMORY_ERROR("Arena %p failed to commit %u bytes", arena, commit_size);
         return NULL;
     }
 
@@ -35,7 +35,7 @@ Arena* arena_create(u64 reserve_size, u64 commit_size)
 
 void arena_destroy(Arena *arena)
 {
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Destroying arena %p\n"
         "\tMemory from %p - %p are invalid.",
         arena, arena, (u8*)arena + arena->pos
@@ -45,7 +45,7 @@ void arena_destroy(Arena *arena)
 
 u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags flags)
 {
-    MEMORY_LOG("Arena %p allocating %u bytes with flags %u", arena, size, flags);
+    MEMORY_TRACE("Arena %p allocating %u bytes with flags %u", arena, size, flags);
     // Change in position that is aligned properly
     u64 pos_aligned = ALIGN_UP(arena->pos, alignment);
     u64 new_pos = pos_aligned + size;
@@ -53,7 +53,7 @@ u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags fla
     // Tried allocating past available memory
     if (new_pos > arena->reserved)
     {
-        MEMORY_LOG("Arena %p attempted to allocate to: %p bytes when only %p bytes are reserved", arena, new_pos, arena->reserved);
+        MEMORY_ERROR("Arena %p attempted to allocate to: %p bytes when only %p bytes are reserved", arena, new_pos, arena->reserved);
         return NULL;
     }
 
@@ -72,11 +72,11 @@ u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags fla
         // Commit failed
         if (!vm_commit(page, commit_size))
         {
-            MEMORY_LOG("Arena %p failed to commit a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
+            MEMORY_ERROR("Arena %p failed to commit a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
             return NULL;
         }
 
-        MEMORY_LOG("Arena %p committed a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
+        MEMORY_TRACE("Arena %p committed a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
         arena->commit_pos = new_commit_pos;
     }
 
@@ -90,7 +90,7 @@ u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags fla
         memset(memory, 0, size);
     }
 
-    MEMORY_LOG("Arena %p returned memory from %p - %p", arena, pos_aligned, arena->pos);
+    MEMORY_TRACE("Arena %p returned memory from %p - %p", arena, pos_aligned, arena->pos);
     return memory;
 }
 
@@ -99,7 +99,7 @@ void arena_pop(Arena* arena, u64 pos)
 {
     u64 size = MIN(pos, arena->pos - ARENA_BASE_POS);
     arena->pos -= size;
-    MEMORY_LOG("Arena %p Popped %u bytes", arena, size);
+    MEMORY_TRACE("Arena %p Popped %u bytes", arena, size);
 }
 
 void arena_popto(Arena* arena, u64 pos)

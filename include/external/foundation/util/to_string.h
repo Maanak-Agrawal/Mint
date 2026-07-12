@@ -17,7 +17,9 @@ static inline String_View uint_str(char* memory, u64 val)
 
     if (val == 0)
     {
-        return string_view_from_cstr("0");
+        memory[0] = '0';
+        memory[1] = '\0';
+        return string_view_from_cstr(memory);
     }
 
     while (val > 0)
@@ -38,7 +40,7 @@ static inline String_View uint_str(char* memory, u64 val)
     return string_view_from_cstr(memory);
 }
 
-String_View int_str(char* memory, i64 val)
+static inline String_View int_str(char* memory, i64 val)
 {
     if (val >= 0)
     {
@@ -54,7 +56,7 @@ String_View int_str(char* memory, i64 val)
     return number;
 }
 
-String_View float_str(char* memory, f64 val)
+static inline String_View float_str(char* memory, f64 val)
 {
     u64 index = 0;
     if (val < 0.0)
@@ -87,7 +89,7 @@ String_View float_str(char* memory, f64 val)
     return combined;
 }
 
-String_View hex_str(char* memory, u64 hex)
+static inline String_View hex_str(char* memory, u64 hex)
 {
     const char digits[] = {
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
@@ -109,10 +111,12 @@ String_View hex_str(char* memory, u64 hex)
     return string_view_from_cstr(memory);
 }
 
-String_View log_channel_to_str(Mint_Log_Channel channel)
+static inline String_View log_channel_to_str(Mint_Log_Channel channel)
 {
     switch (channel)
     {
+        case MINT_LOG_ENGINE:
+            return string_view_from_cstr("[ENGINE]");
         case MINT_LOG_GRAPHICS:
             return string_view_from_cstr("[GRAPHICS]");
         case MINT_LOG_DATASTRUCTURE:
@@ -120,11 +124,11 @@ String_View log_channel_to_str(Mint_Log_Channel channel)
         case MINT_LOG_MEMORY:
             return string_view_from_cstr("[MEMORY]");
         default:
-            return string_view_from_cstr("[UNKOWN]");
+            return string_view_from_cstr("[UNKNOWN]");
     }
 }
 
-String_View log_level_to_str(Mint_Log_Level level)
+static inline String_View log_level_to_str(Mint_Log_Level level)
 {
     switch (level)
     {
@@ -143,44 +147,58 @@ String_View log_level_to_str(Mint_Log_Level level)
     }
 }
 
-String_View date_str(char* memory, Mint_Date_Time date)
+static inline String_View date_str(char* memory, Mint_Date_Time date)
 {
-    u64 cur = 1;
-    memory[0] = '[';
-    String_View year =  uint_str(memory, (u64)date.year);
-    memory += year.length + 1;
-    *memory = '-';
-    memory += 1;
+    char* start = memory;
+    *memory++ = '[';
 
-    String_View month =  uint_str(memory, (u64)date.month);
-    memory += month.length + 1;
-    *memory = '-';
-    memory += 1;
+    String_View sv = uint_str(memory, (u64)date.year);
+    memory += sv.length;
+    *memory++ = '-';
 
-    String_View day = uint_str(memory, (u64)date.day);
-    memory += day.length + 1;
-    *memory = '-';
-    memory += 1;
-    *memory = ' ';
-    memory += 1;
+    if (date.month < 10)
+    {
+        *memory++ = '0';
+    }
+    sv = uint_str(memory, (u64)date.month);
+    memory += sv.length;
+    *memory++ = '-';
 
-    String_View hour = uint_str(memory, (u64)date.hour);
-    memory += hour.length + 1;
-    *memory = '.';
-    memory += 1;
+    if (date.day < 10)
+    {
+        *memory++ = '0';
+    }
+    sv = uint_str(memory, (u64)date.day);
+    memory += sv.length;
+    *memory++ = ' ';
 
-    String_View minute = uint_str(memory, (u64)date.minute);
-    memory += minute.length + 1;
-    *memory = '.';
-    memory += 1;
+    if (date.hour < 10)
+    {
+        *memory++ = '0';
+    }
+    sv = uint_str(memory, (u64)date.hour);
+    memory += sv.length;
+    *memory++ = '.';
 
-    String_View second= uint_str(memory, (u64)date.second);
-    memory += day.length + 1;
-    *memory = ']';
-    memory += 1;
+    if (date.minute < 10)
+    {
+        *memory++ = '0';
+    }
+    sv = uint_str(memory, (u64)date.minute);
+    memory += sv.length;
+    *memory++ = '.';
 
-    year.length = 17;
-    year.chars--;
-    return year;
+    if (date.second < 10)
+    {
+        *memory++ = '0';
+    }
+    sv = uint_str(memory, (u64)date.second);
+    memory += sv.length;
+    *memory++ = ']';
+    *memory = '\0';
+
+    return (String_View){
+        .chars = start,
+        .length = (u64)(memory - start)
+    };
 }
-

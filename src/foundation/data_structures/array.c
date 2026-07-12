@@ -19,7 +19,7 @@ static const char* array_mode_str(Array_Mode mode)
 
 Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, const u64 data_alignment, const u64 capacity)
 {
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Creating array on heap %p\n"
         "\tMode: %c\n"
         "\tData size: %u\n"
@@ -31,7 +31,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
     Array* arr = flallocate(heap, Array, MINT_ALLOCATION_NONE);
     if (arr == NULL)
     {
-        DATA_STRUCTURE_LOG("Failed to allocate Array header on heap %p", heap);
+        DATASTRUCTURE_ERROR("Failed to allocate Array header on heap %p", heap);
         return NULL;
     }
 
@@ -45,7 +45,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
     arr->data = freelist_alloc(heap, capacity * elem_size, data_alignment, MINT_ALLOCATION_ZERO);
     if (arr->data == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "Array %p failed to allocate data buffer (%u elements, %u bytes each)",
             arr, capacity, elem_size
         );
@@ -53,7 +53,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
         return NULL;
     }
 
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Array %p initialized\n"
         "\tData buffer at %p\n"
         "\tCapacity: %u\n"
@@ -68,11 +68,11 @@ void array_destroy(Array* array)
 {
     if (array == NULL)
     {
-        DATA_STRUCTURE_LOG("array_destroy called with NULL array");
+        DATASTRUCTURE_WARNING("array_destroy called with NULL array");
         return;
     }
 
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Destroying array %p\n"
         "\tData buffer at %p\n"
         "\tLength: %u\n"
@@ -90,7 +90,7 @@ void array_push(Array* array, const void* data)
 {
     if (array == NULL || data == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "array_push failed: array=%p data=%p",
             array, data
         );
@@ -106,7 +106,7 @@ void array_push(Array* array, const void* data)
         array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
         if (array->data == NULL)
         {
-            DATA_STRUCTURE_LOG(
+            DATASTRUCTURE_ERROR(
                 "Array %p failed to grow from capacity %u to %u during push",
                 array, old_capacity, new_capacity
             );
@@ -114,7 +114,7 @@ void array_push(Array* array, const void* data)
         }
 
         array->capacity = new_capacity;
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_TRACE(
             "Array %p grew from capacity %u to %u during push\n"
             "\tData reallocated %p -> %p",
             array, old_capacity, new_capacity, old_data, array->data
@@ -149,7 +149,7 @@ void array_push_bytes(Array* array, const void* data, const u64 size)
         array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
         if (array->data == NULL)
         {
-            DATA_STRUCTURE_LOG(
+            DATASTRUCTURE_ERROR(
                 "Array %p failed to grow from capacity %u to %u during push",
                 array, old_capacity, new_capacity
             );
@@ -157,7 +157,7 @@ void array_push_bytes(Array* array, const void* data, const u64 size)
         }
 
         array->capacity = new_capacity;
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_TRACE(
             "Array %p grew from capacity %u to %u during push\n"
             "\tData reallocated %p -> %p",
             array, old_capacity, new_capacity, old_data, array->data
@@ -172,7 +172,7 @@ void array_insert(Array* array, const void* data, const u64 index)
 {
     if (array == NULL || data == NULL || index > array->length)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "array_insert failed: array=%p data=%p index=%u length=%u",
             array, data, index, array != NULL ? array->length : 0
         );
@@ -188,7 +188,7 @@ void array_insert(Array* array, const void* data, const u64 index)
         array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
         if (array->data == NULL)
         {
-            DATA_STRUCTURE_LOG(
+            DATASTRUCTURE_ERROR(
                 "Array %p failed to grow from capacity %u to %u during insert",
                 array, old_capacity, new_capacity
             );
@@ -196,7 +196,7 @@ void array_insert(Array* array, const void* data, const u64 index)
         }
 
         array->capacity = new_capacity;
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_TRACE(
             "Array %p grew from capacity %u to %u during insert\n"
             "\tData reallocated %p -> %p",
             array, old_capacity, new_capacity, old_data, array->data
@@ -226,7 +226,7 @@ void array_set(Array* array, const void* data, const u64 index)
 {
     if (array == NULL || data == NULL || index >= array->length)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "array_set failed: array=%p data=%p index=%u length=%u",
             array, data, index, array != NULL ? array->length : 0
         );
@@ -248,7 +248,7 @@ void array_clear(Array *array)
 {
     if (array == NULL)
     {
-        DATA_STRUCTURE_LOG("array_clear called with NULL array");
+        DATASTRUCTURE_WARNING("array_clear called with NULL array");
         return;
     }
 
@@ -256,7 +256,7 @@ void array_clear(Array *array)
     memset(array->data, 0, element_size(array) * array->length);
     array->length = 0;
 
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Array %p cleared %u elements (length now 0, capacity %u)",
         array, cleared_length, array->capacity
     );
@@ -266,7 +266,7 @@ b8 array_pop(Array* array, void* out)
 {
     if (array == NULL || array->length == 0)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "array_pop failed: array=%p length=%u",
             array, array != NULL ? array->length : 0
         );
@@ -298,7 +298,7 @@ void array_remove(Array* array, const u64 index, void* out)
 {
     if (array == NULL || index >= array->length)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "array_remove failed: array=%p index=%u length=%u",
             array, index, array != NULL ? array->length : 0
         );
@@ -332,7 +332,7 @@ void array_swap_remove(Array* array, const u64 index, void* out)
 {
     if (array == NULL || index >= array->length)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "array_swap_remove failed: array=%p index=%u length=%u",
             array, index, array != NULL ? array->length : 0
         );
@@ -364,7 +364,7 @@ void* array_get(Array* array, const u64 index)
 {
     if (array == NULL || index >= array->length)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "array_get failed: array=%p index=%u length=%u",
             array, index, array != NULL ? array->length : 0
         );
@@ -403,7 +403,7 @@ u64 array_index_of(Array* array, const void* data)
 {
     if (array == NULL || data == NULL)
     {
-        DATA_STRUCTURE_LOG("array_index_of failed: array=%p data=%p", array, data);
+        DATASTRUCTURE_ERROR("array_index_of failed: array=%p data=%p", array, data);
         return -1;
     }
 
@@ -437,7 +437,7 @@ void array_reserve(Array* array, u64 capacity)
 {
     if (array == NULL)
     {
-        DATA_STRUCTURE_LOG("array_reserve called with NULL array");
+        DATASTRUCTURE_WARNING("array_reserve called with NULL array");
         return;
     }
 
@@ -452,7 +452,7 @@ void array_reserve(Array* array, u64 capacity)
     array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
     if (array->data == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "Array %p failed to reserve capacity %u (was %u)",
             array, capacity, old_capacity
         );
@@ -460,7 +460,7 @@ void array_reserve(Array* array, u64 capacity)
     }
 
     array->capacity = capacity;
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Array %p reserved capacity %u -> %u\n"
         "\tData reallocated %p -> %p",
         array, old_capacity, capacity, old_data, array->data

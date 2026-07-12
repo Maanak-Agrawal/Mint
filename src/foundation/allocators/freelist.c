@@ -32,7 +32,7 @@ Freelist* freelist_create(u64 reserve_size, u64 commit_size)
     reserve_size = ALIGN_UP(reserve_size, FREELIST_ALIGN);
     commit_size = ALIGN_UP(commit_size, FREELIST_ALIGN);
     Freelist* freelist = vm_reserve(reserve_size).data;
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Freelist %p\n"
         "\tReserved %u bytes\n"
         "\tCommitting %u bytes",
@@ -40,7 +40,7 @@ Freelist* freelist_create(u64 reserve_size, u64 commit_size)
     );
     if (!vm_commit(freelist, commit_size))
     {
-        MEMORY_LOG("Freelist %p failed to commit %u bytes", freelist, commit_size);
+        MEMORY_ERROR("Freelist %p failed to commit %u bytes", freelist, commit_size);
         return NULL;
     }
 
@@ -53,7 +53,7 @@ Freelist* freelist_create(u64 reserve_size, u64 commit_size)
     freelist->head->next = NULL;
     freelist->head->size = commit_size - FREELIST_BASE_POS - FREE_BLOCK_SIZE;
 
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Freelist %p initialized\n"
         "\tHead block at %p\n"
         "\tInitial free size: %u bytes",
@@ -64,7 +64,7 @@ Freelist* freelist_create(u64 reserve_size, u64 commit_size)
 
 void freelist_destroy(Freelist* freelist)
 {
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Destroying freelist %p\n"
         "\tMemory from %p - %p are invalid.",
         freelist, freelist, (u8*)freelist + freelist->commit_pos
@@ -74,13 +74,13 @@ void freelist_destroy(Freelist* freelist)
 
 u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_Flags flags)
 {
-    MEMORY_LOG("Freelist %p allocating %u bytes with flags %u", freelist, size, flags);
+    MEMORY_TRACE("Freelist %p allocating %u bytes with flags %u", freelist, size, flags);
     size = ALIGN_UP(size, alignment);
     Free_Block* prev_block = NULL;
     Free_Block* block = freelist->head;
     while (block != NULL)
     {
-        MEMORY_LOG(
+        MEMORY_TRACE(
             "Freelist %p inspecting block %p\n"
             "\tBlock size: %u bytes\n"
             "\tRequested size: %u bytes",
@@ -97,7 +97,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
                 new_block->size = remaining - FREE_BLOCK_SIZE;
                 new_block->next = block->next;
 
-                MEMORY_LOG(
+                MEMORY_TRACE(
                     "Freelist %p split block %p\n"
                     "\tAllocated %u bytes at %p\n"
                     "\tRemaining block %p with %u bytes",
@@ -116,7 +116,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
             }
             else
             {
-                MEMORY_LOG(
+                MEMORY_TRACE(
                     "Freelist %p consuming block %p entirely (%u bytes)",
                     freelist, block, block->size
                 );
@@ -138,7 +138,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
             {
                 memset(memory, 0, size);
             }
-            MEMORY_LOG("Freelist %p returned memory from %p - %p", freelist, memory, memory + size);
+            MEMORY_TRACE("Freelist %p returned memory from %p - %p", freelist, memory, memory + size);
             return memory;
         }
         else
@@ -146,7 +146,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
             // if we have more blocks, explore.
             if (block->next)
             {
-                MEMORY_LOG("Freelist %p block %p too small, trying next block %p", freelist, block, block->next);
+                MEMORY_TRACE("Freelist %p block %p too small, trying next block %p", freelist, block, block->next);
                 prev_block = block;
                 block = block->next;
             }
@@ -155,7 +155,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
                 // get end of page and commit a new page
                 if (freelist->commit_pos + freelist->commit_size > freelist->reserve_size)
                 {
-                    MEMORY_LOG(
+                    MEMORY_TRACE(
                         "Freelist %p attempted to commit past reserved memory:\n"
                         "\tCommit pos: %u\n"
                         "\tReserved: %u",
@@ -166,7 +166,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
                 u8* page = (u8*)(freelist) + freelist->commit_pos;
                 if (!vm_commit(page, freelist->commit_size))
                 {
-                    MEMORY_LOG(
+                    MEMORY_ERROR(
                         "Freelist %p failed to commit a new page:\n"
                         "\tCommit size: %u\n"
                         "\tPage: %p",
@@ -176,7 +176,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
                 }
                 freelist->commit_pos += freelist->commit_size;
 
-                MEMORY_LOG(
+                MEMORY_TRACE(
                     "Freelist %p committed a new page:\n"
                     "\tCommit size: %u\n"
                     "\tPage: %p",
@@ -191,7 +191,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
                 u8* end = (u8*)(block) + FREE_BLOCK_SIZE + block->size;
                 if (end == (u8*)new_block)
                 {
-                    MEMORY_LOG(
+                    MEMORY_TRACE(
                         "Freelist %p merged block %p with new page %p\n"
                         "\tNew combined size: %u bytes",
                         freelist, block, new_block, block->size + new_block->size + FREE_BLOCK_SIZE
@@ -202,7 +202,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
                 }
                 else
                 {
-                    MEMORY_LOG(
+                    MEMORY_TRACE(
                         "Freelist %p linked new page block %p (%u bytes) after block %p",
                         freelist, new_block, new_block->size, block
                     );
@@ -216,13 +216,13 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
         }
     }
 
-    MEMORY_LOG("Freelist %p failed to allocate %u bytes", freelist, size);
+    MEMORY_ERROR("Freelist %p failed to allocate %u bytes", freelist, size);
     return NULL;
 }
 
 u8* freelist_realloc(Freelist* freelist, u8* old, u64 old_size, u64 new_size, u64 alignment, Mint_Allocation_Flags flags)
 {
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Freelist %p reallocating %p from %u to %u bytes with flags %u",
         freelist, old, old_size, new_size, flags
     );
@@ -231,11 +231,11 @@ u8* freelist_realloc(Freelist* freelist, u8* old, u64 old_size, u64 new_size, u6
     {
         memcpy(new, old, old_size);
         freelist_free(freelist, old);
-        MEMORY_LOG("Freelist %p reallocated %p -> %p", freelist, old, new);
+        MEMORY_TRACE("Freelist %p reallocated %p -> %p", freelist, old, new);
     }
     else
     {
-        MEMORY_LOG("Freelist %p failed to reallocate %p to %u bytes", freelist, old, new_size);
+        MEMORY_ERROR("Freelist %p failed to reallocate %p to %u bytes", freelist, old, new_size);
     }
 
     return new;
@@ -244,7 +244,7 @@ u8* freelist_realloc(Freelist* freelist, u8* old, u64 old_size, u64 new_size, u6
 void freelist_free(Freelist* freelist, b8* mem)
 {
     Free_Block* block = (Free_Block*)(mem - FREE_BLOCK_SIZE);
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Freelist %p freeing memory %p\n"
         "\tBlock header at %p\n"
         "\tBlock size: %u bytes",
@@ -262,12 +262,12 @@ void freelist_free(Freelist* freelist, b8* mem)
     if (prev)
     {
         prev->next = block;
-        MEMORY_LOG("Freelist %p inserted block %p after %p", freelist, block, prev);
+        MEMORY_TRACE("Freelist %p inserted block %p after %p", freelist, block, prev);
     }
     else
     {
         freelist->head = block;
-        MEMORY_LOG("Freelist %p inserted block %p at head", freelist, block);
+        MEMORY_TRACE("Freelist %p inserted block %p at head", freelist, block);
     }
 
 
@@ -277,7 +277,7 @@ void freelist_free(Freelist* freelist, b8* mem)
         u8* block_end = (u8*)(block) + FREE_BLOCK_SIZE + block->size;
         if (block_end == (u8*)(block->next))
         {
-            MEMORY_LOG(
+            MEMORY_TRACE(
                 "Freelist %p coalesced forward: block %p + %p\n"
                 "\tNew size: %u bytes",
                 freelist, block, block->next, block->size + block->next->size + FREE_BLOCK_SIZE
@@ -291,7 +291,7 @@ void freelist_free(Freelist* freelist, b8* mem)
         u8* block_end = (u8*)(prev) + FREE_BLOCK_SIZE + prev->size;
         if (block_end == (u8*)(prev->next))
         {
-            MEMORY_LOG(
+            MEMORY_TRACE(
                 "Freelist %p coalesced backward: block %p + %p\n"
                 "\tNew size: %u bytes",
                 freelist, prev, prev->next, prev->size + prev->next->size + FREE_BLOCK_SIZE
@@ -308,7 +308,7 @@ void freelist_reset(Freelist* freelist)
     head->size = freelist->commit_pos - FREELIST_BASE_POS;
     head->next = NULL;
     freelist->head = head;
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Freelist %p reset\n"
         "\tHead block at %p\n"
         "\tFree size: %u bytes",

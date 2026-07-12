@@ -1,5 +1,5 @@
 #include"graphics/gpu/vbo.h"
-#include"core/logger.h"
+#include"graphics/log.h"
 
 VBO vbo_create(const b8* data,  const u64 size, const GLenum usage)
 {
@@ -10,7 +10,7 @@ VBO vbo_create(const b8* data,  const u64 size, const GLenum usage)
 
     glGenBuffers(1, &vbo.id);
     glBindBuffer(GL_ARRAY_BUFFER, vbo.id);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "Created VBO %u\n\tInitial size: %u bytes",
         (u64)vbo.id,
         size
@@ -19,7 +19,7 @@ VBO vbo_create(const b8* data,  const u64 size, const GLenum usage)
     if (data != NULL)
     {
         glBufferData(GL_ARRAY_BUFFER, size, data, usage);
-        GRAPHICS_LOG(
+        GRAPHICS_TRACE(
             "VBO %u upload\n\tBytes uploaded: %u\n\tPrevious capacity: 0\n\tNew capacity: %u\n\tMethod: glBufferData",
             (u64)vbo.id,
             size,
@@ -32,21 +32,21 @@ VBO vbo_create(const b8* data,  const u64 size, const GLenum usage)
 
 void vbo_destroy(VBO* vbo)
 {
-    GRAPHICS_LOG("Deleting VBO %u", (u64)vbo->id);
+    GRAPHICS_TRACE("Deleting VBO %u", (u64)vbo->id);
     glDeleteBuffers(1, &vbo->id);
 }
 
 void vbo_bind(VBO* vbo)
 {
     glBindBuffer(GL_ARRAY_BUFFER, vbo->id);
-    GRAPHICS_LOG("Bound VBO %u", (u64)vbo->id);
+    GRAPHICS_TRACE("Bound VBO %u", (u64)vbo->id);
 }
 
 void vbo_unbind(VBO* vbo)
 {
     (void)vbo;
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-    GRAPHICS_LOG("Unbound VBO");
+    GRAPHICS_TRACE("Unbound VBO");
 }
 
 void vbo_orphan(VBO* vbo, const u64 size)
@@ -55,7 +55,7 @@ void vbo_orphan(VBO* vbo, const u64 size)
     vbo->size = size;
     glBindBuffer(GL_ARRAY_BUFFER, vbo->id);
     glBufferData(GL_ARRAY_BUFFER, size, NULL, vbo->usage);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "VBO %u orphan\n\tOld size: %u bytes\n\tNew size: %u bytes\n\tMethod: glBufferData",
         (u64)vbo->id,
         old_size,
@@ -68,7 +68,7 @@ void vbo_replace(VBO* vbo, const b8* data, const u64 size)
     u64 previous_capacity = (u64)vbo->size;
     glBindBuffer(GL_ARRAY_BUFFER, vbo->id);
     glBufferSubData(GL_ARRAY_BUFFER, 0, size, data);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "VBO %u upload\n\tBytes uploaded: %u\n\tPrevious capacity: %u\n\tNew capacity: %u\n\tMethod: glBufferSubData",
         (u64)vbo->id,
         size,
@@ -82,7 +82,7 @@ void vbo_replace_offset(VBO* vbo, const b8* data, const u64 size, const u64 offs
     u64 previous_capacity = (u64)vbo->size;
     glBindBuffer(GL_ARRAY_BUFFER, vbo->id);
     glBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "VBO %u upload (offset %u)\n\tBytes uploaded: %u\n\tPrevious capacity: %u\n\tNew capacity: %u\n\tMethod: glBufferSubData",
         (u64)vbo->id,
         offset,

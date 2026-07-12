@@ -4,7 +4,7 @@
 #include"graphics/mesh.h"
 #include<glad/glad.h>
 #include<string.h>
-#include"core/logger.h"
+#include"graphics/log.h"
 
 #define RECTANGLE_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(f32) * 4))
 
@@ -79,8 +79,8 @@ Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* 
         ),
         .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
     };
-    GRAPHICS_LOG("Vertex shader path: src/graphics/pipeline/rectangle/rectangle.vert");
-    GRAPHICS_LOG("Fragment shader path: src/graphics/pipeline/rectangle/rectangle.frag");
+    GRAPHICS_TRACE("Vertex shader path: src/graphics/pipeline/rectangle/rectangle.vert");
+    GRAPHICS_TRACE("Fragment shader path: src/graphics/pipeline/rectangle/rectangle.frag");
     graphics_program_compile(&pipeline.program);
 
     return pipeline;
@@ -171,7 +171,7 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
         }
 
         batch_upload(batch, &pipeline->program);
-        GRAPHICS_LOG(
+        GRAPHICS_TRACE(
             "Draw Call VAO: %u VBO: %u EBO: %u Mesh vertex count: %u Instance Count: %u",
             batch->vao.id,
             batch->vbo.id,

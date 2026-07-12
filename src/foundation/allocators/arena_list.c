@@ -20,7 +20,7 @@ Arena_List arena_list_create(u64 initial_reserve, u64 commit_size)
     list.cur->next = NULL;
     list.head = list.cur;
 
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Arena_List created\n"
         "\tInitial reserve: %u bytes\n"
         "\tCommit size: %u bytes\n"
@@ -39,7 +39,7 @@ void arena_list_destroy(Arena_List *arena_list)
         return;
     }
 
-    MEMORY_LOG("Destroying Arena_List with head node %p", arena_list->head);
+    MEMORY_TRACE("Destroying Arena_List with head node %p", arena_list->head);
 
     Node* cur = arena_list->head;
     while (cur)
@@ -54,11 +54,11 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
 {
     if (arena_list == NULL)
     {
-        MEMORY_LOG("Arena_List alloc called with NULL list");
+        MEMORY_WARNING("Arena_List alloc called with NULL list");
         return NULL;
     }
 
-    MEMORY_LOG(
+    MEMORY_TRACE(
         "Arena_List alloc %u bytes with alignment %u and flags %u\n"
         "\tCurrent node: %p\n"
         "\tCurrent arena: %p",
@@ -72,7 +72,7 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
     {
         if (cur_node->next)
         {
-            MEMORY_LOG(
+            MEMORY_TRACE(
                 "Arena_List advancing to next node %p (arena %p)",
                 cur_node->next, cur_node->next->arena
             );
@@ -80,7 +80,7 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
         }
         else
         {
-            MEMORY_LOG(
+            MEMORY_TRACE(
                 "Arena_List growing: new arena reserve %u bytes, commit %u bytes",
                 cur->reserved * 2, arena_list->commit_size
             );
@@ -95,7 +95,7 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
             arena_list->cur = next;
             cur = new;
 
-            MEMORY_LOG(
+            MEMORY_TRACE(
                 "Arena_List added node %p with arena %p",
                 next, new
             );
@@ -112,7 +112,7 @@ void arena_list_pop(Arena_List *arena_list, u8* ptr)
         return;
     }
 
-    MEMORY_LOG("Arena_List pop to pointer %p", ptr);
+    MEMORY_TRACE("Arena_List pop to pointer %p", ptr);
 
     Node* cur = arena_list->head;
     while (cur != NULL)
@@ -123,7 +123,7 @@ void arena_list_pop(Arena_List *arena_list, u8* ptr)
         {
             arena_pop(arena, (u64)(ptr - (u8*)arena));
             arena_list->cur = cur;
-            MEMORY_LOG(
+            MEMORY_TRACE(
                 "Arena_List pop found pointer in arena %p, current node set to %p",
                 arena, cur
             );
@@ -133,7 +133,7 @@ void arena_list_pop(Arena_List *arena_list, u8* ptr)
         cur = cur->next;
     }
 
-    MEMORY_LOG("Arena_List pop: pointer %p not found in any arena", ptr);
+    MEMORY_WARNING("Arena_List pop: pointer %p not found in any arena", ptr);
 }
 
 void arena_list_popto(Arena_List *arena_list, u8 *ptr)
@@ -143,7 +143,7 @@ void arena_list_popto(Arena_List *arena_list, u8 *ptr)
         return;
     }
 
-    MEMORY_LOG("Arena_List popto pointer %p", ptr);
+    MEMORY_TRACE("Arena_List popto pointer %p", ptr);
 
     Node* cur = arena_list->head;
     b8 found = false;
@@ -159,7 +159,7 @@ void arena_list_popto(Arena_List *arena_list, u8 *ptr)
                 arena_popto(arena, (u64)(ptr - (u8*)arena));
                 arena_list->cur = cur;
                 found = true;
-                MEMORY_LOG(
+                MEMORY_TRACE(
                     "Arena_List popto found pointer in arena %p, current node set to %p",
                     arena, cur
                 );
@@ -167,7 +167,7 @@ void arena_list_popto(Arena_List *arena_list, u8 *ptr)
         }
         else
         {
-            MEMORY_LOG(
+            MEMORY_TRACE(
                 "Arena_List popto clearing subsequent arena %p to node offset",
                 arena
             );
@@ -179,7 +179,7 @@ void arena_list_popto(Arena_List *arena_list, u8 *ptr)
 
     if (!found)
     {
-        MEMORY_LOG("Arena_List popto: pointer %p not found in any arena", ptr);
+        MEMORY_WARNING("Arena_List popto: pointer %p not found in any arena", ptr);
     }
 }
 
@@ -190,7 +190,7 @@ void arena_list_clear(Arena_List *arena_list)
         return;
     }
 
-    MEMORY_LOG("Arena_List clear with head node %p", arena_list->head);
+    MEMORY_TRACE("Arena_List clear with head node %p", arena_list->head);
 
     Node* cur = arena_list->head;
     do

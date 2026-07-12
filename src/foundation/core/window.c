@@ -16,7 +16,7 @@ b8 mint_window_init(u32 width, u32 height, const char* title)
 {
     if (!glfwInit())
     {
-        mint_log("Failed to initialize GLFW");
+        ENGINE_ERROR("Failed to initialize GLFW");
         return false;
     }
 
@@ -27,7 +27,7 @@ b8 mint_window_init(u32 width, u32 height, const char* title)
     GLFWwindow* handle = glfwCreateWindow(width, height, title, NULL, NULL);
     if (!handle)
     {
-        mint_log("Failed to create window (%ux%u, \"%c\")", width, height, title);
+        ENGINE_ERROR("Failed to create window (%ux%u, \"%c\")", width, height, title);
         glfwTerminate();
         return false;
     }
@@ -39,13 +39,13 @@ b8 mint_window_init(u32 width, u32 height, const char* title)
     g_window.height = height;
     g_window.vsync = false;
 
-    mint_log("Initialized Window (%ux%u, \"%c\")", width, height, title);
+    ENGINE_INFO("Initialized Window (%ux%u, \"%c\")", width, height, title);
     return true;
 }
 
 void mint_window_shutdown()
 {
-    mint_log("Destroying Window");
+    ENGINE_INFO("Destroying Window");
 
     if (g_window.handle)
     {

@@ -1,6 +1,6 @@
 #include"graphics/pipeline/internal/batch.h"
 #include<glad/glad.h>
-#include"core/logger.h"
+#include"graphics/log.h"
 
 Batch batch_create(Freelist* heap, void* uniform, Serialize serializer, Set_Uniforms uniform_setter, VAO_Link linker)
 {
@@ -18,7 +18,7 @@ Batch batch_create(Freelist* heap, void* uniform, Serialize serializer, Set_Unif
     };
 
     linker(&b.vao, &b.vbo);
-    GRAPHICS_LOG("Created batch %p (VAO %u, VBO %u)", (void*)&b, (u64)b.vao.id, (u64)b.vbo.id);
+    GRAPHICS_TRACE("Created batch %p (VAO %u, VBO %u)", (void*)&b, (u64)b.vao.id, (u64)b.vbo.id);
     return b;
 }
 
@@ -74,7 +74,7 @@ void batch_upload(Batch* batch, Graphics_Program* program)
     }
 #endif
 
-    GRAPHICS_LOG("Batch upload %p (instances: %u, bytes: %u)", (void*)batch, batch->instance_count, batch->bytes->length);
+    GRAPHICS_TRACE("Batch upload %p (instances: %u, bytes: %u)", (void*)batch, batch->instance_count, batch->bytes->length);
 
     vao_bind(&batch->vao);
     vbo_bind(&batch->vbo);

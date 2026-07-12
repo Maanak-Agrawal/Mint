@@ -78,7 +78,7 @@ static b8 string_ensure_capacity(String* string, const u64 min_capacity)
 
     if (new_chars == NULL)
     {
-        DATA_STRUCTURE_LOG("string_ensure_capacity failed for string %p (need %u)", string, min_capacity);
+        DATASTRUCTURE_ERROR("string_ensure_capacity failed for string %p (need %u)", string, min_capacity);
         return false;
     }
 
@@ -119,7 +119,7 @@ String string_create(const char* str)
 
     if (string.chars == NULL)
     {
-        DATA_STRUCTURE_LOG("create_string failed to allocate %u bytes", string.capacity + 1);
+        DATASTRUCTURE_ERROR("create_string failed to allocate %u bytes", string.capacity + 1);
         return (String){0};
     }
 
@@ -147,7 +147,7 @@ String string_from_view(String_View view)
 
     if (string.chars == NULL)
     {
-        DATA_STRUCTURE_LOG("string_from_view failed to allocate %u bytes", string.capacity + 1);
+        DATASTRUCTURE_ERROR("string_from_view failed to allocate %u bytes", string.capacity + 1);
         return (String){0};
     }
 
@@ -209,7 +209,7 @@ String_View* string_intern(const char* str)
     char* stored = (char*)arena_alloc(g_string_intern_arena, length + 1, alignof(char), MINT_ALLOCATION_NONE);
     if (stored == NULL)
     {
-        DATA_STRUCTURE_LOG("string_intern failed to allocate interned copy");
+        DATASTRUCTURE_ERROR("string_intern failed to allocate interned copy");
         return NULL;
     }
 
@@ -218,7 +218,7 @@ String_View* string_intern(const char* str)
     String_View* view = flallocate(memory_context.persistent_heap, String_View, MINT_ALLOCATION_NONE);
     if (view == NULL)
     {
-        DATA_STRUCTURE_LOG("string_intern failed to allocate String_View wrapper");
+        DATASTRUCTURE_ERROR("string_intern failed to allocate String_View wrapper");
         return NULL;
     }
 

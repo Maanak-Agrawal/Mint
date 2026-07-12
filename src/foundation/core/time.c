@@ -5,7 +5,7 @@ static Mint_Time g_start_time;
 void mint_time_init()
 {
     g_start_time = time_now();
-    mint_log("Initialized Time");
+    ENGINE_INFO("Initialized Time");
 }
 
 Mint_Time mint_now()

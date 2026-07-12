@@ -2,7 +2,7 @@
 #include "allocators/arena.h"
 #include"platform/file.h"
 #include"core/hash.h"
-#include"core/logger.h"
+#include"graphics/log.h"
 #include<string.h>
 
 void compile_errors(unsigned int id, char* type)
@@ -17,11 +17,11 @@ void compile_errors(unsigned int id, char* type)
 
         if (status == GL_FALSE)
         {
-            GRAPHICS_LOG("Program link failed\n\tProgram ID: %u\n\tLog:\n%c", (u64)id, info_log);
+            GRAPHICS_ERROR("Program link failed\n\tProgram ID: %u\n\tLog:\n%c", (u64)id, info_log);
         }
         else
         {
-            GRAPHICS_LOG("Program linked successfully\n\tProgram ID: %u", (u64)id);
+            GRAPHICS_INFO("Program linked successfully\n\tProgram ID: %u", (u64)id);
         }
 
     }
@@ -33,11 +33,11 @@ void compile_errors(unsigned int id, char* type)
 
         if (status == GL_FALSE)
         {
-            GRAPHICS_LOG("Program validation failed\n\tProgram ID: %u\n\tLog:\n%c", (u64)id, info_log);
+            GRAPHICS_ERROR("Program validation failed\n\tProgram ID: %u\n\tLog:\n%c", (u64)id, info_log);
         }
         else
         {
-            GRAPHICS_LOG("Program validated successfully\n\tProgram ID: %u", (u64)id);
+            GRAPHICS_INFO("Program validated successfully\n\tProgram ID: %u", (u64)id);
         }
 
     }
@@ -48,7 +48,7 @@ void compile_errors(unsigned int id, char* type)
 
         if (status == GL_FALSE)
         {
-            GRAPHICS_LOG(
+            GRAPHICS_ERROR(
                 "Shader compilation failed\n\tShader ID: %u\n\tType: %c\n\tLog:\n%c",
                 (u64)id,
                 type,
@@ -57,7 +57,7 @@ void compile_errors(unsigned int id, char* type)
         }
         else
         {
-            GRAPHICS_LOG("Shader compiled successfully\n\tShader ID: %u\n\tType: %c", (u64)id, type);
+            GRAPHICS_INFO("Shader compiled successfully\n\tShader ID: %u\n\tType: %c", (u64)id, type);
         }
 
     }
@@ -74,7 +74,7 @@ Graphics_Program graphics_program_create(Arena* allocator, Mint_File_Handle* ver
 
     program.id = glCreateProgram();
 
-    GRAPHICS_LOG("Creating graphics program %u", (u64)program.id);
+    GRAPHICS_INFO("Creating graphics program %u", (u64)program.id);
 
     return program;
 }
@@ -87,7 +87,7 @@ void graphics_program_destroy(Graphics_Program* program)
     }
 
     hashmap_destroy(&program->uniforms);
-    GRAPHICS_LOG("Unbinding graphics program before destroy");
+    GRAPHICS_TRACE("Unbinding graphics program before destroy");
     glUseProgram(0);
 }
 
@@ -113,7 +113,7 @@ void graphics_program_compile(Graphics_Program* program)
     shader_file_size = file_size(*program->fragment_file);
     char* fragment_code = arallocate_n(program->allocator, char, shader_file_size, MINT_ALLOCATION_ZERO);
     file_read(*program->fragment_file, fragment_code, shader_file_size);
-    mint_log("Fragment shader\n%c", fragment_code);
+    GRAPHICS_DEBUG("Fragment shader\n%c", fragment_code);
 
     GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
     const char* fc = fragment_code;
@@ -140,13 +140,13 @@ void graphics_program_bind(Graphics_Program* program)
     }
 
     glUseProgram(program->id);
-    GRAPHICS_LOG("Bound graphics program %u", (u64)program->id);
+    GRAPHICS_TRACE("Bound graphics program %u", (u64)program->id);
 }
 
 void graphics_program_unbind()
 {
     glUseProgram(0);
-    GRAPHICS_LOG("Unbound graphics program");
+    GRAPHICS_TRACE("Unbound graphics program");
 }
 
 GLuint graphics_program_find_uniform(Graphics_Program* program, char* uniform)
@@ -178,7 +178,7 @@ void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32
     }
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "Set uniform %c\n\tLocation: %i\n\tType: i32\n\tValue: %i",
         uniform,
         (i64)location,
@@ -186,7 +186,7 @@ void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32
     );
     if (location == -1)
     {
-        GRAPHICS_LOG("Warning: uniform %c location is -1", uniform);
+        GRAPHICS_WARNING("Warning: uniform %c location is -1", uniform);
     }
 
     glUniform1i(location, data);
@@ -200,7 +200,7 @@ void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32
     }
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "Set uniform %c\n\tLocation: %i\n\tType: f32\n\tValue: %f",
         uniform,
         (i64)location,
@@ -208,7 +208,7 @@ void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32
     );
     if (location == -1)
     {
-        GRAPHICS_LOG("Warning: uniform %c location is -1", uniform);
+        GRAPHICS_WARNING("Warning: uniform %c location is -1", uniform);
     }
 
     glUniform1f(location, data);
@@ -222,7 +222,7 @@ void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Ve
     }
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "Set uniform %c\n\tLocation: %i\n\tType: vec2\n\tValue: (%f, %f)",
         uniform,
         (i64)location,
@@ -231,7 +231,7 @@ void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Ve
     );
     if (location == -1)
     {
-        GRAPHICS_LOG("Warning: uniform %c location is -1", uniform);
+        GRAPHICS_WARNING("Warning: uniform %c location is -1", uniform);
     }
 
     glUniform2f(location, data.x, data.y);
@@ -245,7 +245,7 @@ void graphics_program_set_uniform_mat3(Graphics_Program* program, char* uniform,
     }
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "Set uniform %c\n\tLocation: %i\n\tType: mat3\n\tValue: [%f, %f, %f, %f, %f, %f, %f, %f, %f]",
         uniform,
         (i64)location,
@@ -255,7 +255,7 @@ void graphics_program_set_uniform_mat3(Graphics_Program* program, char* uniform,
     );
     if (location == -1)
     {
-        GRAPHICS_LOG("Warning: uniform %c location is -1", uniform);
+        GRAPHICS_WARNING("Warning: uniform %c location is -1", uniform);
     }
 
     glUniformMatrix3fv(location, 1, GL_FALSE, data.data);

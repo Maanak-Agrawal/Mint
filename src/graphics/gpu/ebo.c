@@ -1,5 +1,5 @@
 #include"graphics/gpu/ebo.h"
-#include"core/logger.h"
+#include"graphics/log.h"
 
 EBO ebo_create(const void* data, u32 size, u32 usage)
 {
@@ -11,7 +11,7 @@ EBO ebo_create(const void* data, u32 size, u32 usage)
 
     ebo.count = (size / sizeof(u32));
 
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "Created EBO %u\n\tCount: %u",
         (u64)ebo.id,
         ebo.count
@@ -26,7 +26,7 @@ void ebo_destroy(EBO* ebo)
         return;
     }
 
-    GRAPHICS_LOG("Deleting EBO %u", (u64)ebo->id);
+    GRAPHICS_TRACE("Deleting EBO %u", (u64)ebo->id);
     glDeleteBuffers(1, &ebo->id);
 }
 
@@ -37,12 +37,12 @@ void ebo_bind(EBO* ebo)
         return;
     }
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo->id);
-    GRAPHICS_LOG("Bound EBO %u", (u64)ebo->id);
+    GRAPHICS_TRACE("Bound EBO %u", (u64)ebo->id);
 }
 
 void ebo_unbind()
 {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    GRAPHICS_LOG("Unbound EBO");
+    GRAPHICS_TRACE("Unbound EBO");
 }
 

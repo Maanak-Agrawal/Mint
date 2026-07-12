@@ -37,7 +37,7 @@ static const char* hashmap_ownership_str(Hashmap_Ownership ownership)
 
 Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 key_size, const u64 key_alignment, const u64 value_size, const u64 value_alignment, hashfn hash, equalsfn equals)
 {
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Creating hashmap on heap %p\n"
         "\tOwnership: %c\n"
         "\tKey size: %u\n"
@@ -67,7 +67,7 @@ Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 ke
     if (ownership == Hashmap_Owned)
     {
         hashmap.arena = arena_list_create(entry_size * hashmap.capacity, vm_page_size());
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_TRACE(
             "Hashmap owned arena initialized\n"
             "\tHead node: %p",
             hashmap.arena.head
@@ -81,7 +81,7 @@ Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 ke
     hashmap.entries = (Entry*)(freelist_alloc(heap, entry_size * hashmap.capacity, entry_alignment, MINT_ALLOCATION_ZERO));
     if (hashmap.entries == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "Hashmap failed to allocate entries buffer on heap %p (%u entries, %u bytes each)",
             heap, hashmap.capacity, entry_size
         );
@@ -92,7 +92,7 @@ Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 ke
         return (Hashmap){0};
     }
 
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Hashmap initialized\n"
         "\tEntries at %p\n"
         "\tCapacity: %u\n"
@@ -107,11 +107,11 @@ void hashmap_destroy(Hashmap *hashmap)
 {
     if (hashmap == NULL)
     {
-        DATA_STRUCTURE_LOG("hashmap_destroy called with NULL hashmap");
+        DATASTRUCTURE_WARNING("hashmap_destroy called with NULL hashmap");
         return;
     }
 
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Destroying hashmap %p\n"
         "\tOwnership: %c\n"
         "\tEntries at %p\n"
@@ -122,7 +122,7 @@ void hashmap_destroy(Hashmap *hashmap)
 
     if (hashmap->ownership == Hashmap_Owned)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_TRACE(
             "Hashmap %p destroying owned arena (head node %p)",
             hashmap, hashmap->arena.head
         );
@@ -138,7 +138,7 @@ static b8 create_entry(Hashmap* hashmap, void* key, void* value, Entry* out)
         void* copykey = arena_list_alloc(&hashmap->arena, hashmap->key_size, hashmap->key_alignment, MINT_ALLOCATION_ZERO);
         if (copykey == NULL)
         {
-            DATA_STRUCTURE_LOG(
+            DATASTRUCTURE_ERROR(
                 "Hashmap %p failed to copy key (%u bytes)",
                 hashmap, hashmap->key_size
             );
@@ -148,7 +148,7 @@ static b8 create_entry(Hashmap* hashmap, void* key, void* value, Entry* out)
         void* copyvalue = arena_list_alloc(&hashmap->arena, hashmap->value_size, hashmap->value_alignment, MINT_ALLOCATION_ZERO);
         if (copyvalue == NULL)
         {
-            DATA_STRUCTURE_LOG(
+            DATASTRUCTURE_ERROR(
                 "Hashmap %p failed to copy value (%u bytes)",
                 hashmap, hashmap->value_size
             );
@@ -223,7 +223,7 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
 {
     if (hashmap == NULL || key == NULL || value == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "hashmap_put failed: hashmap=%p key=%p value=%p",
             hashmap, key, value
         );
@@ -239,7 +239,7 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
         Entry* new_entries = (Entry*)(freelist_alloc(hashmap->heap, entry_size * new_capacity, entry_alignment, MINT_ALLOCATION_ZERO));
         if (new_entries == NULL)
         {
-            DATA_STRUCTURE_LOG(
+            DATASTRUCTURE_ERROR(
                 "Hashmap %p failed to grow from capacity %u to %u during put",
                 hashmap, old_capacity, new_capacity
             );
@@ -258,7 +258,7 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
         }
 
         freelist_free(hashmap->heap, (b8*)old_entries);
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_TRACE(
             "Hashmap %p grew from capacity %u to %u during put\n"
             "\tEntries reallocated %p -> %p",
             hashmap, old_capacity, hashmap->capacity, old_entries, hashmap->entries
@@ -278,7 +278,7 @@ void* hashmap_get(Hashmap* hashmap, void* key)
 {
     if (hashmap == NULL || key == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "hashmap_get failed: hashmap=%p key=%p",
             hashmap, key
         );
@@ -316,7 +316,7 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
 {
     if (hashmap == NULL || key == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "hashmap_remove failed: hashmap=%p key=%p",
             hashmap, key
         );
@@ -375,7 +375,7 @@ void hashmap_clear(Hashmap* hashmap)
 {
     if (hashmap == NULL)
     {
-        DATA_STRUCTURE_LOG("hashmap_clear called with NULL hashmap");
+        DATASTRUCTURE_WARNING("hashmap_clear called with NULL hashmap");
         return;
     }
 
@@ -386,7 +386,7 @@ void hashmap_clear(Hashmap* hashmap)
     }
     hashmap->length = 0;
 
-    DATA_STRUCTURE_LOG(
+    DATASTRUCTURE_TRACE(
         "Hashmap %p cleared %u entries (length now 0, capacity %u%s)",
         hashmap, cleared_length, hashmap->capacity,
         hashmap->ownership == Hashmap_Owned ? ", owned arena retained" : ""
@@ -397,7 +397,7 @@ b8 hashmap_contains_key(Hashmap* hashmap, void* key)
 {
     if (hashmap == NULL || key == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "hashmap_contains_key failed: hashmap=%p key=%p",
             hashmap, key
         );
@@ -437,7 +437,7 @@ b8 hashmap_contains_value(Hashmap* hashmap, void* value)
 {
     if (hashmap == NULL || value == NULL)
     {
-        DATA_STRUCTURE_LOG(
+        DATASTRUCTURE_ERROR(
             "hashmap_contains_value failed: hashmap=%p value=%p",
             hashmap, value
         );
@@ -459,7 +459,7 @@ b8 hashmap_empty(Hashmap* hashmap)
 {
     if (hashmap == NULL)
     {
-        DATA_STRUCTURE_LOG("hashmap_empty called with NULL hashmap");
+        DATASTRUCTURE_WARNING("hashmap_empty called with NULL hashmap");
         return true;
     }
     return hashmap->length == 0;

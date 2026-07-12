@@ -47,17 +47,20 @@ void mint_logger_bootload()
     bootloaded = true;
 
     def_log_f = file_open(default_log_f, FILE_WRITE);
+    file_truncate(def_log_f);
     logs[cur_log_idx++] = (Mint_Logger){
         .file = &def_log_f,
         .channel_levels = {
-            [MINT_LOG_ENGINE] = true,
-            [MINT_LOG_MEMORY] = true,
-            [MINT_LOG_DATASTRUCTURE] = true,
-        },
-        .enabled_channels = {
             [MINT_LOG_ENGINE] = MINT_LOG_INFO,
+            [MINT_LOG_GRAPHICS] = MINT_LOG_INFO,
             [MINT_LOG_MEMORY] = MINT_LOG_INFO,
             [MINT_LOG_DATASTRUCTURE] = MINT_LOG_INFO,
+        },
+        .enabled_channels = {
+            [MINT_LOG_ENGINE] = true,
+            [MINT_LOG_GRAPHICS] = true,
+            [MINT_LOG_MEMORY] = true,
+            [MINT_LOG_DATASTRUCTURE] = true,
         },
         .enabled = true,
         .logs_written = 0,
@@ -67,7 +70,9 @@ void mint_logger_bootload()
 
 // Finish initialization process in the future
 void mint_logger_init()
-{}
+{
+    initialized = true;
+}
 
 void mint_logger_shutdown()
 {
@@ -119,11 +124,8 @@ void mint_logger_set_level(Mint_Log_Channel channel, Mint_Log_Level level)
     }
     for (u32 i = 0; i < num_log_files; i++)
     {
-        if (logs[i].enabled_channels[channel])
-        {
-            logs[i].enabled_channels[channel] = true;
-            logs[i].channel_levels[channel] = level;
-        }
+        logs[i].enabled_channels[channel] = true;
+        logs[i].channel_levels[channel] = level;
     }
 }
 
@@ -135,10 +137,7 @@ void mint_logger_disable_channel(Mint_Log_Channel channel)
     }
     for (u32 i = 0; i < num_log_files; i++)
     {
-        if (logs[i].enabled_channels[channel])
-        {
-            logs[i].enabled_channels[channel] = false;
-        }
+        logs[i].enabled_channels[channel] = false;
     }
 }
 
@@ -150,10 +149,7 @@ void mint_logger_enable_channel(Mint_Log_Channel channel)
     }
     for (u32 i = 0; i < num_log_files; i++)
     {
-        if (logs[i].enabled_channels[channel])
-        {
-            logs[i].enabled_channels[channel] = true;
-        }
+        logs[i].enabled_channels[channel] = true;
     }
 }
 
@@ -246,7 +242,7 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
                 temp_string = hex_str(parse_memory,va_arg(args, u64));
                 break;
             case 'c':
-                temp_string = string_view(va_arg(args, char*));
+                temp_string = string_view_from_cstr(va_arg(args, char*));
                 break;
             case 's':
                 fmt++;

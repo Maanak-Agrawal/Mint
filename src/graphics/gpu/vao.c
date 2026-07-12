@@ -1,38 +1,38 @@
 #include"graphics/gpu/vao.h"
-#include"core/logger.h"
+#include"graphics/log.h"
 #include<stdint.h>
 
 VAO vao_create()
 {
     VAO vao = (VAO){0};
     glGenVertexArrays(1, &vao.id);
-    GRAPHICS_LOG("Created VAO %u", (u64)vao.id);
+    GRAPHICS_TRACE("Created VAO %u", (u64)vao.id);
     return vao;
 }
 
 void vao_destroy(VAO* vao)
 {
-    GRAPHICS_LOG("Destroying VAO %u", (u64)vao->id);
+    GRAPHICS_TRACE("Destroying VAO %u", (u64)vao->id);
     glGenVertexArrays(1, &(vao->id));
 }
 
 void vao_bind(VAO* vao)
 {
     glBindVertexArray(vao->id);
-    GRAPHICS_LOG("Bound VAO %u", (u64)vao->id);
+    GRAPHICS_TRACE("Bound VAO %u", (u64)vao->id);
 }
 
 void vao_unbind()
 {
     glBindVertexArray(0);
-    GRAPHICS_LOG("Unbound VAO");
+    GRAPHICS_TRACE("Unbound VAO");
 }
 
 void vao_link_attrib(VAO* vao, const GLuint layout, const GLuint components, const GLenum type, const u64 stride, const void* offset)
 {
     glBindVertexArray(vao->id);
 
-    GRAPHICS_LOG(
+    GRAPHICS_TRACE(
         "VAO %u\n\tAttrib %u\n\tComponents: %u\n\tType: %u\n\tStride: %u\n\tOffset: %u\n\tPointer: glVertexAttribPointer\n\tDivisor: 0",
         (u64)vao->id,
         (u64)layout,
@@ -50,5 +50,5 @@ void vao_attrib_divisor(VAO* vao, const GLuint layout, const GLuint divisor)
 {
     glBindVertexArray(vao->id);
     glVertexAttribDivisor(layout, divisor);
-    GRAPHICS_LOG("VAO %u\n\tAttrib %u\n\tDivisor: %u", (u64)vao->id, (u64)layout, (u64)divisor);
+    GRAPHICS_TRACE("VAO %u\n\tAttrib %u\n\tDivisor: %u", (u64)vao->id, (u64)layout, (u64)divisor);
 }

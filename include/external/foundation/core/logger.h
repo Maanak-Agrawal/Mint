@@ -1,5 +1,6 @@
 #pragma once
 #include "platform/file.h"
+#include <stdlib.h>
 
 // None of these are tied to a subsystem.
 
@@ -8,21 +9,21 @@
 #define ENGINE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_INFO, __VA_ARGS__))
 #define ENGINE_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_WARN, __VA_ARGS__))
 #define ENGINE_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_ERROR, __VA_ARGS__))
-#define ENGINE_ASSERT(expression, ...) do { if ((expression)) { ENGINE_ERROR(__VA_ARGS__); abort(); } } while(0)
+#define ENGINE_ASSERT(expression, ...) do { if (!(expression)) { ENGINE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 #define MEMORY_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_TRACE, __VA_ARGS__))
 #define MEMORY_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_DEBUG, __VA_ARGS__))
 #define MEMORY_INFO(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_INFO, __VA_ARGS__))
 #define MEMORY_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_WARN, __VA_ARGS__))
 #define MEMORY_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_ERROR, __VA_ARGS__))
-#define MEMORY_ASSERT(expression, ...) do { if ((expression)) { MEMORY_ERROR(__VA_ARGS__); abort(); } } while(0)
+#define MEMORY_ASSERT(expression, ...) do { if (!(expression)) { MEMORY_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 #define DATASTRUCTURE_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_TRACE, __VA_ARGS__))
 #define DATASTRUCTURE_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_DEBUG, __VA_ARGS__))
 #define DATASTRUCTURE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_INFO, __VA_ARGS__))
 #define DATASTRUCTURE_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_WARN, __VA_ARGS__))
 #define DATASTRUCTURE_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_ERROR, __VA_ARGS__))
-#define DATASTRUCTURE_ASSERT(expression, ...) do { if ((expression)) { DATASTRUCTURE_ERROR(__VA_ARGS__); abort(); } } while(0)
+#define DATASTRUCTURE_ASSERT(expression, ...) do { if (!(expression)) { DATASTRUCTURE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 typedef enum
 {

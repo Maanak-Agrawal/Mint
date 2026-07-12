@@ -9,7 +9,7 @@ Memory_Context memory_context;
 
 void mint_memory_context_init()
 {
-    mint_log("Initializing Memory_Context with 1 GB persistent_arena, 15 MB scratch_arena, and 2 GB persistent_heap");
+    ENGINE_INFO("Initializing Memory_Context with 1 GB persistent_arena, 15 MB scratch_arena, and 2 GB persistent_heap");
     memory_context = (Memory_Context){
         .persistent_arena = arena_create(GB(1), vm_page_size()),
         .scratch_arena = arena_create(MB(15), vm_page_size()),
@@ -20,10 +20,10 @@ void mint_memory_context_init()
 
 void mint_memory_context_shutdown()
 {
-    mint_log("------------------------------------------------------\n\tDestroying memory context:");
+    ENGINE_INFO("------------------------------------------------------\n\tDestroying memory context:");
     arena_destroy(memory_context.persistent_arena);
     arena_destroy(memory_context.scratch_arena);
     freelist_destroy(memory_context.persistent_heap);
-    mint_log("------------------------------------------------------");
+    ENGINE_INFO("------------------------------------------------------");
 }
 
