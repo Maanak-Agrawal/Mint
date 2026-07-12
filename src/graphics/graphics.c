@@ -1,11 +1,10 @@
 #include"graphics/graphics.h"
-#include "platform/file.h"
+#include"platform/file.h"
 #include"core/window.h"
 #include"core/memory_context.h"
-#include"platform/file.h"
-#include"core/logger.h"
 #include"math/mat3.h"
 #include"math/vec2.h"
+#include"graphics/log.h"
 #include"graphics/pipeline/rectangle/pipeline.h"
 #include<glad/glad.h>
 
@@ -49,8 +48,8 @@ void mint_graphics_init()
     file_close(&rectangle_vertex_shader);
     file_close(&rectangle_vertex_shader);
 
-
-    mint_log("Initialized Mint Graphics with Rendering pipeline (default shaders)");
+    mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
+    ENGINE_INFO("Initialized Mint Graphics with Rendering pipeline (default shaders)");
 }
 
 void mint_graphics_shutdown()
@@ -61,7 +60,7 @@ void mint_graphics_shutdown()
     }
     rectangle_pipeline_destroy(&graphics.rectangle_pipeline);
     graphics = (Graphics){0};
-    mint_log("Shutdown Mint Graphics");
+    ENGINE_INFO("Shutdown Mint Graphics");
 }
 
 void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform)
@@ -71,12 +70,12 @@ void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform)
 
 void mint_render()
 {
-    GRAPHICS_LOG("Beginning frame render...");
+    GRAPHICS_TRACE("Beginning frame render...");
     glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     rectangle_pipeline_render(&graphics.rectangle_pipeline);
 
     mint_window_swap_buffers();
-    GRAPHICS_LOG("Frame Rendered!");
+    GRAPHICS_TRACE("Frame Rendered!");
 }
 

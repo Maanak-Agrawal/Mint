@@ -1,36 +1,35 @@
 #pragma once
 #include "platform/file.h"
 
-#if defined(MEMORY_DEBUG) || defined(DEBUG)
-    #define MEMORY_LOG(...) do { mint_log(__VA_ARGS__); } while(0)
+// None of these are tied to a subsystem.
 
-#else
-    #define MEMORY_LOG(...) do { } while(0)
+#define ENGINE_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_TRACE, __VA_ARGS__))
+#define ENGINE_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_DEBUG, __VA_ARGS__))
+#define ENGINE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_INFO, __VA_ARGS__))
+#define ENGINE_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_WARN, __VA_ARGS__))
+#define ENGINE_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_ERROR, __VA_ARGS__))
+#define ENGINE_ASSERT(expression, ...) do { if ((expression)) { ENGINE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
-#endif
+#define MEMORY_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_TRACE, __VA_ARGS__))
+#define MEMORY_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_DEBUG, __VA_ARGS__))
+#define MEMORY_INFO(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_INFO, __VA_ARGS__))
+#define MEMORY_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_WARN, __VA_ARGS__))
+#define MEMORY_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_ERROR, __VA_ARGS__))
+#define MEMORY_ASSERT(expression, ...) do { if ((expression)) { MEMORY_ERROR(__VA_ARGS__); abort(); } } while(0)
 
-#if defined(DATA_STRUCTURE_DEBUG) || defined(DEBUG)
-    #define DATA_STRUCTURE_LOG(...) do { mint_log(__VA_ARGS__); } while(0)
-
-#else
-    #define DATA_STRUCTURE_LOG(...) do { } while(0)
-
-#endif
-
-#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
-    #define GRAPHICS_LOG(...) do { mint_log(__VA_ARGS__); } while(0)
-
-#else
-    #define GRAPHICS_LOG(...) do { } while(0)
-
-#endif
+#define DATASTRUCTURE_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_TRACE, __VA_ARGS__))
+#define DATASTRUCTURE_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_DEBUG, __VA_ARGS__))
+#define DATASTRUCTURE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_INFO, __VA_ARGS__))
+#define DATASTRUCTURE_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_WARN, __VA_ARGS__))
+#define DATASTRUCTURE_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_ERROR, __VA_ARGS__))
+#define DATASTRUCTURE_ASSERT(expression, ...) do { if ((expression)) { DATASTRUCTURE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 typedef enum
 {
-    MINT_LOG_ENGINE         = 1 << 0,
-    MINT_LOG_GRAPHICS       = 1 << 1,
-    MINT_LOG_MEMORY         = 1 << 2,
-    MINT_LOG_DATASTRUCTURE  = 1 << 3,
+    MINT_LOG_ENGINE         = 0,
+    MINT_LOG_GRAPHICS       = 1,
+    MINT_LOG_MEMORY         = 2,
+    MINT_LOG_DATASTRUCTURE  = 3,
 } Mint_Log_Channel;
 
 // All levels below the current one is active.

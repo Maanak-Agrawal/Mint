@@ -9,10 +9,9 @@
 // Main function meant for testing. Main should be client defined.
 int main()
 {
-    // fc will be first to get initialized in the future
-    Mint_File_Handle files[] = {
-        file_open("data/logs/mint.log", FILE_WRITE),
-    };
+    mint_logger_bootload();
+    // here wed init fc and then finish init on logger
+
     mint_logger_init();
     mint_time_init();
     mint_memory_context_init();

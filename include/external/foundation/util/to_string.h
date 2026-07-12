@@ -137,7 +137,7 @@ String_View log_level_to_str(Mint_Log_Level level)
         case MINT_LOG_WARN:
             return string_view_from_cstr("[WARN]");
         case MINT_LOG_ERROR:
-            return string_view_from_cstr("[DEBUG]");
+            return string_view_from_cstr("[ERROR]");
         default:
             return string_view_from_cstr("[UNKNOWN]");
     }

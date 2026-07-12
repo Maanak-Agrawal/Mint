@@ -1,13 +1,10 @@
-#include<stdarg.h>
-#include <stdint.h>
-#include "graphics/gpu/graphics_program.h"
-#include"util/to_string.h"
-#include"platform/time.h"
-#include"core/types.h"
-#include"platform/file.h"
 #include"core/logger.h"
-#include"core/memory.h"
+#include"core/types.h"
+#include"platform/time.h"
+#include"platform/file.h"
+#include"util/to_string.h"
 #include"data_structures/string.h"
+#include<stdarg.h>
 
 // Helpers for log code
 void copy_str(char* buffer, u64 offset, String_View sv)
@@ -27,7 +24,7 @@ void copy_str(char* buffer, u64 offset, String_View sv)
 typedef struct
 {
     Mint_File_Handle*   file;
-    Mint_Log_Channel    enabled_channels[num_channels];
+    b8                  enabled_channels[num_channels];
     Mint_Log_Level      channel_levels[num_channels];
     b8                  enabled;
     u64                 logs_written;
@@ -49,12 +46,19 @@ void mint_logger_bootload()
 {
     bootloaded = true;
 
-    // Technically UB. Im pretty sure it works; fragile though.
     def_log_f = file_open(default_log_f, FILE_WRITE);
     logs[cur_log_idx++] = (Mint_Logger){
         .file = &def_log_f,
-        .channel_levels = {0},
-        .enabled_channels = {0},
+        .channel_levels = {
+            [MINT_LOG_ENGINE] = true,
+            [MINT_LOG_MEMORY] = true,
+            [MINT_LOG_DATASTRUCTURE] = true,
+        },
+        .enabled_channels = {
+            [MINT_LOG_ENGINE] = MINT_LOG_INFO,
+            [MINT_LOG_MEMORY] = MINT_LOG_INFO,
+            [MINT_LOG_DATASTRUCTURE] = MINT_LOG_INFO,
+        },
         .enabled = true,
         .logs_written = 0,
         .log_limit = 1000
@@ -180,7 +184,7 @@ Mint_Log_Handle mint_log_default()
 
 void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...)
 {
-    if (!initialized || (log != 0 && !bootloaded))
+    if (!initialized && (log != 0 && !bootloaded))
     {
         return;
     }
