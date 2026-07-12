@@ -1,5 +1,6 @@
 #include<stdarg.h>
 #include <stdint.h>
+#include "graphics/gpu/graphics_program.h"
 #include"util/to_string.h"
 #include"platform/time.h"
 #include"core/types.h"
@@ -8,19 +9,7 @@
 #include"core/memory.h"
 #include"data_structures/string.h"
 
-typedef struct
-{
-    Mint_File_Handle* file;
-    Mint_Log_Channel channel;
-    Mint_Log_Level level;
-    b8 enabled;
-} Mint_Logger;
-
-static Array* logs;
-static Mint_File_Handle g_mint_log;
-
-
-// Helper macros for log code
+// Helpers for log code
 void copy_str(char* buffer, u64 offset, String_View sv)
 {
     for (u64 i = 0; i < sv.length; i++)
@@ -30,41 +19,178 @@ void copy_str(char* buffer, u64 offset, String_View sv)
 }
 #define write_to_buff(buff, offset, str) do { copy_str((buff), (offset), (str)); (offset) += (str).length; } while(0)
 
-// External functions:
-void mint_logger_init()
+// This is FOR NOW just going to be engine only. Wed have a second 'client' version using dynamic arrays
+// because mint cant determine the exact number of channels a file is using. This is safe for client
+// side because we can make the assumption that all subsystems have been initialized properly :)
+#define num_channels 4
+
+typedef struct
 {
-    logs = arr_create(Mint_Logger, Array_Value);
+    Mint_File_Handle*   file;
+    Mint_Log_Channel    enabled_channels[num_channels];
+    Mint_Log_Level      channel_levels[num_channels];
+    b8                  enabled;
+    u64                 logs_written;
+    u64                 log_limit;
+} Mint_Logger;
+
+#define num_log_files 1
+#define default_log_f "data/logs/mint.log"
+
+// This is temporarily used during bootloading, but should be removed after we load file center
+static Mint_File_Handle def_log_f;
+static Mint_Logger logs[num_log_files];
+static u32 cur_log_idx;
+static b8 bootloaded;
+static b8 initialized;
+
+// Callable functions
+void mint_logger_bootload()
+{
+    bootloaded = true;
+
+    // Technically UB. Im pretty sure it works; fragile though.
+    def_log_f = file_open(default_log_f, FILE_WRITE);
+    logs[cur_log_idx++] = (Mint_Logger){
+        .file = &def_log_f,
+        .channel_levels = {0},
+        .enabled_channels = {0},
+        .enabled = true,
+        .logs_written = 0,
+        .log_limit = 1000
+    };
 }
+
+// Finish initialization process in the future
+void mint_logger_init()
+{}
 
 void mint_logger_shutdown()
 {
-    file_close(&g_mint_log);
+    initialized = false;
 }
 
-Mint_Log_Handle mint_logger_register(Mint_File_Handle* file, Mint_Log_Channel channel, Mint_Log_Level level, b8 enabled)
+Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
 {
-    if (file->valid)
+    if (!initialized)
     {
-        Mint_Logger logger = (Mint_Logger){
-            .file = file,
-            .channel = channel,
-            .level = level,
-            .enabled = enabled
-        };
-        array_push(logs, &logger);
-        return logs->length - 1;
+        return -1;
     }
 
-    return -1;
+    for (u32 i = 0; i < num_log_files; i++)
+    {
+        if (logs[i].file == file)
+        {
+            return i;
+        }
+    }
+
+    logs[cur_log_idx] = (Mint_Logger){
+        .file = &def_log_f,
+        .channel_levels = {0},
+        .enabled_channels = {0},
+        .enabled = true,
+        .logs_written = 0,
+        .log_limit = 1000
+    };
+    return cur_log_idx++;
 }
 
-void mint_log(Mint_Log_Handle log, const char* fmt, ...)
+void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, Mint_Log_Level level)
 {
-    Mint_Logger* logger = array_get(logs, log);
-    if (!logger->enabled)
+    if (!initialized)
     {
         return;
     }
+    Mint_Logger* view = &logs[logger];
+    view->enabled_channels[channel] = true;
+    view->channel_levels[channel] = level;
+}
+
+void mint_logger_set_level(Mint_Log_Channel channel, Mint_Log_Level level)
+{
+    if (!initialized)
+    {
+        return;
+    }
+    for (u32 i = 0; i < num_log_files; i++)
+    {
+        if (logs[i].enabled_channels[channel])
+        {
+            logs[i].enabled_channels[channel] = true;
+            logs[i].channel_levels[channel] = level;
+        }
+    }
+}
+
+void mint_logger_disable_channel(Mint_Log_Channel channel)
+{
+    if (!initialized)
+    {
+        return;
+    }
+    for (u32 i = 0; i < num_log_files; i++)
+    {
+        if (logs[i].enabled_channels[channel])
+        {
+            logs[i].enabled_channels[channel] = false;
+        }
+    }
+}
+
+void mint_logger_enable_channel(Mint_Log_Channel channel)
+{
+    if (!initialized)
+    {
+        return;
+    }
+    for (u32 i = 0; i < num_log_files; i++)
+    {
+        if (logs[i].enabled_channels[channel])
+        {
+            logs[i].enabled_channels[channel] = true;
+        }
+    }
+}
+
+Mint_Log_Handle mint_find_log(Mint_File_Handle* file)
+{
+    if (!initialized)
+    {
+        return -1;
+    }
+    for (u32 i = 0; i < num_log_files; i++)
+    {
+        if (logs[i].file == file)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+Mint_Log_Handle mint_log_default()
+{
+    if (bootloaded)
+    {
+        return 0;
+    }
+    return -1;
+}
+
+void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...)
+{
+    if (!initialized || (log != 0 && !bootloaded))
+    {
+        return;
+    }
+
+    Mint_Logger* view = &logs[log];
+    if (!view->enabled || !view->enabled_channels[channel] || view->channel_levels[channel] > level)
+    {
+        return;
+    }
+
     char buffer[KB(20)];
     char parse_memory[KB(5)];
 
@@ -74,11 +200,11 @@ void mint_log(Mint_Log_Handle log, const char* fmt, ...)
     write_to_buff(buffer, offset, temp_string);
     buffer[offset++] = ' ';
 
-    temp_string = log_channel_to_str(logger->channel);
+    temp_string = log_channel_to_str(channel);
     write_to_buff(buffer, offset, temp_string);
     buffer[offset++] = ' ';
 
-    temp_string = log_level_to_str(logger->level);
+    temp_string = log_level_to_str(level);
     write_to_buff(buffer, offset, temp_string);
     buffer[offset++] = ' ';
 
@@ -94,6 +220,7 @@ void mint_log(Mint_Log_Handle log, const char* fmt, ...)
             continue;
         }
 
+        fmt++;
         switch(*fmt)
         {
             case 'i':
@@ -143,7 +270,6 @@ void mint_log(Mint_Log_Handle log, const char* fmt, ...)
     }
 
     buffer[offset++] = '\n';
-    file_write(*logger->file, buffer, offset);
+    file_write(*view->file, buffer, offset);
     va_end(args);
 }
-

@@ -1,3 +1,4 @@
+#include "platform/file.h"
 #include"platform/time.h"
 #include"core/logger.h"
 #include"core/memory_context.h"
@@ -8,6 +9,10 @@
 // Main function meant for testing. Main should be client defined.
 int main()
 {
+    // fc will be first to get initialized in the future
+    Mint_File_Handle files[] = {
+        file_open("data/logs/mint.log", FILE_WRITE),
+    };
     mint_logger_init();
     mint_time_init();
     mint_memory_context_init();
