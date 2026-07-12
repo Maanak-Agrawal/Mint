@@ -13,7 +13,7 @@ static Mint_File_Handle g_mint_log;
 void mint_logger_init()
 {
     g_mint_log = file_open("data/logs/mint.log", FILE_READ_WRITE);
-    file_truncate(g_mint_log);
+    file_truncate(g_mint_log, 0);
     mint_log("Initialized Logger");
 }
 

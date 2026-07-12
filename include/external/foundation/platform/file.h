@@ -55,9 +55,13 @@ u64 file_read(Mint_File_Handle handle, void* buffer, u64 size);
 u64 file_write(Mint_File_Handle handle, const void* buffer, u64 size);
 
 /*
- *  Deletes all of the contents of the file.
+ *  Sets the file length to size bytes.
+ *  If size is less than the current length, data past size is discarded.
+ *  If size is greater, the file is extended (new bytes are zero-filled).
+ *  Does not move the file cursor — seek after shrinking if the cursor may
+ *  have been past the new end.
  */
-void file_truncate(Mint_File_Handle handle);
+void file_truncate(Mint_File_Handle handle, u64 size);
 
 /*
  *  Moves file cursor
