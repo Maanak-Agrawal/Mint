@@ -64,29 +64,45 @@ static inline String_View float_str(char* memory, f64 val)
         memory[index++] = '-';
         val = -val;
     }
-    u64 whole = (u64)(val);
-    f64 fraction = (val)-(f64)(whole);
-    // 6 decimal rounding
-    u64 decimal = (u64)((fraction * 1000000.0f) + 0.5);
+
+    u64 whole = (u64)val;
+    f64 fraction = val - (f64)whole;
+    // FP error can make fraction slightly negative (e.g. 1.0 - 1.0).
+    if (fraction < 0.0)
+    {
+        fraction = 0.0;
+    }
+
+    // Fixed 6 decimal places with rounding.
+    u64 decimal = (u64)(fraction * 1000000.0 + 0.5);
     if (decimal >= 1000000)
     {
         whole++;
         decimal = 0;
     }
 
-    String_View pre = uint_str(memory+index, whole);
-    pre.chars--;
-    pre.length++;
+    String_View pre = uint_str(memory + index, whole);
+    index += pre.length;
+    memory[index++] = '.';
 
-    String_View post = uint_str(memory+pre.length+2, fraction);
+    // Write exactly 6 fractional digits (zero-padded).
+    char digits[6];
+    u64 d = decimal;
+    for (i64 i = 5; i >= 0; i--)
+    {
+        digits[i] = (char)('0' + (d % 10));
+        d /= 10;
+    }
+    for (u64 i = 0; i < 6; i++)
+    {
+        memory[index++] = digits[i];
+    }
+    memory[index] = '\0';
 
-    // combine with decimal:
-    memory[pre.length + 1] = '.';
-    String_View combined = (String_View){
+    return (String_View){
         .chars = memory,
-        .length = pre.length + post.length + 1
+        .length = index
     };
-    return combined;
 }
 
 static inline String_View hex_str(char* memory, u64 hex)

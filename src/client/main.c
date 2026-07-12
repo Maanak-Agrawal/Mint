@@ -10,7 +10,6 @@ int main()
 {
     mint_logger_bootload();
     // here wed init fc and then finish init on logger
-
     mint_logger_init();
     mint_time_init();
     mint_memory_context_init();

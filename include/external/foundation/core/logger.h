@@ -53,6 +53,7 @@ void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel chann
 void mint_logger_set_level(Mint_Log_Channel channel, Mint_Log_Level level);
 void mint_logger_disable_channel(Mint_Log_Channel channel);
 void mint_logger_enable_channel(Mint_Log_Channel channel);
+void mint_log_set_limit(Mint_Log_Handle log, u64 log_limit);
 Mint_Log_Handle mint_find_log(Mint_File_Handle* file);
 Mint_Log_Handle mint_log_default();
 

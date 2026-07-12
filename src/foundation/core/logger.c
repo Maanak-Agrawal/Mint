@@ -20,6 +20,9 @@ void copy_str(char* buffer, u64 offset, String_View sv)
 // because mint cant determine the exact number of channels a file is using. This is safe for client
 // side because we can make the assumption that all subsystems have been initialized properly :)
 #define num_channels 4
+#define num_log_files 1
+#define default_log_f "data/logs/mint.log"
+#define max_log_entries 100000
 
 typedef struct
 {
@@ -29,10 +32,12 @@ typedef struct
     b8                  enabled;
     u64                 logs_written;
     u64                 log_limit;
-} Mint_Logger;
 
-#define num_log_files 1
-#define default_log_f "data/logs/mint.log"
+    // Ring of byte sizes for each accepted mint_log call (not physical lines).
+    u64                 entry_bytes[max_log_entries];
+    u32                 entry_head;
+    u32                 entry_count;
+} Mint_Logger;
 
 // This is temporarily used during bootloading, but should be removed after we load file center
 static Mint_File_Handle def_log_f;
@@ -46,8 +51,9 @@ void mint_logger_bootload()
 {
     bootloaded = true;
 
-    def_log_f = file_open(default_log_f, FILE_WRITE);
+    def_log_f = file_open(default_log_f, FILE_READ_WRITE);
     file_truncate(def_log_f, 0);
+    file_seek(def_log_f, 0, FILE_SEEK_BEGIN);
     logs[cur_log_idx++] = (Mint_Logger){
         .file = &def_log_f,
         .channel_levels = {
@@ -64,7 +70,9 @@ void mint_logger_bootload()
         },
         .enabled = true,
         .logs_written = 0,
-        .log_limit = 1000
+        .log_limit = 1000,
+        .entry_head = 0,
+        .entry_count = 0,
     };
 }
 
@@ -100,7 +108,9 @@ Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
         .enabled_channels = {0},
         .enabled = true,
         .logs_written = 0,
-        .log_limit = 1000
+        .log_limit = 1000,
+        .entry_head = 0,
+        .entry_count = 0,
     };
     return cur_log_idx++;
 }
@@ -178,6 +188,92 @@ Mint_Log_Handle mint_log_default()
     return -1;
 }
 
+static void mint_log_drop_oldest(Mint_Logger* view);
+
+void mint_log_set_limit(Mint_Log_Handle log, u64 log_limit)
+{
+    if (!initialized)
+    {
+        return;
+    }
+    if (log_limit > max_log_entries)
+    {
+        log_limit = max_log_entries;
+    }
+    logs[log].log_limit = log_limit;
+    if (log_limit != 0)
+    {
+        while (logs[log].entry_count > log_limit)
+        {
+            mint_log_drop_oldest(&logs[log]);
+        }
+    }
+}
+
+// Removes the oldest mint_log entry (full call byte range) and leaves the cursor at EOF.
+static void mint_log_drop_oldest(Mint_Logger* view)
+{
+    if (view->entry_count == 0)
+    {
+        return;
+    }
+
+    Mint_File_Handle f = *view->file;
+    u64 drop = view->entry_bytes[view->entry_head];
+    u64 size = file_size(f);
+
+    view->entry_head = (view->entry_head + 1) % max_log_entries;
+    view->entry_count--;
+    view->logs_written = view->entry_count;
+
+    if (drop == 0 || size == 0)
+    {
+        return;
+    }
+    if (drop >= size)
+    {
+        file_truncate(f, 0);
+        file_seek(f, 0, FILE_SEEK_BEGIN);
+        return;
+    }
+
+    u64 keep_len = size - drop;
+    char chunk[4096];
+    u64 rd = drop;
+    u64 wr = 0;
+    while (rd < size)
+    {
+        u64 to_read = sizeof(chunk);
+        if (to_read > size - rd)
+        {
+            to_read = size - rd;
+        }
+
+        file_seek(f, (i64)rd, FILE_SEEK_BEGIN);
+        u64 n = file_read(f, chunk, to_read);
+        if (n == 0)
+        {
+            break;
+        }
+
+        file_seek(f, (i64)wr, FILE_SEEK_BEGIN);
+        file_write(f, chunk, n);
+        rd += n;
+        wr += n;
+    }
+
+    file_truncate(f, keep_len);
+    file_seek(f, (i64)keep_len, FILE_SEEK_BEGIN);
+}
+
+static void mint_log_remember_entry(Mint_Logger* view, u64 bytes)
+{
+    u32 slot = (view->entry_head + view->entry_count) % max_log_entries;
+    view->entry_bytes[slot] = bytes;
+    view->entry_count++;
+    view->logs_written = view->entry_count;
+}
+
 void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...)
 {
     if (!initialized && (log != 0 && !bootloaded))
@@ -189,6 +285,14 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
     if (!view->enabled || !view->enabled_channels[channel] || view->channel_levels[channel] > level)
     {
         return;
+    }
+
+    if (view->log_limit != 0)
+    {
+        while (view->entry_count >= view->log_limit)
+        {
+            mint_log_drop_oldest(view);
+        }
     }
 
     char buffer[KB(20)];
@@ -270,6 +374,8 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
     }
 
     buffer[offset++] = '\n';
+    file_seek(*view->file, 0, FILE_SEEK_END);
     file_write(*view->file, buffer, offset);
+    mint_log_remember_entry(view, offset);
     va_end(args);
 }
