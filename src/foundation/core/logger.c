@@ -47,7 +47,7 @@ void mint_logger_bootload()
     bootloaded = true;
 
     def_log_f = file_open(default_log_f, FILE_WRITE);
-    file_truncate(def_log_f);
+    file_truncate(def_log_f, 0);
     logs[cur_log_idx++] = (Mint_Logger){
         .file = &def_log_f,
         .channel_levels = {
