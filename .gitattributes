@@ -1,0 +1,3 @@
+# Exclude vendored third-party sources from GitHub Linguist language stats
+# (stb_image.h alone was ~45% of the bar and misclassified as C++).
+include/internal/** linguist-vendored
