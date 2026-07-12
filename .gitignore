@@ -74,6 +74,7 @@ CMakePresets.json.user
 .env
 .cache/
 .vcpkg/
+.venv/
 
 # =========================
 # AI agent workspace
