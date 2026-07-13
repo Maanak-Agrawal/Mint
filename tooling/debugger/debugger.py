@@ -1,5 +1,7 @@
 import pygame
+import subprocess
 import sys
+import threading
 from tooling.base.io import *
 from tooling.base.input import *
 from tooling.base.ui import *
@@ -26,7 +28,13 @@ class Program():
                 exit_program()
 
 def debug(args):
+    run_mint()
     Program().run()
+
+def run_mint():
+    subprocess.run(["shell/dbuild.sh"],)
+    subprocess.Popen(["shell/run.sh"],)
+
 
 if __name__ == "__main__":
     debug([])
