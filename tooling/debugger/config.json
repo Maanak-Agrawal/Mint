@@ -1,4 +1,6 @@
 {
     "fps": 60,
-    "quit": ["quit", 25]
+
+    "quit": "escape",
+    "select": "mouse_left"
 }

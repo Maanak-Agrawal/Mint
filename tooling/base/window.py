@@ -1,6 +1,6 @@
 import time
 import pygame
-from .io import load
+from .jsonio import load
 
 class Window:
     def __init__(self, path):

@@ -1,5 +1,6 @@
 #!/bin/bash
 rm compile_commands.json
+rm -rf build/debug
 cmake -B build/release -G Ninja \
     -DCMAKE_C_COMPILER=gcc \
     -DCMAKE_BUILD_TYPE=Release \
