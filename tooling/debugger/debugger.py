@@ -1,18 +1,32 @@
 import pygame
+import sys
+from tooling.base.io import *
+from tooling.base.input import *
+from tooling.base.ui import *
+from tooling.base.window import *
 
-pygame.init()
+def exit_program():
+    pygame.quit()
+    sys.exit()
 
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Mint Debugger")
+class Program():
+    def __init__(self):
+        super().__init__()
+        config = "tooling/debugger/config.json"
+        self.window = Window(config)
+        self.input = Input(config)
+        self.screen = pygame.display.set_mode((800, 800));
+        pygame.display.set_caption("Mint Debugger")
 
-running = True
+    def run(self):
+        while True:
+            self.window.update()
+            self.input.update()
+            if (self.input['quit']):
+                exit_program()
 
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+def debug(args):
+    Program().run()
 
-    screen.fill((20, 20, 20))
-    pygame.display.flip()
-
-pygame.quit()
+if __name__ == "__main__":
+    debug([])

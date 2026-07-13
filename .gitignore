@@ -48,6 +48,7 @@ core.*
 *.swo
 *.swn
 *~
+__pycache__
 
 # Cursor / modern editors
 .cursor/
