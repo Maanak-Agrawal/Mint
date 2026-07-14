@@ -68,6 +68,7 @@ Desktop.ini
 # =========================
 CMakeUserPresets.json
 CMakePresets.json.user
+pyrightconfig.json
 
 # =========================
 # Environment / tooling

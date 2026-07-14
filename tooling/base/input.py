@@ -233,6 +233,9 @@ class Input:
 
         self.store_text = False
         self.box = None
+        self.base_wait = 1
+        self.delete_frame_wait = 1
+        self.delete_waitr = 0
 
     def write_buff_toggle(self):
         self.store_text = not self.store_text
@@ -240,7 +243,7 @@ class Input:
     def link_uibox(self, ui_box):
         self.box = ui_box
 
-    def update(self):
+    def update(self, dt):
         self.mouse.update()
         for state in self.actions.values():
             state.update()
@@ -282,6 +285,18 @@ class Input:
             elif (event.type == pygame.TEXTINPUT):
                 if (self.store_text and self.box is not None):
                     self.box.write_buffer(event.text)
+
+        if (self.store_text and self.box is not None):
+            if (self.held("backspace")):
+                self.delete_frame_wait /= 2
+                if (self.delete_waitr <= 0):
+                    self.delete_waitr = self.delete_frame_wait
+                    self.box.del_buffer(1)
+            else:
+                self.delete_frame_wait = 1
+                self.delete_waitr = 0
+
+        self.delete_waitr -= dt
 
     def held(self, action):
         state = self.actions.get(action)
