@@ -1,0 +1,325 @@
+#include"file_center/config.h"
+#include"core/logger.h"
+#include"core/memory.h"
+#include"yyjson.h"
+#include<string.h>
+
+/* --- internals ----------------------------------------------------------- */
+
+static b8 config_require_code(Config_Code* code)
+{
+    if (code == NULL)
+    {
+        ENGINE_ERROR("config: Config_Code* is NULL");
+        return false;
+    }
+    return true;
+}
+
+static b8 config_allocator_ok(const Generic_Allocator* allocator)
+{
+    return allocator != NULL
+        && allocator->alloc != NULL
+        && allocator->free != NULL;
+}
+
+static yyjson_doc* config_doc(const Config* config)
+{
+    if (config == NULL)
+    {
+        return NULL;
+    }
+    return (yyjson_doc*)config->handle;
+}
+
+static yyjson_val* config_root_obj(const Config* config)
+{
+    yyjson_doc* doc = config_doc(config);
+    if (doc == NULL)
+    {
+        return NULL;
+    }
+
+    yyjson_val* root = yyjson_doc_get_root(doc);
+    if (!yyjson_is_obj(root))
+    {
+        return NULL;
+    }
+    return root;
+}
+
+static yyjson_val* config_key(const Config* config, const char* key)
+{
+    if (key == NULL)
+    {
+        return NULL;
+    }
+
+    yyjson_val* root = config_root_obj(config);
+    if (root == NULL)
+    {
+        return NULL;
+    }
+    return yyjson_obj_get(root, key);
+}
+
+static Config* config_alloc(Generic_Allocator* allocator, Config_Code* code)
+{
+    Config* config = allocate(allocator, Config, MINT_ALLOCATION_ZERO);
+    if (config == NULL)
+    {
+        ENGINE_ERROR("config: failed to allocate Config");
+        *code = CONFIG_ERROR_MEMORY;
+        return NULL;
+    }
+    config->allocator = *allocator;
+    return config;
+}
+
+static Config_Code config_parse_into(Config* config, const void* bytes, u64 length)
+{
+    const char* text = (const char*)bytes;
+    if (length == 0)
+    {
+        length = (u64)strlen(text);
+    }
+
+    yyjson_read_err err;
+    memset(&err, 0, sizeof(err));
+
+    yyjson_doc* doc = yyjson_read_opts(
+        (char*)(void*)(size_t)(const void*)text,
+        (size_t)length,
+        0,
+        NULL,
+        &err
+    );
+
+    if (doc == NULL)
+    {
+        ENGINE_ERROR(
+            "config: parse failed at %u: %c",
+            (u64)err.pos,
+            err.msg != NULL ? err.msg : "unknown"
+        );
+        return CONFIG_ERROR_PARSE;
+    }
+
+    yyjson_val* root = yyjson_doc_get_root(doc);
+    if (!yyjson_is_obj(root))
+    {
+        yyjson_doc_free(doc);
+        ENGINE_ERROR("config: root value must be an object");
+        return CONFIG_ERROR_PARSE;
+    }
+
+    if (config->handle != NULL)
+    {
+        yyjson_doc_free(config_doc(config));
+        config->handle = NULL;
+    }
+
+    config->handle = doc;
+    config->dirty = false;
+    return CONFIG_OK;
+}
+
+/* --- parse --------------------------------------------------------------- */
+
+Config* config_parse(const void* bytes, u64 length, Generic_Allocator* allocator, Config_Code* code)
+{
+    if (!config_require_code(code))
+    {
+        return NULL;
+    }
+
+    if (bytes == NULL || !config_allocator_ok(allocator))
+    {
+        *code = CONFIG_ERROR_INVALID_INPUT;
+        return NULL;
+    }
+
+    Config* config = config_alloc(allocator, code);
+    if (config == NULL)
+    {
+        return NULL;
+    }
+
+    *code = config_parse_into(config, bytes, length);
+    if (*code != CONFIG_OK)
+    {
+        config_destroy(config);
+        return NULL;
+    }
+    return config;
+}
+
+/* --- load ---------------------------------------------------------------- */
+
+Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Config_Code* code)
+{
+    if (!config_require_code(code))
+    {
+        return NULL;
+    }
+
+    if (!source.valid || !config_allocator_ok(allocator))
+    {
+        *code = CONFIG_ERROR_INVALID_INPUT;
+        return NULL;
+    }
+
+    u64 size = file_size(source);
+    if (!file_seek(source, 0, FILE_SEEK_BEGIN))
+    {
+        ENGINE_ERROR("config: failed to seek file to begin");
+        *code = CONFIG_ERROR_READ;
+        return NULL;
+    }
+
+    u8* buf = allocate_n(allocator, u8, size + 1, MINT_ALLOCATION_NONE);
+    if (buf == NULL)
+    {
+        ENGINE_ERROR("config: failed to allocate read buffer (%u bytes)", size + 1);
+        *code = CONFIG_ERROR_MEMORY;
+        return NULL;
+    }
+
+    u64 read = file_read(source, buf, size);
+    if (read != size)
+    {
+        generic_free(allocator, buf);
+        ENGINE_ERROR("config: short read (%u / %u)", read, size);
+        *code = CONFIG_ERROR_READ;
+        return NULL;
+    }
+    buf[size] = 0;
+
+    Config* config = config_alloc(allocator, code);
+    if (config == NULL)
+    {
+        generic_free(allocator, buf);
+        return NULL;
+    }
+
+    config->source = source;
+    *code = config_parse_into(config, buf, size);
+    generic_free(allocator, buf);
+
+    if (*code != CONFIG_OK)
+    {
+        config_destroy(config);
+        return NULL;
+    }
+    return config;
+}
+
+/* --- destroy ------------------------------------------------------------- */
+
+void config_destroy(Config* config)
+{
+    if (config == NULL)
+    {
+        return;
+    }
+
+    Generic_Allocator allocator = config->allocator;
+
+    if (config->handle != NULL)
+    {
+        yyjson_doc_free(config_doc(config));
+        config->handle = NULL;
+    }
+
+    if (config_allocator_ok(&allocator))
+    {
+        generic_free(&allocator, (u8*)config);
+    }
+}
+
+/* --- getters ------------------------------------------------------------- */
+
+b8 config_get_bool(const Config* config, const char* key)
+{
+    yyjson_val* val = config_key(config, key);
+    if (!yyjson_is_bool(val))
+    {
+        return false;
+    }
+    return yyjson_get_bool(val) ? true : false;
+}
+
+i64 config_get_i64(const Config* config, const char* key)
+{
+    yyjson_val* val = config_key(config, key);
+    if (yyjson_is_sint(val))
+    {
+        return (i64)yyjson_get_sint(val);
+    }
+    if (yyjson_is_uint(val))
+    {
+        return (i64)yyjson_get_uint(val);
+    }
+    if (yyjson_is_real(val))
+    {
+        return (i64)yyjson_get_real(val);
+    }
+    return 0;
+}
+
+u64 config_get_u64(const Config* config, const char* key)
+{
+    yyjson_val* val = config_key(config, key);
+    if (yyjson_is_uint(val))
+    {
+        return (u64)yyjson_get_uint(val);
+    }
+    if (yyjson_is_sint(val))
+    {
+        i64 s = (i64)yyjson_get_sint(val);
+        return s < 0 ? 0 : (u64)s;
+    }
+    if (yyjson_is_real(val))
+    {
+        f64 r = (f64)yyjson_get_real(val);
+        return r < 0.0 ? 0 : (u64)r;
+    }
+    return 0;
+}
+
+u32 config_get_u32(const Config* config, const char* key)
+{
+    u64 v = config_get_u64(config, key);
+    if (v > 0xFFFFFFFFu)
+    {
+        return 0xFFFFFFFFu;
+    }
+    return (u32)v;
+}
+
+f32 config_get_f32(const Config* config, const char* key)
+{
+    yyjson_val* val = config_key(config, key);
+    if (!yyjson_is_num(val))
+    {
+        return 0.0f;
+    }
+    return (f32)yyjson_get_num(val);
+}
+
+String_View config_get_string(const Config* config, const char* key)
+{
+    String_View view;
+    view.chars = NULL;
+    view.length = 0;
+
+    yyjson_val* val = config_key(config, key);
+    if (!yyjson_is_str(val))
+    {
+        return view;
+    }
+
+    view.chars = yyjson_get_str(val);
+    view.length = (u64)yyjson_get_len(val);
+    return view;
+}

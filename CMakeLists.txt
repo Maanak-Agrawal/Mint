@@ -19,7 +19,6 @@ target_compile_definitions(MintConfig INTERFACE
 # -------------------------
 add_library(MintCore
     src/foundation/core/time.c
-    src/foundation/core/logger.c
     src/foundation/core/memory_context.c
     src/foundation/core/window.c
     src/foundation/core/hash.c
@@ -30,6 +29,13 @@ add_library(MintCore
     src/foundation/data_structures/array.c
     src/foundation/data_structures/hashmap.c
     src/foundation/data_structures/string.c
+
+    # Logger
+    src/foundation/core/logger.c
+
+    # FC things
+    include/internal/yyjson.c
+    src/foundation/file_center/config.c
 )
 
 # Disk: include/external/foundation/{core,platform,...} and include/external/graphics/
