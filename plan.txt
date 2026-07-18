@@ -7,51 +7,36 @@ Implemented:
     - Arena
     - Freelist
     - Arena List
-    - String + View
 - Containers (all generic)
     - Dynamic Array
     - Hashmap
-- Logging Capabilities
+    - Mutable String
+    - Immutable String View
+- Logger
+    - Per Subsystem logging and filtering
+        - Needs to be Moved to a Hot-Reloadable Config file.
+    - Trace, Debug, Info, Warning, Error (in that order)
+    - Unused Assert that will abort on errors (and log an error message)
 - Graphics
-    - Rectangles
+    - Rectangle Pipeline Made
 - Window
 
 Todo:
-- File Manager
-- Hot Reloading
+- File Manager (in progress)
+- Hot Reloading (scoping)
 
-Roadmap:
+Roadmap (far in future):
 - ECS structuring. Decide on architecture (pool based vs archetypes)
 - Decide on scripting language. Current choice is python
 
 
 Improvements:
-- More Debug Options
-    - Log gets flooded very quickly due to verbose logging. Move more logs to be 'trace' and add a proper hierarchy to logger to fix.
-    - Trace, Debug, Error, Assert, etc.
 - More pipelines
     - Circle Pipeline (necessary for things such as particles, though these would ideally be on a compute shader on platforms that can run them)
     - Polygonal Pipeline (necessary for things such as sparks, water, etc.)
 - Improved Platform Layer
     - Focus on Windows first (since I dont have a linux machine)
     - Could expose more window API.
-    -
-- Better build hierarchy
-    - Restructured: foundation/ (core, memory, math, data_structures, platform) vs engine subsystems (graphics); dual PUBLIC include roots
-
-Todo BEFORE File manager (clean up architecture and make engine much more usable)
-1) Reorganize project structure ✅
-
-2) Modify logger so that it is much more usable. Add the hierarchy (read above) and add options for logging locations; consider creating an internal 'log' struct that logs to a specific file, then make a front facing log API that will add to different files as needed. Logging will grow as the engine grows, so eventually we will be logging into multiple files (mint_runtime.log, mint_compile.log, etc.)
-
-3) Create Compile command that will currently just wrap around cmake so we can run 'mint compile', in the future this will convert all external resources into engine usable resources.
-
-4) CLI that Mint will find useful (im not too sure what there is, but im confident a good CLI will be handy). An idea I had was to have a 'mint debug' thatd launch the debug runtime, and tail whatever logs I request. If possible, adding in backtrace to trace things back will be handy, as well as build in grepping. It should all work cross platform (so I cant just use linux/unix commands to do it all for me).
-
-TODO for File Manager
-1) Create mint wrappers around existing primitives
-
-2) Create importers that will load mint files
-
-3) Create File System thats basically the public facing API
-
+- Compile Command (CLI)
+    - Convert all external resources into engine usable resources.
+- Convert individual Libraries (see CMakeLists.txt) to properly structed DLL Usable Libraries in prep for Hot Reload

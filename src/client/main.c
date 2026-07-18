@@ -15,7 +15,7 @@ int main()
     mint_memory_context_init();
     file_center_init();
     
-    // Optional mint API calls.
+    // Optional mint API.
     mint_logger_init();
     mint_window_init(800, 800, "Mint");
     mint_window_set_vsync(true);

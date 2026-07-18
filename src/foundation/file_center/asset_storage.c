@@ -1,6 +1,5 @@
 #include"file_center/asset_storage.h"
 #include"file_center/log.h"
-#include"core/memory_context.h"
 #include"util/path.h"
 
 Asset_Storage asset_storage_create(u64 initial_capacity, const char* label)
