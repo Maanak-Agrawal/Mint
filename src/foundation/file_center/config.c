@@ -97,11 +97,7 @@ static Config_Code config_parse_into(Config* config, const void* bytes, u64 leng
 
     if (doc == NULL)
     {
-        FILE_CENTER_ERROR(
-            "config: parse failed at %u: %c",
-            (u64)err.pos,
-            err.msg != NULL ? err.msg : "unknown"
-        );
+        FILE_CENTER_ERROR("config: parse failed at %u: %c", (u64)err.pos, err.msg != NULL ? err.msg : "unknown");
         return CONFIG_ERROR_PARSE;
     }
 

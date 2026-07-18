@@ -37,6 +37,7 @@ add_library(MintCore
     # FC things
     include/internal/yyjson.c
     src/foundation/file_center/config.c
+    src/foundation/file_center/asset_storage.c
     src/foundation/file_center/file_center.c
     src/foundation/file_center/parsers/fast_obj.c
     src/foundation/file_center/parsers/image.c
