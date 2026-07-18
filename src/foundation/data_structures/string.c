@@ -632,3 +632,16 @@ String string_join(Array* chars, const char* seperator)
 
     return result;
 }
+
+u64 hash_string_view(void* key)
+{
+    String_View* view = ((String_View*)(key));
+    u64 hash = 5381;
+    for (u64 i = 0; i < view->length; i++)
+    {
+        hash = ((hash << 5) + hash) + (u8)view->chars[i]; // hash * 33 + c
+    }
+
+    return hash;
+}
+

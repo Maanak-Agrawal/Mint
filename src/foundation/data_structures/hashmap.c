@@ -197,14 +197,27 @@ void hashmap_insert(Hashmap* hashmap, Entry entry, void* out)
             break;
         }
 
-        if (entry.hash == cur->hash && hashmap->equals(entry.key, cur->key))
+        if (entry.hash == cur->hash)
         {
-            if (out != NULL)
+            b8 same = false;
+            if (hashmap->equals)
             {
-                *((void**)out) = cur->value;
+                same = hashmap->equals(entry.key, cur->key);
             }
-            cur->value = entry.value;
-            break;
+            else
+            {
+                same = memcmp(entry.key, cur->key, hashmap->key_size) == 0;
+            }
+            if (same)
+            {
+                if (out != NULL)
+                {
+                    *((void**)out) = cur->value;
+                }
+
+                cur->value = entry.value;
+                break;
+            }
         }
 
         if (cur->probe < entry.probe)
@@ -301,10 +314,25 @@ void* hashmap_get(Hashmap* hashmap, void* key)
             return NULL;
         }
 
-        if (cur->hash == hash && hashmap->equals(key, cur->key))
+
+        if (cur->hash == hash)
         {
-            return cur->value;
+            b8 same = false;
+            if (hashmap->equals)
+            {
+                same = hashmap->equals(key, cur->key);
+            }
+            else
+            {
+                same = memcmp(key, cur->key, hashmap->key_size) == 0;
+            }
+
+            if (same)
+            {
+                return cur->value;
+            }
         }
+
         idx = (idx + 1) & (hashmap->capacity - 1);
         probe++;
     } while (idx != start); 
@@ -339,10 +367,26 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
             return;
         }
 
-        if (cur->hash == hash && hashmap->equals(key, cur->key))
+
+        if (cur->hash == hash)
         {
-            break;
+            b8 same = false;
+            if (hashmap->equals)
+            {
+                same = hashmap->equals(key, cur->key);
+            }
+            else
+            {
+                same = memcmp(key, cur->key, hashmap->key_size) == 0;
+            }
+
+            if (same)
+            {
+                break;
+            }
         }
+
+
 
         if (cur->probe== 0)
         {
@@ -421,9 +465,22 @@ b8 hashmap_contains_key(Hashmap* hashmap, void* key)
             return false;
         }
 
-        if (cur->hash == hash && hashmap->equals(cur->key, key))
+        if (cur->hash == hash)
         {
-            return true;
+            b8 same = false;
+            if (hashmap->equals)
+            {
+                same = hashmap->equals(key, cur->key);
+            }
+            else
+            {
+                same = memcmp(key, cur->key, hashmap->key_size) == 0;
+            }
+
+            if (same)
+            {
+                return true;
+            }
         }
 
         probe++;

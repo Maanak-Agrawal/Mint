@@ -45,3 +45,6 @@ b8 string_view_begins_with(String_View view, const char* pattern);
 b8 string_view_ends_with(String_View view, const char* pattern);
 b8 string_view_equals(String_View a, String_View b);
 Array* string_view_split(String_View view, const char* delimeter);
+
+u64 hash_string_view(void* key);
+

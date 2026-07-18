@@ -29,6 +29,7 @@ add_library(MintCore
     src/foundation/data_structures/array.c
     src/foundation/data_structures/hashmap.c
     src/foundation/data_structures/string.c
+    src/foundation/util/path.c
 
     # Logger
     src/foundation/core/logger.c
