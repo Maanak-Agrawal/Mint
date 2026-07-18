@@ -5,12 +5,25 @@
 #include"platform/time.h"
 #include"data_structures/string.h"
 
+/*
+ *  Formatting helpers used by mint_log (and callers that need scratch text).
+ *  Numeric / date helpers write into caller-provided `memory` and return a
+ *  String_View into that buffer (NUL-terminated where noted).
+ *  Caller must size `memory` large enough (u64 decimal ≤ 20 digits; hex uses 19).
+ */
+
+/*
+ *  Alias for memory_context.scratch_arena when not already defined.
+ */
 #ifndef scratch
 #define scratch memory_context.scratch_arena
 #endif
 
 
 
+/*
+ *  Unsigned decimal into `memory`. Writes "0" for val == 0. NUL-terminated.
+ */
 static inline String_View uint_str(char* memory, u64 val)
 {
     u64 digit_count = 0;
@@ -40,6 +53,9 @@ static inline String_View uint_str(char* memory, u64 val)
     return string_view_from_cstr(memory);
 }
 
+/*
+ *  Signed decimal into `memory` (leading '-' for negatives). NUL-terminated.
+ */
 static inline String_View int_str(char* memory, i64 val)
 {
     if (val >= 0)
@@ -56,6 +72,11 @@ static inline String_View int_str(char* memory, i64 val)
     return number;
 }
 
+/*
+ *  Fixed-point f64 with exactly 6 fractional digits (rounded).
+ *  Whole part cast via (u64); tiny negative FP fraction clamped to 0.
+ *  No NaN/Inf policy. Writes into `memory`; NUL-terminated.
+ */
 static inline String_View float_str(char* memory, f64 val)
 {
     u64 index = 0;
@@ -105,6 +126,10 @@ static inline String_View float_str(char* memory, f64 val)
     };
 }
 
+/*
+ *  Hex as "0x" + 16 zero-padded uppercase digits into `memory` (19 bytes incl NUL).
+ *  Used by mint_log %p / %h.
+ */
 static inline String_View hex_str(char* memory, u64 hex)
 {
     const char digits[] = {
@@ -133,6 +158,9 @@ static inline String_View hex_str(char* memory, u64 hex)
     return string_view_from_cstr(memory);
 }
 
+/*
+ *  Static label for a log channel, e.g. "[ENGINE]". Unknown → "[UNKNOWN]".
+ */
 static inline String_View log_channel_to_str(Mint_Log_Channel channel)
 {
     switch (channel)
@@ -152,6 +180,9 @@ static inline String_View log_channel_to_str(Mint_Log_Channel channel)
     }
 }
 
+/*
+ *  Static label for a log level, e.g. "[INFO]". Unknown → "[UNKNOWN]".
+ */
 static inline String_View log_level_to_str(Mint_Log_Level level)
 {
     switch (level)
@@ -171,6 +202,10 @@ static inline String_View log_level_to_str(Mint_Log_Level level)
     }
 }
 
+/*
+ *  Format Mint_Date_Time as "[YYYY-MM-DD HH.MM.SS]" into `memory`.
+ *  Zero-pads month/day/hour/minute/second. Expects wall-clock fields.
+ */
 static inline String_View date_str(char* memory, Mint_Date_Time date)
 {
     char* start = memory;

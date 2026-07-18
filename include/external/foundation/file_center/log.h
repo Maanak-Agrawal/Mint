@@ -1,6 +1,11 @@
 #pragma once
 #include"core/logger.h"
 
+/*
+ *  File Center logging macros → mint_log on MINT_LOG_FILE_CENTER.
+ *  No-op usefully until the logger is bootloaded; channel level registered in
+ *  file_center_init (default INFO). ASSERT logs then abort().
+ */
 #define FILE_CENTER_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_TRACE, __VA_ARGS__))
 #define FILE_CENTER_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_DEBUG, __VA_ARGS__))
 #define FILE_CENTER_INFO(...) (mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_INFO, __VA_ARGS__))

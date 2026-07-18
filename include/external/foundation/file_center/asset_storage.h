@@ -7,12 +7,14 @@
 /*
  *  Path-keyed asset registry: interned String_View* → void* plus iteration list.
  *  Used by File Center for files / configs / images / shaders / meshes.
- *  Storage does not free asset payloads unless destroy_fn is passed to shutdown.
+ *  Does not free payloads unless destroy_fn is passed to asset_storage_destroy.
  */
 
 typedef void (*Asset_Destroy_Fn)(void* asset);
 
-/* Build a new asset for `key`. Return NULL on failure (errors logged by caller). */
+/*
+ *  Build a new asset for `key`. Return NULL on failure (caller logs).
+ */
 typedef void* (*Asset_Load_Fn)(String_View* key, void* user);
 
 typedef struct
@@ -22,23 +24,27 @@ typedef struct
     const char* label; /* for logs, e.g. "Config", "Image" */
 } Asset_Storage;
 
+/*
+ *  Create empty storage. initial_capacity 0 → default 32 for the iteration array.
+ *  label may be NULL (logged as "asset").
+ */
 Asset_Storage asset_storage_create(u64 initial_capacity, const char* label);
 
 /*
- *  Lookup by canonical path key. NULL if missing.
+ *  Lookup by canonical path key. NULL if missing or bad args.
  */
 void* asset_storage_get(Asset_Storage* storage, String_View* key);
 
 /*
- *  Register asset under key and append to iteration list.
- *  Caller must ensure key is not already present (or accept overwrite semantics
- *  of hashmap_put without removing the old entry from `all`).
+ *  Register asset under key. New key → append to `all`.
+ *  Same key with a different pointer → replace the entry in `all` (no double-destroy).
+ *  Ignores NULL storage/key/asset (logs error).
  */
 void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset);
 
 /*
  *  Cache hit → return existing. Else call load(key, user); on success put + log loaded.
- *  Returns NULL if load fails (load should log details).
+ *  Returns NULL if load fails (load should log details) or args are bad.
  */
 void* asset_storage_get_or_load(
     Asset_Storage* storage,

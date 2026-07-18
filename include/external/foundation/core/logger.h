@@ -1,9 +1,17 @@
 #pragma once
 #include "platform/file.h"
-#include <stdlib.h>
 
-// None of these are tied to a subsystem.
+/*
+ *  Hierarchical file logger: default destination data/logs/mint.log.
+ *  Two flags: bootloaded gates default writes; initialized gates policy APIs.
+ *  Macros may log after bootload alone (before mint_logger_init).
+ *  Format: custom %i/%u/%f/%p/%h/%c/%s/%sv — see util/to_string.h (not printf).
+ */
 
+/*
+ *  ENGINE_* → mint_log(mint_log_default(), MINT_LOG_ENGINE, LEVEL, …).
+ *  ENGINE_ASSERT logs ERROR then abort() when expression is false.
+ */
 #define ENGINE_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_TRACE, __VA_ARGS__))
 #define ENGINE_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_DEBUG, __VA_ARGS__))
 #define ENGINE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_INFO, __VA_ARGS__))
@@ -11,6 +19,9 @@
 #define ENGINE_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_ERROR, __VA_ARGS__))
 #define ENGINE_ASSERT(expression, ...) do { if (!(expression)) { ENGINE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
+/*
+ *  MEMORY_* → MINT_LOG_MEMORY channel on the default destination.
+ */
 #define MEMORY_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_TRACE, __VA_ARGS__))
 #define MEMORY_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_DEBUG, __VA_ARGS__))
 #define MEMORY_INFO(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_INFO, __VA_ARGS__))
@@ -18,6 +29,9 @@
 #define MEMORY_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_ERROR, __VA_ARGS__))
 #define MEMORY_ASSERT(expression, ...) do { if (!(expression)) { MEMORY_ERROR(__VA_ARGS__); abort(); } } while(0)
 
+/*
+ *  DATASTRUCTURE_* → MINT_LOG_DATASTRUCTURE channel on the default destination.
+ */
 #define DATASTRUCTURE_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_TRACE, __VA_ARGS__))
 #define DATASTRUCTURE_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_DEBUG, __VA_ARGS__))
 #define DATASTRUCTURE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_INFO, __VA_ARGS__))
@@ -25,6 +39,9 @@
 #define DATASTRUCTURE_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_ERROR, __VA_ARGS__))
 #define DATASTRUCTURE_ASSERT(expression, ...) do { if (!(expression)) { DATASTRUCTURE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
+/*
+ *  Log subsystem channels. Graphics / File Center macros live in their own log.h.
+ */
 typedef enum
 {
     MINT_LOG_ENGINE         = 0,
@@ -34,7 +51,10 @@ typedef enum
     MINT_LOG_FILE_CENTER    = 4,
 } Mint_Log_Channel;
 
-// All levels below the current one is active.
+/*
+ *  Severity threshold. Levels numerically >= the configured level are accepted
+ *  (TRACE=0 … ERROR=4). Default per channel at bootload is MINT_LOG_INFO.
+ */
 typedef enum
 {
     MINT_LOG_TRACE  = 0,
@@ -43,20 +63,80 @@ typedef enum
     MINT_LOG_WARN   = 3,
     MINT_LOG_ERROR  = 4,
 } Mint_Log_Level;
+
+/*
+ *  Index into the logger destination table. -1 means invalid / not found.
+ */
 typedef i64 Mint_Log_Handle;
 
+/*
+ *  Opens data/logs/mint.log (FILE_READ_WRITE), truncates, installs default
+ *  destination (all channels enabled at INFO, log_limit=1000). Idempotent.
+ *  Does not create parent directories. Gates mint_log_default() / early writes.
+ */
 void mint_logger_bootload();
+
+/*
+ *  Marks the logger initialized so policy APIs (register/set/enable/…) run.
+ *  Not required for ENGINE_* macros after bootload alone.
+ */
 void mint_logger_init();
+
+/*
+ *  Clears initialized + bootloaded; closes the default file if valid.
+ *  Does not zero destination ring metadata.
+ */
 void mint_logger_shutdown();
 
+/*
+ *  Register an additional destination (requires mint_logger_init).
+ *  Returns existing handle if `file` is already registered; else a new index.
+ *  Returns -1 if not initialized. Multi-file capacity is currently limited.
+ */
 Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file);
+
+/*
+ *  Enable `channel` on one destination and set its level threshold.
+ *  No-op if not initialized. Handle must be a valid destination index.
+ */
 void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, Mint_Log_Level level);
+
+/*
+ *  Set `channel` level (and enable it) on every destination. No-op if !initialized.
+ */
 void mint_logger_set_level(Mint_Log_Channel channel, Mint_Log_Level level);
+
+/*
+ *  Disable `channel` on every destination. No-op if !initialized.
+ */
 void mint_logger_disable_channel(Mint_Log_Channel channel);
+
+/*
+ *  Enable `channel` on every destination (level unchanged). No-op if !initialized.
+ */
 void mint_logger_enable_channel(Mint_Log_Channel channel);
+
+/*
+ *  Cap accepted mint_log calls for one destination (0 = unlimited).
+ *  Clamped to max_log_entries (100000). Trims immediately via drop-oldest.
+ *  No-op if !initialized.
+ */
 void mint_log_set_limit(Mint_Log_Handle log, u64 log_limit);
+
+/*
+ *  Find handle for a previously registered file pointer. -1 if missing / !init.
+ */
 Mint_Log_Handle mint_find_log(Mint_File_Handle* file);
+
+/*
+ *  Handle 0 after bootload; -1 otherwise. Used by ENGINE_*, MEMORY_*, and related macros.
+ */
 Mint_Log_Handle mint_log_default();
 
+/*
+ *  Write one log line to destination `log` if channel enabled and level ok.
+ *  Drop-oldest while at log_limit. Prefix: wall date + [CHANNEL] + [LEVEL].
+ *  Specifiers: %i i64, %u u64, %f f64, %p void*, %h u64, %c char*, %s String, %sv String_View.
+ *  Does not check file->valid. NULL %c/%s is undefined.
+ */
 void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...);
-

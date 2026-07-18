@@ -5,10 +5,9 @@
 #include"allocators/generic_allocator.h"
 
 /*
- *  File Center configuration primitive.
- *
- *  Same frame as Image / Shader / Mesh (source + dirty + payload).
- *  Allocation is caller-supplied via Generic_Allocator (not memory_context).
+ *  JSON config primitive (yyjson). Same frame as Image / Shader / Mesh
+ *  (source + dirty + payload). Caller supplies Generic_Allocator for the Config
+ *  object and read buffer; the yyjson doc tree uses libc malloc (alc=NULL).
  *
  *      Generic_Allocator heap = { ... freelist adapters ... };
  *      Config_Code code;
@@ -17,6 +16,8 @@
  *      config_destroy(config);
  *
  *  code must be non-NULL; if NULL, load/parse log FILE_CENTER_ERROR and return NULL.
+ *  Root JSON value must be an object. Top-level keys only — nested objects/arrays
+ *  are invisible to getters. No write-back API (dirty is unused for persistence).
  */
 
 typedef enum
@@ -30,9 +31,9 @@ typedef enum
 
 typedef struct
 {
-    Mint_File_Handle source;
-    b8 dirty;
-    void* handle;
+    Mint_File_Handle source; /* by value; authoritative open may live in FC resources */
+    b8 dirty;                /* reserved; always false after successful load/parse */
+    void* handle;            /* yyjson_doc*; opaque to callers */
     Generic_Allocator allocator;
 } Config;
 
@@ -46,21 +47,22 @@ typedef struct
 Config* config_parse(const void* bytes, u64 length, Generic_Allocator* allocator, Config_Code* code);
 
 /*
- *  Read source from the start into a temporary buffer from allocator, parse,
+ *  Seek source to begin, read into a temporary buffer from allocator, parse,
  *  return a new Config. Does not close source. Stores source on the Config.
  */
 Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Config_Code* code);
 
 /*
- *  Free payload and the Config object via the stored allocator. Safe on NULL.
+ *  Free yyjson doc and the Config object via the stored allocator. Safe on NULL.
+ *  Does not close source.
  */
 void config_destroy(Config* config);
 
 /* --- getters ------------------------------------------------------------- */
 
 /*
- *  Top-level object keys only. Missing / wrong-type → false / 0 / empty view.
- *  String views live until config_destroy (or a future FC reload).
+ *  Top-level object keys only. Missing / wrong-type → false / 0 / empty view
+ *  (indistinguishable from real false/0). String views live until config_destroy.
  */
 b8 config_get_bool(const Config* config, const char* key);
 i64 config_get_i64(const Config* config, const char* key);
