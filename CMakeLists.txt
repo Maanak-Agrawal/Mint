@@ -37,6 +37,9 @@ add_library(MintCore
     # FC things
     include/internal/yyjson.c
     src/foundation/file_center/config.c
+    src/foundation/file_center/file_center.c
+    src/foundation/file_center/parsers/fast_obj.c
+    src/foundation/file_center/parsers/image.c
 )
 
 # Disk: include/external/foundation/{core,platform,...} and include/external/graphics/
@@ -107,7 +110,6 @@ add_library(MintGraphics
     src/graphics/gpu/fbo.c
     src/graphics/gpu/texture.c
     src/graphics/gpu/graphics_program.c
-    src/graphics/gpu/stb_image.c
 
     src/graphics/pipeline/internal/batch.c
     src/graphics/pipeline/image/instance.c

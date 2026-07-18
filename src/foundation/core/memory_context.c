@@ -1,21 +1,36 @@
 #include"core/memory_context.h"
-#include "allocators/arena.h"
-#include "allocators/freelist.h"
-#include "platform/virtual_memory.h"
+#include"allocators/arena.h"
+#include"allocators/freelist.h"
+#include"platform/virtual_memory.h"
 #include"core/logger.h"
-#include <stdlib.h>
 
 Memory_Context memory_context;
 
 void mint_memory_context_init()
 {
     ENGINE_INFO("Initializing Memory_Context with 1 GB persistent_arena, 15 MB scratch_arena, and 2 GB persistent_heap");
-    memory_context = (Memory_Context){
-        .persistent_arena = arena_create(GB(1), vm_page_size()),
-        .scratch_arena = arena_create(MB(15), vm_page_size()),
-        .persistent_heap = freelist_create(GB(2), vm_page_size())
-    };
 
+    Arena* persistent_arena = arena_create(GB(1), vm_page_size());
+    Arena* scratch_arena = arena_create(MB(15), vm_page_size());
+    Freelist* persistent_heap = freelist_create(GB(2), vm_page_size());
+
+    memory_context = (Memory_Context){
+        .persistent_arena = persistent_arena,
+        .scratch_arena = scratch_arena,
+        .persistent_heap = persistent_heap,
+        .persistent_arena_generic = {
+            .ctx = persistent_arena,
+            .alloc = arena_generic_alloc,
+            .free = NULL,
+            .realloc = NULL
+        },
+        .persistent_heap_generic = {
+            .ctx = persistent_heap,
+            .alloc = freelist_generic_alloc,
+            .free = freelist_generic_free,
+            .realloc = freelist_generic_realloc
+        }
+    };
 }
 
 void mint_memory_context_shutdown()
@@ -24,6 +39,6 @@ void mint_memory_context_shutdown()
     arena_destroy(memory_context.persistent_arena);
     arena_destroy(memory_context.scratch_arena);
     freelist_destroy(memory_context.persistent_heap);
+    memory_context = (Memory_Context){0};
     ENGINE_INFO("------------------------------------------------------");
 }
-
