@@ -17,4 +17,3 @@ typedef struct
     Image_Channels channels;
     u8* bytes;
 } Image;
-

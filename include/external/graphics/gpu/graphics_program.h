@@ -2,22 +2,21 @@
 #include<glad/glad.h>
 #include"allocators/arena.h"
 #include"data_structures/hashmap.h"
-#include"platform/file.h"
 #include"math/mat3.h"
 #include"math/vec2.h"
+#include"graphics/shader.h"
 
 // Owns everything it holds.
 typedef struct
 {
     GLuint id;
-    Mint_File_Handle* vertex_file;
-    Mint_File_Handle* fragment_file;
+    Shader* shader;
     Arena* allocator;
     Hashmap uniforms;
 } Graphics_Program;
 
 
-Graphics_Program graphics_program_create(Arena* allocator, Mint_File_Handle* vertex_file, Mint_File_Handle* fragment_file);
+Graphics_Program graphics_program_create(Arena* allocator, Shader* shader);
 void graphics_program_destroy(Graphics_Program* program);
 void graphics_program_compile(Graphics_Program* program);
 void graphics_program_bind(Graphics_Program* program);

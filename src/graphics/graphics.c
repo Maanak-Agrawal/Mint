@@ -1,7 +1,7 @@
 #include"graphics/graphics.h"
-#include"platform/file.h"
 #include"core/window.h"
 #include"core/memory_context.h"
+#include "file_center/file_center.h"
 #include"math/mat3.h"
 #include"math/vec2.h"
 #include"graphics/log.h"
@@ -40,13 +40,10 @@ void mint_graphics_init()
     );
 
 
-    // move the accessors to config files later on
-    // move all file ownership to centralized and normalized location
-    Mint_File_Handle rectangle_vertex_shader = file_open("src/graphics/pipeline/rectangle/rectangle.vert", FILE_READ);
-    Mint_File_Handle rectangle_fragment_shader = file_open("src/graphics/pipeline/rectangle/rectangle.frag", FILE_READ);
-    graphics.rectangle_pipeline = rectangle_pipeline_create(graphics.projection_mat, &rectangle_vertex_shader, &rectangle_fragment_shader, memory_context.persistent_heap);
-    file_close(&rectangle_vertex_shader);
-    file_close(&rectangle_vertex_shader);
+    // This will eventually be moved to a config file. Paths like this shouldnt be necessary in the future in theory. We'd just type out rectangle.vert and rectangle.frag
+    // and the file center would handle the rest.
+    Shader* rectangle_shader = shader_load("src/graphics/pipeline/rectangle/rectangle.vert", "src/graphics/pipeline/rectangle/rectangle.frag");
+    graphics.rectangle_pipeline = rectangle_pipeline_create(graphics.projection_mat, rectangle_shader, memory_context.persistent_heap);
 
     mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
     ENGINE_INFO("Initialized Mint Graphics with Rendering pipeline (default shaders)");

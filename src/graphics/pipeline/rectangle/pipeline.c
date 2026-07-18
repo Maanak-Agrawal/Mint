@@ -1,9 +1,9 @@
 #include"graphics/pipeline/rectangle/pipeline.h"
-#include "data_structures/array.h"
-#include "graphics/gpu/graphics_program.h"
+#include"graphics/gpu/vao.h"
+#include"graphics/pipeline/internal/batch.h"
+#include"graphics/gpu/graphics_program.h"
 #include"graphics/mesh.h"
 #include<glad/glad.h>
-#include<string.h>
 #include"graphics/log.h"
 
 #define RECTANGLE_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(f32) * 4))
@@ -48,9 +48,9 @@ static void rectangle_pipeline_link_mesh(Rectangle_Pipeline* pipeline, VAO* vao)
     vbo_unbind(&pipeline->mesh_vbo);
 }
 
-Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* vertex_shader, Mint_File_Handle* fragment_shader, Freelist* heap)
+Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap)
 {
-    if (heap == NULL || vertex_shader == NULL || fragment_shader == NULL)
+    if (heap == NULL || shader == NULL)
     {
         return (Rectangle_Pipeline){0};
     }
@@ -58,15 +58,15 @@ Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Mint_File_Handle* 
     Rectangle_Pipeline pipeline = (Rectangle_Pipeline){
         .heap = heap,
         .projection = projection,
-        .program = graphics_program_create(memory_context.scratch_arena, vertex_shader, fragment_shader),
+        .program = graphics_program_create(memory_context.scratch_arena, shader),
         .mesh_vbo = vbo_create(
-            (const u8*)rectangle_mesh,
-            sizeof(rectangle_mesh),
+            (const u8*)rectangle_mesh.vertices,
+            sizeof(rectangle_mesh.vertices),
             GL_STATIC_DRAW
         ),
         .mesh_ebo = ebo_create(
-            rectangle_mesh_indices,
-            sizeof(rectangle_mesh_indices),
+            rectangle_mesh.vertex_indices,
+            sizeof(rectangle_mesh.vertex_indices),
             GL_STATIC_DRAW
         ),
         .batches = hmap_create_heap(
@@ -158,8 +158,14 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
         return;
     }
 
-    graphics_program_bind(&pipeline->program);
-    graphics_program_set_uniform_mat3(&pipeline->program, "projection", pipeline->projection);
+    Graphics_Program* program = &pipeline->program;
+    graphics_program_bind(program);
+    if (program->shader->dirty)
+    {
+        graphics_program_compile(program);
+    }
+
+    graphics_program_set_uniform_mat3(program, "projection", pipeline->projection);
     ebo_bind(&pipeline->mesh_ebo);
 
     for (u64 i = 0; i < pipeline->batch_list->length; i++)

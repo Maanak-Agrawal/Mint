@@ -26,6 +26,10 @@ int main()
     {
         mint_window_poll_events();
         mint_render();
+        
+        // Added for faster development.
+        ENGINE_INFO("Exiting main loop early.");
+        abort();
     }
 
     mint_graphics_shutdown();

@@ -50,9 +50,7 @@ void compile_errors(unsigned int id, char* type)
         {
             GRAPHICS_ERROR(
                 "Shader compilation failed\n\tShader ID: %u\n\tType: %c\n\tLog:\n%c",
-                (u64)id,
-                type,
-                info_log
+                (u64)id, type, info_log
             );
         }
         else
@@ -63,11 +61,10 @@ void compile_errors(unsigned int id, char* type)
     }
 }
 
-Graphics_Program graphics_program_create(Arena* allocator, Mint_File_Handle* vertex_file, Mint_File_Handle* fragment_file)
+Graphics_Program graphics_program_create(Arena* allocator, Shader* shader)
 {
     Graphics_Program program = (Graphics_Program){
-        .fragment_file = fragment_file,
-        .vertex_file = vertex_file,
+        .shader = shader,
         .allocator = allocator,
         .uniforms = hmap_create(char, GLuint, Hashmap_Owned, hashcstr, equalscstr)
     };
@@ -100,9 +97,11 @@ void graphics_program_compile(Graphics_Program* program)
 
     u64 mark = program->allocator->pos;
     glUseProgram(program->id);
-    u64 shader_file_size = file_size(*program->vertex_file);
+
+    Mint_File_Handle vertex_file = program->shader->vertex;
+    u64 shader_file_size = file_size(vertex_file);
     char* vertex_code = arallocate_n(program->allocator, char, shader_file_size, MINT_ALLOCATION_ZERO);
-    file_read(*program->vertex_file, vertex_code, shader_file_size);
+    file_read(vertex_file, vertex_code, shader_file_size);
 
     GLuint vertex_shader = glCreateShader(GL_VERTEX_SHADER);
     const char* vc = vertex_code;
@@ -110,10 +109,10 @@ void graphics_program_compile(Graphics_Program* program)
     glCompileShader(vertex_shader);
     compile_errors(vertex_shader, "VERTEX");
 
-    shader_file_size = file_size(*program->fragment_file);
+    Mint_File_Handle fragment_file = program->shader->fragment;
+    shader_file_size = file_size(fragment_file);
     char* fragment_code = arallocate_n(program->allocator, char, shader_file_size, MINT_ALLOCATION_ZERO);
-    file_read(*program->fragment_file, fragment_code, shader_file_size);
-    GRAPHICS_DEBUG("Fragment shader\n%c", fragment_code);
+    file_read(fragment_file, fragment_code, shader_file_size);
 
     GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
     const char* fc = fragment_code;
@@ -180,9 +179,7 @@ void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
         "Set uniform %c\n\tLocation: %i\n\tType: i32\n\tValue: %i",
-        uniform,
-        (i64)location,
-        (i64)data
+        uniform, (i64)location, (i64)data
     );
     if (location == -1)
     {
@@ -202,9 +199,7 @@ void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
         "Set uniform %c\n\tLocation: %i\n\tType: f32\n\tValue: %f",
-        uniform,
-        (i64)location,
-        (f64)data
+        uniform, (i64)location, (f64)data
     );
     if (location == -1)
     {
@@ -225,9 +220,7 @@ void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Ve
     GRAPHICS_TRACE(
         "Set uniform %c\n\tLocation: %i\n\tType: vec2\n\tValue: (%f, %f)",
         uniform,
-        (i64)location,
-        (f64)data.x,
-        (f64)data.y
+        (i64)location, (f64)data.x, (f64)data.y
     );
     if (location == -1)
     {

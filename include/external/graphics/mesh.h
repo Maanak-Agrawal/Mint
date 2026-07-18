@@ -2,20 +2,6 @@
 #include"core/types.h"
 #include "platform/file.h"
 
-static const f32 rectangle_mesh[] =
-{
-    -0.5,   -0.5,
-    0.5,    -0.5,
-    0.5,    0.5,
-    -0.5,   0.5,
-};
-static const u32 rectangle_mesh_indices[] =
-{
-    0, 1, 2,
-    2, 3, 0
-};
-static const u8 rectangle_vertex_count = 6;
-
 typedef struct
 {
     Mint_File_Handle source;
@@ -26,3 +12,19 @@ typedef struct
     u32 index_count;
 } Mesh;
 
+static Mesh rectangle_mesh = (Mesh){
+    .source = (Mint_File_Handle){.valid=false},
+    .dirty = false,
+    .vertices = (f32[]){
+        -0.5,   -0.5,
+        0.5,    -0.5,
+        0.5,    0.5,
+        -0.5,   0.5,
+    },
+    .vertex_indices = (u32[]){
+        0, 1, 2,
+        2, 3, 0
+    },
+    .vertex_count = 4,
+    .index_count = 6,
+};

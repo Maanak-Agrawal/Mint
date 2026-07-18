@@ -1,7 +1,6 @@
 #include"graphics/gpu/texture.h"
-#include<stb_image.h>
 
-Texture texture_create_file(const char* file_path, GLenum format, GLenum wrap, GLenum filter)
+Texture texture_create_img(Image* image, GLenum wrap, GLenum filter)
 {
     Texture tex = (Texture){0};
     glGenTextures(1, &tex.id);
@@ -14,20 +13,12 @@ Texture texture_create_file(const char* file_path, GLenum format, GLenum wrap, G
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
 
-    int h; 
-    int w;
-    int channels = 0;
-    unsigned char* bytes = stbi_load(file_path, &w, &h, &channels, 0);
-    if (bytes)
-    {
-        GLenum data_format = (channels == 4) ? GL_RGBA : GL_RGB;
-        glTexImage2D(GL_TEXTURE_2D, 0, format, w, h, 0, data_format, GL_UNSIGNED_BYTE, bytes);
-        glGenerateMipmap(GL_TEXTURE_2D);
-    }
+    tex.width = (u32)(image->width);
+    tex.height = (u32)(image->height);
+    tex.channels = (u32)(image->channels);
 
-    tex.width = (u32)(w);
-    tex.height = (u32)(h);
-    tex.channels = (u32)(channels);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tex.width, tex.height, 0, image->channels == IMAGE_FORMAT_RGBA8 ? GL_RGBA : GL_RGB, GL_UNSIGNED_BYTE, image->bytes);
+
     return tex;
 }
 
