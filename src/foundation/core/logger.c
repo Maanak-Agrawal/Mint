@@ -19,7 +19,7 @@ void copy_str(char* buffer, u64 offset, String_View sv)
 // This is FOR NOW just going to be engine only. Wed have a second 'client' version using dynamic arrays
 // because mint cant determine the exact number of channels a file is using. This is safe for client
 // side because we can make the assumption that all subsystems have been initialized properly :)
-#define num_channels 4
+#define num_channels 5
 #define num_log_files 1
 #define default_log_f "data/logs/mint.log"
 #define max_log_entries 100000
@@ -61,12 +61,14 @@ void mint_logger_bootload()
             [MINT_LOG_GRAPHICS] = MINT_LOG_INFO,
             [MINT_LOG_MEMORY] = MINT_LOG_INFO,
             [MINT_LOG_DATASTRUCTURE] = MINT_LOG_INFO,
+            [MINT_LOG_FILE_CENTER] = MINT_LOG_INFO,
         },
         .enabled_channels = {
             [MINT_LOG_ENGINE] = true,
             [MINT_LOG_GRAPHICS] = true,
             [MINT_LOG_MEMORY] = true,
             [MINT_LOG_DATASTRUCTURE] = true,
+            [MINT_LOG_FILE_CENTER] = true,
         },
         .enabled = true,
         .logs_written = 0,

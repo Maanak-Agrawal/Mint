@@ -160,3 +160,9 @@ target_link_libraries(MintApp
 target_include_directories(MintApp
     PRIVATE include/internal
 )
+
+# -------------------------
+# Unit tests (foundation)
+# -------------------------
+enable_testing()
+add_subdirectory(tests)

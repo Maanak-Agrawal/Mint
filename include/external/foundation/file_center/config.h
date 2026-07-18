@@ -16,7 +16,7 @@
  *      if (code != CONFIG_OK) { ... }
  *      config_destroy(config);
  *
- *  code must be non-NULL; if NULL, load/parse log ENGINE_ERROR and return NULL.
+ *  code must be non-NULL; if NULL, load/parse log FILE_CENTER_ERROR and return NULL.
  */
 
 typedef enum

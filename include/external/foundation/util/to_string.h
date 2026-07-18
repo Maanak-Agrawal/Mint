@@ -139,6 +139,8 @@ static inline String_View log_channel_to_str(Mint_Log_Channel channel)
             return string_view_from_cstr("[DATA-STRUCTURE]");
         case MINT_LOG_MEMORY:
             return string_view_from_cstr("[MEMORY]");
+        case MINT_LOG_FILE_CENTER:
+            return string_view_from_cstr("[FILE-CENTER]");
         default:
             return string_view_from_cstr("[UNKNOWN]");
     }

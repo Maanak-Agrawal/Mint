@@ -14,7 +14,11 @@ static inline Mat3 mat3_from_values(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f3
 
 static inline Mat3 mat3_identity()
 {
-    return (Mat3){0};
+    return mat3_from_values(
+        1.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 1.0f
+    );
 }
 
 

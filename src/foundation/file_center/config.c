@@ -1,5 +1,5 @@
 #include"file_center/config.h"
-#include"core/logger.h"
+#include"file_center/log.h"
 #include"core/memory.h"
 #include"yyjson.h"
 #include<string.h>
@@ -10,7 +10,7 @@ static b8 config_require_code(Config_Code* code)
 {
     if (code == NULL)
     {
-        ENGINE_ERROR("config: Config_Code* is NULL");
+        FILE_CENTER_ERROR("config: Config_Code* is NULL");
         return false;
     }
     return true;
@@ -68,7 +68,7 @@ static Config* config_alloc(Generic_Allocator* allocator, Config_Code* code)
     Config* config = allocate(allocator, Config, MINT_ALLOCATION_ZERO);
     if (config == NULL)
     {
-        ENGINE_ERROR("config: failed to allocate Config");
+        FILE_CENTER_ERROR("config: failed to allocate Config");
         *code = CONFIG_ERROR_MEMORY;
         return NULL;
     }
@@ -97,7 +97,7 @@ static Config_Code config_parse_into(Config* config, const void* bytes, u64 leng
 
     if (doc == NULL)
     {
-        ENGINE_ERROR(
+        FILE_CENTER_ERROR(
             "config: parse failed at %u: %c",
             (u64)err.pos,
             err.msg != NULL ? err.msg : "unknown"
@@ -109,7 +109,7 @@ static Config_Code config_parse_into(Config* config, const void* bytes, u64 leng
     if (!yyjson_is_obj(root))
     {
         yyjson_doc_free(doc);
-        ENGINE_ERROR("config: root value must be an object");
+        FILE_CENTER_ERROR("config: root value must be an object");
         return CONFIG_ERROR_PARSE;
     }
 
@@ -172,7 +172,7 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
     u64 size = file_size(source);
     if (!file_seek(source, 0, FILE_SEEK_BEGIN))
     {
-        ENGINE_ERROR("config: failed to seek file to begin");
+        FILE_CENTER_ERROR("config: failed to seek file to begin");
         *code = CONFIG_ERROR_READ;
         return NULL;
     }
@@ -180,7 +180,7 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
     u8* buf = allocate_n(allocator, u8, size + 1, MINT_ALLOCATION_NONE);
     if (buf == NULL)
     {
-        ENGINE_ERROR("config: failed to allocate read buffer (%u bytes)", size + 1);
+        FILE_CENTER_ERROR("config: failed to allocate read buffer (%u bytes)", size + 1);
         *code = CONFIG_ERROR_MEMORY;
         return NULL;
     }
@@ -189,7 +189,7 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
     if (read != size)
     {
         generic_free(allocator, buf);
-        ENGINE_ERROR("config: short read (%u / %u)", read, size);
+        FILE_CENTER_ERROR("config: short read (%u / %u)", read, size);
         *code = CONFIG_ERROR_READ;
         return NULL;
     }

@@ -44,7 +44,7 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path);
 /*
  *  Load a Wavefront OBJ mesh at `path` (FILE_READ) via fc_file_load + fast_obj.
  *  Cached by canonical path; FC owns the Mesh and its vertex/index buffers
- *  (freed on file_center_shutdown). NULL on failure (always paired with ENGINE_ERROR).
+ *  (freed on file_center_shutdown). NULL on failure (always paired with FILE_CENTER_ERROR).
  *
  *  Output layout:
  *    - vertices: tightly packed xyz floats (one triplet per unique OBJ "v")
@@ -55,7 +55,7 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path);
  *    vertices are 1-based. We drop the dummy when copying into Mesh, so
  *    Mesh indices are 0-based. position_count == 1 means "dummy only".
  *
- *  ENGINE_ERROR messages you may see:
+ *  FILE_CENTER_ERROR messages you may see:
  *    - File Center is not initialized
  *    - path is NULL or empty
  *    - failed to intern path key

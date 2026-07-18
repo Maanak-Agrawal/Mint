@@ -31,6 +31,7 @@ typedef enum
     MINT_LOG_GRAPHICS       = 1,
     MINT_LOG_MEMORY         = 2,
     MINT_LOG_DATASTRUCTURE  = 3,
+    MINT_LOG_FILE_CENTER    = 4,
 } Mint_Log_Channel;
 
 // All levels below the current one is active.

@@ -24,7 +24,7 @@ static inline Vec2 vec2_add(Vec2 a, Vec2 b)
 
 static inline Vec2 vec2_sub(Vec2 a, Vec2 b)
 {
-    return vec2(a.x - b.x, a.y - b.x);
+    return vec2(a.x - b.x, a.y - b.y);
 }
 
 static inline Vec2 vec2_mul(Vec2 a, Vec2 b)
