@@ -1,18 +1,21 @@
 #include"platform/time.h"
 #include"core/logger.h"
 #include"core/memory_context.h"
+#include"file_center/file_center.h"
 #include"core/window.h"
-#include "graphics/graphics.h"
+#include"graphics/graphics.h"
 #include<glad/glad.h>
 
 // Main function meant for testing. Main should be client defined.
 int main()
 {
+    // Initialized here so that we can log during bootloading process.
     mint_logger_bootload();
-    // here wed init fc and then finish init on logger
-    mint_logger_init();
     mint_time_init();
     mint_memory_context_init();
+    file_center_init();
+
+    mint_logger_init();
     mint_window_init(800, 800, "Mint");
     mint_window_set_vsync(true);
     mint_graphics_init();
@@ -26,6 +29,7 @@ int main()
 
     mint_graphics_shutdown();
     mint_window_shutdown();
+    file_center_shutdown();
     mint_memory_context_shutdown();
     mint_logger_shutdown();
     return 0;
