@@ -20,7 +20,7 @@ void file_center_shutdown();
 Mint_File_Handle* fc_file_load(const char* path, File_Mode mode);
 
 /*
- *  Load JSON config at `path` (FILE_READ_WRITE) via fc_file_load + config_load.
+ *  Load JSON config at `path` (FILE_READ) via fc_file_load + config_load.
  *  Cached by canonical path; FC owns the Config (destroyed on shutdown).
  *  NULL on failure.
  */
@@ -73,5 +73,8 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path);
  */
 Mesh* mesh_load(const char* path);
 
-// May be seperated into its own little module that lives right above the FC (pretty much just injecting into it)
+/*
+ *  Hot-reload registration is not implemented yet.
+ *  Call is a no-op that logs a warning so clients can link against the API.
+ */
 void hotswap_register(Mint_File_Handle* file);

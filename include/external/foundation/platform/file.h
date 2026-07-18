@@ -2,21 +2,6 @@
 #include"core/types.h"
 #include"platform/time.h"
 
-typedef struct {
-    u64 handle;
-    u8 valid;
-} Mint_File_Handle;
-
-typedef struct
-{
-    u64 size;
-    // In absolute time
-    Mint_Time last_write;
-
-    b8 exists;
-    b8 is_directory;
-} File_Info;
-
 typedef enum {
     FILE_READ,
     FILE_WRITE,
@@ -29,6 +14,22 @@ typedef enum {
     FILE_SEEK_BEGIN,
     FILE_SEEK_CURRENT
 } File_Seek_Mode;
+
+typedef struct {
+    u64 handle;
+    u8 valid;
+    File_Mode mode;
+} Mint_File_Handle;
+
+typedef struct
+{
+    u64 size;
+    // In absolute time
+    Mint_Time last_write;
+
+    b8 exists;
+    b8 is_directory;
+} File_Info;
 
 /*
  *  Files created this way will be:

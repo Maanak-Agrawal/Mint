@@ -66,7 +66,13 @@ Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 ke
 
     if (ownership == Hashmap_Owned)
     {
-        hashmap.arena = arena_list_create(entry_size * hashmap.capacity, vm_page_size());
+        u64 page = vm_page_size();
+        u64 arena_reserve = entry_size * hashmap.capacity;
+        if (arena_reserve < page)
+        {
+            arena_reserve = page;
+        }
+        hashmap.arena = arena_list_create(arena_reserve, page);
         DATASTRUCTURE_TRACE(
             "Hashmap owned arena initialized\n"
             "\tHead node: %p",
@@ -128,7 +134,13 @@ void hashmap_destroy(Hashmap *hashmap)
         );
         arena_list_destroy(&hashmap->arena);
     }
-    freelist_free(hashmap->heap, (b8*)hashmap->entries);
+    if (hashmap->entries != NULL)
+    {
+        freelist_free(hashmap->heap, (b8*)hashmap->entries);
+        hashmap->entries = NULL;
+    }
+    hashmap->length = 0;
+    hashmap->capacity = 0;
 }
 
 static b8 create_entry(Hashmap* hashmap, void* key, void* value, Entry* out)
@@ -261,11 +273,13 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
 
         hashmap->capacity = new_capacity;
         hashmap->entries = new_entries;
+        hashmap->length = 0;
         for (u64 i = 0; i < old_capacity; i++)
         {
             Entry entry = old_entries[i];
             if (entry.occupied)
             {
+                entry.probe = 0;
                 hashmap_insert(hashmap, entry, NULL);
             }
         }
@@ -357,6 +371,8 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
 
     u64 hash = hashmap->hash(key);
     u64 idx = hash & (hashmap->capacity - 1);
+    u64 start = idx;
+    u64 probe = 0;
 
     while (true)
     {
@@ -364,9 +380,21 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
 
         if (!cur->occupied)
         {
+            if (out != NULL)
+            {
+                *((void**)out) = NULL;
+            }
             return;
         }
 
+        if (cur->probe < probe)
+        {
+            if (out != NULL)
+            {
+                *((void**)out) = NULL;
+            }
+            return;
+        }
 
         if (cur->hash == hash)
         {
@@ -386,14 +414,16 @@ void hashmap_remove(Hashmap* hashmap, void *key, void *out)
             }
         }
 
-
-
-        if (cur->probe== 0)
+        idx = (idx + 1) & (hashmap->capacity - 1);
+        probe++;
+        if (idx == start)
         {
+            if (out != NULL)
+            {
+                *((void**)out) = NULL;
+            }
             return;
         }
-
-        idx = (idx + 1) & (hashmap->capacity - 1);
     }
 
     hashmap->entries[idx].occupied = false;
@@ -503,7 +533,7 @@ b8 hashmap_contains_value(Hashmap* hashmap, void* value)
 
     for (u64 i = 0; i < hashmap->capacity; i++)
     {
-        if (hashmap->entries[i].value == value) 
+        if (hashmap->entries[i].occupied && hashmap->entries[i].value == value)
         {
             return true;
         }

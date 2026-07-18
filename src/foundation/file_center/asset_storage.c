@@ -29,8 +29,24 @@ void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset)
         return;
     }
 
+    void* existing = hashmap_get(&storage->by_key, key);
     hashmap_put(&storage->by_key, key, asset, NULL);
-    array_push(storage->all, asset);
+    if (existing == NULL)
+    {
+        array_push(storage->all, asset);
+    }
+    else if (existing != asset)
+    {
+        // Replace the orphaned pointer in `all` so destroy runs once.
+        for (u64 i = 0; i < storage->all->length; i++)
+        {
+            if (array_get(storage->all, i) == existing)
+            {
+                array_set(storage->all, asset, i);
+                break;
+            }
+        }
+    }
 }
 
 void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_Load_Fn load, void* user)

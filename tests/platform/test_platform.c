@@ -77,6 +77,9 @@ static void test_time(void)
 
     ENGINE_ASSERT(time_to_s(1000000000ull) == 1.0, "time_to_s");
     ENGINE_ASSERT(time_to_ms(1000000000ull) == 1000.0, "time_to_ms");
+    ENGINE_ASSERT(time_frequency() == 1000000000ull, "time_frequency");
+    ENGINE_ASSERT(time_from_seconds(1.0) == 1000000000ull, "time_from_seconds");
+    ENGINE_ASSERT(time_from_ms(1.0) == 1000000ull, "time_from_ms");
 
     Mint_Date_Time date = time_to_date(wall);
     ENGINE_ASSERT(date.year >= 2020, "time_to_date year");

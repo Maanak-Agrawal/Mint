@@ -36,6 +36,13 @@ static void test_arena(void)
     arena_clear(arena);
     MEMORY_ASSERT(arena->pos == ARENA_BASE_POS, "arena_clear did not reset pos");
 
+    // Grow past the initial commit window (exposes A-1 style commit bugs).
+    u64 page = vm_page_size();
+    u8* big = arena_alloc(arena, page * 3, alignof(u8), MINT_ALLOCATION_NONE);
+    MEMORY_ASSERT(big != NULL, "arena multi-page alloc failed");
+    big[0] = 1;
+    big[page * 3 - 1] = 2;
+
     arena_destroy(arena);
 }
 

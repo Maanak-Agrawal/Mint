@@ -33,9 +33,9 @@ void arena_destroy(Arena* arena);
 u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags flags);
 
 /*
- *  Deallocates memory back by specified pos
+ *  Deallocates `size` bytes from the bump cursor (clamped to usable range).
  */
-void arena_pop(Arena* arena, u64 pos);
+void arena_pop(Arena* arena, u64 size);
 
 /*
  *  Deallocates memory up to certain pos

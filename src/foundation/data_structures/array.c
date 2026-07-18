@@ -7,6 +7,49 @@
 #define capacity_multiplier 2
 #define element_size(arr) (arr->mode == Array_Reference ? sizeof(void*) : arr->data_size)
 
+static b8 array_grow_to(Array* array, u64 min_capacity)
+{
+    if (array == NULL || min_capacity <= array->capacity)
+    {
+        return true;
+    }
+
+    u64 old_capacity = array->capacity;
+    u64 new_capacity = old_capacity > 0 ? old_capacity : 1;
+    while (new_capacity < min_capacity)
+    {
+        new_capacity *= capacity_multiplier;
+    }
+
+    u64 elem_size = element_size(array);
+    void* old_data = array->data;
+    void* grown = freelist_realloc(
+        array->heap,
+        array->data,
+        old_capacity * elem_size,
+        new_capacity * elem_size,
+        array->data_alignment,
+        MINT_ALLOCATION_ZERO
+    );
+    if (grown == NULL)
+    {
+        DATASTRUCTURE_ERROR(
+            "Array %p failed to grow from capacity %u to %u",
+            array, old_capacity, new_capacity
+        );
+        return false;
+    }
+
+    array->data = grown;
+    array->capacity = new_capacity;
+    DATASTRUCTURE_TRACE(
+        "Array %p grew from capacity %u to %u\n"
+        "\tData reallocated %p -> %p",
+        array, old_capacity, new_capacity, old_data, array->data
+    );
+    return true;
+}
+
 static const char* array_mode_str(Array_Mode mode)
 {
     switch (mode)
@@ -99,26 +142,10 @@ void array_push(Array* array, const void* data)
 
     if (array->length >= array->capacity)
     {
-        u64 old_capacity = array->capacity;
-        u64 new_capacity = old_capacity * capacity_multiplier;
-        u64 elem_size = element_size(array);
-        void* old_data = array->data;
-        array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
-        if (array->data == NULL)
+        if (!array_grow_to(array, array->length + 1))
         {
-            DATASTRUCTURE_ERROR(
-                "Array %p failed to grow from capacity %u to %u during push",
-                array, old_capacity, new_capacity
-            );
             return;
         }
-
-        array->capacity = new_capacity;
-        DATASTRUCTURE_TRACE(
-            "Array %p grew from capacity %u to %u during push\n"
-            "\tData reallocated %p -> %p",
-            array, old_capacity, new_capacity, old_data, array->data
-        );
     }
 
     if (array->mode == Array_Reference)
@@ -142,26 +169,10 @@ void array_push_bytes(Array* array, const void* data, const u64 size)
 
     if (array->length + size > array->capacity)
     {
-        u64 old_capacity = array->capacity;
-        u64 new_capacity = old_capacity * capacity_multiplier;
-        u64 elem_size = element_size(array);
-        void* old_data = array->data;
-        array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
-        if (array->data == NULL)
+        if (!array_grow_to(array, array->length + size))
         {
-            DATASTRUCTURE_ERROR(
-                "Array %p failed to grow from capacity %u to %u during push",
-                array, old_capacity, new_capacity
-            );
             return;
         }
-
-        array->capacity = new_capacity;
-        DATASTRUCTURE_TRACE(
-            "Array %p grew from capacity %u to %u during push\n"
-            "\tData reallocated %p -> %p",
-            array, old_capacity, new_capacity, old_data, array->data
-        );
     }
 
     memcpy((u8*)array->data + array->length * array->data_size, data, size);
@@ -181,26 +192,10 @@ void array_insert(Array* array, const void* data, const u64 index)
 
     if (array->length >= array->capacity)
     {
-        u64 old_capacity = array->capacity;
-        u64 new_capacity = old_capacity * capacity_multiplier;
-        u64 elem_size = element_size(array);
-        void* old_data = array->data;
-        array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, new_capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
-        if (array->data == NULL)
+        if (!array_grow_to(array, array->length + 1))
         {
-            DATASTRUCTURE_ERROR(
-                "Array %p failed to grow from capacity %u to %u during insert",
-                array, old_capacity, new_capacity
-            );
             return;
         }
-
-        array->capacity = new_capacity;
-        DATASTRUCTURE_TRACE(
-            "Array %p grew from capacity %u to %u during insert\n"
-            "\tData reallocated %p -> %p",
-            array, old_capacity, new_capacity, old_data, array->data
-        );
     }
 
     u8* arr_data = (u8*)(array->data);
@@ -446,23 +441,8 @@ void array_reserve(Array* array, u64 capacity)
         return;
     }
 
-    u64 old_capacity = array->capacity;
-    u64 elem_size = element_size(array);
-    void* old_data = array->data;
-    array->data = freelist_realloc(array->heap, array->data, old_capacity * elem_size, capacity * elem_size, array->data_alignment, MINT_ALLOCATION_ZERO);
-    if (array->data == NULL)
+    if (!array_grow_to(array, capacity))
     {
-        DATASTRUCTURE_ERROR(
-            "Array %p failed to reserve capacity %u (was %u)",
-            array, capacity, old_capacity
-        );
         return;
     }
-
-    array->capacity = capacity;
-    DATASTRUCTURE_TRACE(
-        "Array %p reserved capacity %u -> %u\n"
-        "\tData reallocated %p -> %p",
-        array, old_capacity, capacity, old_data, array->data
-    );
 }

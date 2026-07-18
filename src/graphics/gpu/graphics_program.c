@@ -66,7 +66,7 @@ Graphics_Program graphics_program_create(Arena* allocator, Shader* shader)
     Graphics_Program program = (Graphics_Program){
         .shader = shader,
         .allocator = allocator,
-        .uniforms = hmap_create(char, GLuint, Hashmap_Owned, hashcstr, equalscstr)
+        .uniforms = hmap_create(char*, GLuint, Hashmap_Referenced, hashcstr, equalscstr)
     };
 
     program.id = glCreateProgram();
@@ -86,39 +86,82 @@ void graphics_program_destroy(Graphics_Program* program)
     hashmap_destroy(&program->uniforms);
     GRAPHICS_TRACE("Unbinding graphics program before destroy");
     glUseProgram(0);
+    if (program->id != 0)
+    {
+        glDeleteProgram(program->id);
+        program->id = 0;
+    }
 }
 
-void graphics_program_compile(Graphics_Program* program)
+b8 graphics_program_compile(Graphics_Program* program)
 {
-    if (program == NULL)
+    if (program == NULL || program->shader == NULL || program->allocator == NULL)
     {
-        return;
+        return false;
     }
 
     u64 mark = program->allocator->pos;
     glUseProgram(program->id);
 
     Mint_File_Handle vertex_file = program->shader->vertex;
+    if (!file_seek(vertex_file, 0, FILE_SEEK_BEGIN))
+    {
+        GRAPHICS_ERROR("Failed to seek vertex shader to begin");
+        arena_popto(program->allocator, mark);
+        return false;
+    }
+
     u64 shader_file_size = file_size(vertex_file);
-    char* vertex_code = arallocate_n(program->allocator, char, shader_file_size, MINT_ALLOCATION_ZERO);
+    char* vertex_code = arallocate_n(program->allocator, char, shader_file_size + 1, MINT_ALLOCATION_ZERO);
+    if (vertex_code == NULL)
+    {
+        GRAPHICS_ERROR("Failed to allocate vertex shader source");
+        arena_popto(program->allocator, mark);
+        return false;
+    }
     file_read(vertex_file, vertex_code, shader_file_size);
+    vertex_code[shader_file_size] = '\0';
 
     GLuint vertex_shader = glCreateShader(GL_VERTEX_SHADER);
     const char* vc = vertex_code;
-    glShaderSource(vertex_shader, 1, &vc, NULL);
+    GLint vertex_len = (GLint)shader_file_size;
+    glShaderSource(vertex_shader, 1, &vc, &vertex_len);
     glCompileShader(vertex_shader);
     compile_errors(vertex_shader, "VERTEX");
 
+    GLint vertex_ok = GL_FALSE;
+    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &vertex_ok);
+
     Mint_File_Handle fragment_file = program->shader->fragment;
+    if (!file_seek(fragment_file, 0, FILE_SEEK_BEGIN))
+    {
+        GRAPHICS_ERROR("Failed to seek fragment shader to begin");
+        glDeleteShader(vertex_shader);
+        arena_popto(program->allocator, mark);
+        return false;
+    }
+
     shader_file_size = file_size(fragment_file);
-    char* fragment_code = arallocate_n(program->allocator, char, shader_file_size, MINT_ALLOCATION_ZERO);
+    char* fragment_code = arallocate_n(program->allocator, char, shader_file_size + 1, MINT_ALLOCATION_ZERO);
+    if (fragment_code == NULL)
+    {
+        GRAPHICS_ERROR("Failed to allocate fragment shader source");
+        glDeleteShader(vertex_shader);
+        arena_popto(program->allocator, mark);
+        return false;
+    }
     file_read(fragment_file, fragment_code, shader_file_size);
+    fragment_code[shader_file_size] = '\0';
 
     GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
     const char* fc = fragment_code;
-    glShaderSource(fragment_shader, 1, &fc, NULL);
+    GLint fragment_len = (GLint)shader_file_size;
+    glShaderSource(fragment_shader, 1, &fc, &fragment_len);
     glCompileShader(fragment_shader);
     compile_errors(fragment_shader, "FRAGMENT");
+
+    GLint fragment_ok = GL_FALSE;
+    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &fragment_ok);
 
     glAttachShader(program->id, vertex_shader);
     glAttachShader(program->id, fragment_shader);
@@ -126,9 +169,15 @@ void graphics_program_compile(Graphics_Program* program)
     compile_errors(program->id, "PROGRAM");
     compile_errors(program->id, "VALIDATE");
 
+    GLint link_ok = GL_FALSE;
+    glGetProgramiv(program->id, GL_LINK_STATUS, &link_ok);
+
     glDeleteShader(vertex_shader);
     glDeleteShader(fragment_shader);
     arena_popto(program->allocator, mark);
+
+    program->shader->dirty = false;
+    return vertex_ok == GL_TRUE && fragment_ok == GL_TRUE && link_ok == GL_TRUE;
 }
 
 void graphics_program_bind(Graphics_Program* program)

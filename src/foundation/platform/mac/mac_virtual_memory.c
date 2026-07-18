@@ -14,6 +14,12 @@ VM_Block vm_reserve(u64 size)
         -1, // ignored
         0
     );
+    if (data == MAP_FAILED)
+    {
+        block.data = NULL;
+        block.size = 0;
+        return block;
+    }
     block.size = size;
     block.data = data;
     return block;
@@ -39,6 +45,10 @@ b8 vm_decommit(void* ptr, u64 size)
 
 void vm_release(void* ptr, u64 size)
 {
+    if (ptr == NULL || size == 0)
+    {
+        return;
+    }
     munmap(ptr, size);
 }
 

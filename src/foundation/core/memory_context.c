@@ -14,6 +14,16 @@ void mint_memory_context_init()
     Arena* scratch_arena = arena_create(MB(15), vm_page_size());
     Freelist* persistent_heap = freelist_create(GB(2), vm_page_size());
 
+    if (persistent_arena == NULL || scratch_arena == NULL || persistent_heap == NULL)
+    {
+        ENGINE_ERROR("Memory_Context init failed (arena=%p scratch=%p heap=%p)", persistent_arena, scratch_arena, persistent_heap);
+        arena_destroy(persistent_arena);
+        arena_destroy(scratch_arena);
+        freelist_destroy(persistent_heap);
+        memory_context = (Memory_Context){0};
+        return;
+    }
+
     memory_context = (Memory_Context){
         .persistent_arena = persistent_arena,
         .scratch_arena = scratch_arena,
@@ -40,5 +50,4 @@ void mint_memory_context_shutdown()
     arena_destroy(memory_context.scratch_arena);
     freelist_destroy(memory_context.persistent_heap);
     memory_context = (Memory_Context){0};
-    ENGINE_INFO("------------------------------------------------------");
 }

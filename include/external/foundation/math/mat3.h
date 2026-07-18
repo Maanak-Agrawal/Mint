@@ -2,6 +2,12 @@
 #include"core/types.h"
 #include"math/vec2.h"
 
+/*
+ *  Mat3 stores 9 floats in OpenGL column-major order in `data[]`:
+ *    data[0..2] = column 0, data[3..5] = column 1, data[6..8] = column 2
+ *  Upload with glUniformMatrix3fv(..., GL_FALSE, data).
+ *  mat3_from_values(a,b,c, d,e,f, g,h,i) packs in that call order (column-major).
+ */
 typedef struct
 {
     f32 data[9];
@@ -18,6 +24,16 @@ static inline Mat3 mat3_identity()
         1.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f,
         0.0f, 0.0f, 1.0f
+    );
+}
+
+/* Ortho map [0,w]×[0,h] → NDC, column-major for GL_FALSE upload. */
+static inline Mat3 mat3_ortho(f32 width, f32 height)
+{
+    return mat3_from_values(
+        2.0f / width, 0.0f,          0.0f,
+        0.0f,         2.0f / height, 0.0f,
+       -1.0f,        -1.0f,          1.0f
     );
 }
 

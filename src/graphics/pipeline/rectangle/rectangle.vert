@@ -19,8 +19,8 @@ void main()
     float rotation_cos = cos(rotation);
     float rotation_sin = sin(rotation);
     mat2 rot_mat = mat2(
-        rotation_cos, -rotation_sin,
-        rotation_sin,  rotation_cos
+        rotation_cos,  rotation_sin,
+        -rotation_sin, rotation_cos
     );
     vec2 local = rot_mat * (vertex * size);
     vec2 world = local + pos;

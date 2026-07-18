@@ -16,6 +16,7 @@ typedef struct
 
     // Here while we wait on a proper camera abstraction
     Vec2 cam_pos;
+    f32 cam_zoom;
 
     Mat3 projection_mat;
     Rectangle_Pipeline rectangle_pipeline;
@@ -28,22 +29,41 @@ void mint_graphics_init()
     graphics = (Graphics){0};
     if (!gladLoadGL())
     {
+        GRAPHICS_ERROR("Failed to load OpenGL via GLAD");
         return;
     }
-    graphics.valid = true;
+    graphics.cam_zoom = 1.0f;
+    graphics.cam_pos = (Vec2){0.0f, 0.0f};
 
-    mint_window_get_size(&graphics.win_width, &graphics.win_width);
-    graphics.projection_mat = mat3_from_values(
-        2.0f / (f32)graphics.win_width,   0.0f,                                0.0f,
-        0.0f,                            2.0f / (f32)graphics.win_height,      0.0f,
-       -1.0f,                            -1.0f,                               1.0f
-    );
+    mint_window_get_size(&graphics.win_width, &graphics.win_height);
+    if (graphics.win_width == 0 || graphics.win_height == 0)
+    {
+        GRAPHICS_ERROR("Invalid window size %ux%u", graphics.win_width, graphics.win_height);
+        return;
+    }
+
+    glViewport(0, 0, (GLsizei)graphics.win_width, (GLsizei)graphics.win_height);
+    graphics.projection_mat = mat3_ortho((f32)graphics.win_width, (f32)graphics.win_height);
 
 
     // This will eventually be moved to a config file. Paths like this shouldnt be necessary in the future in theory. We'd just type out rectangle.vert and rectangle.frag
     // and the file center would handle the rest.
     Shader* rectangle_shader = shader_load("src/graphics/pipeline/rectangle/rectangle.vert", "src/graphics/pipeline/rectangle/rectangle.frag");
+    if (rectangle_shader == NULL)
+    {
+        GRAPHICS_ERROR("Failed to load rectangle shaders");
+        return;
+    }
+
     graphics.rectangle_pipeline = rectangle_pipeline_create(graphics.projection_mat, rectangle_shader, memory_context.persistent_heap);
+    if (graphics.rectangle_pipeline.heap == NULL)
+    {
+        GRAPHICS_ERROR("Failed to create rectangle pipeline");
+        return;
+    }
+    graphics.rectangle_pipeline.cam_zoom = graphics.cam_zoom;
+    graphics.rectangle_pipeline.cam_pos = graphics.cam_pos;
+    graphics.valid = true;
 
     mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
     ENGINE_INFO("Initialized Mint Graphics with Rendering pipeline (default shaders)");
@@ -62,17 +82,40 @@ void mint_graphics_shutdown()
 
 void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform)
 {
+    if (!graphics.valid)
+    {
+        return;
+    }
     rectangle_pipeline_add(&graphics.rectangle_pipeline, instance, uniform);
 }
 
 void mint_render()
 {
+    if (!graphics.valid)
+    {
+        return;
+    }
+
+    u32 width = 0;
+    u32 height = 0;
+    mint_window_get_size(&width, &height);
+    if (width > 0 && height > 0 && (width != graphics.win_width || height != graphics.win_height))
+    {
+        graphics.win_width = width;
+        graphics.win_height = height;
+        glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+        graphics.projection_mat = mat3_ortho((f32)width, (f32)height);
+        graphics.rectangle_pipeline.projection = graphics.projection_mat;
+    }
+
     GRAPHICS_TRACE("Beginning frame render...");
     glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
+
+    graphics.rectangle_pipeline.cam_zoom = graphics.cam_zoom;
+    graphics.rectangle_pipeline.cam_pos = graphics.cam_pos;
     rectangle_pipeline_render(&graphics.rectangle_pipeline);
 
     mint_window_swap_buffers();
     GRAPHICS_TRACE("Frame Rendered!");
 }
-

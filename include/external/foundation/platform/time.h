@@ -2,9 +2,10 @@
 #include"core/types.h"
 
 /*
- *  Mint_Time represents nanoseconds since Unix epoch
- *
- *  All conversion helpers assume the value is a valid Mint_Time.
+ *  Mint_Time is nanoseconds. The clock domain depends on the source:
+ *    - time_now()       → CLOCK_MONOTONIC (intervals; not calendar time)
+ *    - time_now_wall()  → CLOCK_REALTIME (Unix epoch; for dates/logs)
+ *  Do not pass time_now() to time_to_date(); use time_now_wall() instead.
  */
 typedef u64 Mint_Time;
 
@@ -21,22 +22,24 @@ typedef struct  {
 void mint_time_init();
 
 /*
- *  Returns the current real world time (monotonic, like a gyro)
+ *  Monotonic clock (nanoseconds). Suitable for deltas / mint_now().
+ *  Not comparable to wall-clock / Unix epoch.
  */
 Mint_Time time_now();
 
 /*
- *  Returns the current real world time (wall, meaning it can go backwards for whatever reason. e.g. time zone changes);
+ *  Wall-clock time (nanoseconds since Unix epoch). Suitable for time_to_date().
+ *  May jump backwards with timezone / NTP adjustments.
  */
 Mint_Time time_now_wall();
 
 /*
- *  Returns the time since the program start
+ *  Returns the time since the program start (monotonic).
  */
 Mint_Time mint_now();
 
 /*
- *  Ticks per second (resolution)
+ *  Ticks per second (resolution) — nanoseconds domain (1e9).
  */
 Mint_Time time_frequency();
 
@@ -66,5 +69,8 @@ Mint_Time time_from_seconds(f64 s);
  */
 Mint_Time time_from_ms(f64 ms);
 
+/*
+ *  Calendar fields from a wall-clock Mint_Time (time_now_wall()).
+ */
 Mint_Date_Time time_to_date(Mint_Time time);
 

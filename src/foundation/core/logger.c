@@ -91,7 +91,11 @@ void mint_logger_shutdown()
 {
     initialized = false;
     bootloaded = false;
-    file_close(&def_log_f);
+    if (def_log_f.valid)
+    {
+        file_close(&def_log_f);
+    }
+    cur_log_idx = 0;
 }
 
 Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
@@ -289,7 +293,7 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
     }
 
     Mint_Logger* view = &logs[log];
-    if (!view->enabled || !view->enabled_channels[channel] || view->channel_levels[channel] > level)
+    if (!view->enabled || view->file == NULL || !view->enabled_channels[channel] || view->channel_levels[channel] > level)
     {
         return;
     }

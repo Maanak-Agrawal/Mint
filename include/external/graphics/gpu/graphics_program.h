@@ -18,7 +18,7 @@ typedef struct
 
 Graphics_Program graphics_program_create(Arena* allocator, Shader* shader);
 void graphics_program_destroy(Graphics_Program* program);
-void graphics_program_compile(Graphics_Program* program);
+b8 graphics_program_compile(Graphics_Program* program);
 void graphics_program_bind(Graphics_Program* program);
 void graphics_program_unbind();
 GLuint graphics_program_find_uniform(Graphics_Program* program, char* uniform);

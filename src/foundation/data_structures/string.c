@@ -95,7 +95,7 @@ static b8 string_view_pattern_len(const char* pattern, u64* out_len)
     }
 
     *out_len = strlen(pattern);
-    return true;
+    return *out_len > 0;
 }
 
 String string_create(const char* str)

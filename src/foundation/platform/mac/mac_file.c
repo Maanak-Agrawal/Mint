@@ -20,13 +20,16 @@ Mint_File_Handle file_open(const char* path, File_Mode mode)
         case FILE_WRITE_APPEND:
             flag = O_WRONLY | O_CREAT | O_APPEND;
             break;
+        default:
+            return (Mint_File_Handle){ .handle = (u64)-1, .valid = false, .mode = mode };
     }
 
     // 0644 means Owner -> read/write, everyone else -> read
     int fd = open(path, flag, 0644);
     Mint_File_Handle handle = (Mint_File_Handle){
         .handle = (u64)(fd),
-        .valid = true
+        .valid = true,
+        .mode = mode
     };
 
     if (fd == -1)
@@ -90,7 +93,10 @@ void file_truncate(Mint_File_Handle handle, u64 size)
     }
 
     int fd = (int)(handle.handle);
-    ftruncate(fd, (off_t)size);
+    if (ftruncate(fd, (off_t)size) != 0)
+    {
+        return;
+    }
 }
 
 
@@ -113,6 +119,8 @@ b8 file_seek(Mint_File_Handle handle, i64 offset, File_Seek_Mode mode)
         case FILE_SEEK_CURRENT:
             whence = SEEK_CUR;
             break;
+        default:
+            return false;
     }
 
     int fd = (int)(handle.handle);
@@ -144,10 +152,16 @@ u64 file_size(Mint_File_Handle handle)
     }
     u64 current = file_tell(handle);
 
-    file_seek(handle, 0, FILE_SEEK_END);
+    if (!file_seek(handle, 0, FILE_SEEK_END))
+    {
+        return 0;
+    }
     u64 size = file_tell(handle);
 
-    file_seek(handle, current, FILE_SEEK_BEGIN);
+    if (!file_seek(handle, (i64)current, FILE_SEEK_BEGIN))
+    {
+        return 0;
+    }
 
     return size;
 }

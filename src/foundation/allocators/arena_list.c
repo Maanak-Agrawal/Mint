@@ -15,7 +15,20 @@ Arena_List arena_list_create(u64 initial_reserve, u64 commit_size)
     };
 
     Arena* head_arena = arena_create(initial_reserve, commit_size);
-    list.cur = arallocate(head_arena, Node, MINT_ALLOCATION_NONE); 
+    if (head_arena == NULL)
+    {
+        MEMORY_ERROR("Arena_List create failed: arena_create returned NULL");
+        return list;
+    }
+
+    list.cur = arallocate(head_arena, Node, MINT_ALLOCATION_NONE);
+    if (list.cur == NULL)
+    {
+        MEMORY_ERROR("Arena_List create failed: could not allocate head node");
+        arena_destroy(head_arena);
+        return (Arena_List){0};
+    }
+
     list.cur->arena = head_arena;
     list.cur->next = NULL;
     list.head = list.cur;
@@ -58,6 +71,12 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
         return NULL;
     }
 
+    if (arena_list->cur == NULL || arena_list->cur->arena == NULL)
+    {
+        MEMORY_ERROR("Arena_List alloc called with uninitialized list");
+        return NULL;
+    }
+
     MEMORY_TRACE(
         "Arena_List alloc %u bytes with alignment %u and flags %u\n"
         "\tCurrent node: %p\n"
@@ -77,6 +96,8 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
                 cur_node->next, cur_node->next->arena
             );
             cur_node = cur_node->next;
+            cur = cur_node->arena;
+            arena_list->cur = cur_node;
         }
         else
         {
@@ -86,7 +107,20 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
             );
 
             Arena* new = arena_create(cur->reserved * 2, arena_list->commit_size);
+            if (new == NULL)
+            {
+                MEMORY_ERROR("Arena_List grow failed: arena_create returned NULL");
+                return NULL;
+            }
+
             Node* next = arallocate(new, Node, MINT_ALLOCATION_NONE);
+            if (next == NULL)
+            {
+                MEMORY_ERROR("Arena_List grow failed: could not allocate node");
+                arena_destroy(new);
+                return NULL;
+            }
+
             next->arena = new;
             next->next = NULL;
 
@@ -121,7 +155,7 @@ void arena_list_pop(Arena_List *arena_list, u8* ptr)
 
         if (ptr >= (u8*)arena && ptr < (u8*)arena + arena->reserved)
         {
-            arena_pop(arena, (u64)(ptr - (u8*)arena));
+            arena_popto(arena, (u64)(ptr - (u8*)arena));
             arena_list->cur = cur;
             MEMORY_TRACE(
                 "Arena_List pop found pointer in arena %p, current node set to %p",
@@ -192,10 +226,15 @@ void arena_list_clear(Arena_List *arena_list)
 
     MEMORY_TRACE("Arena_List clear with head node %p", arena_list->head);
 
+    if (arena_list->head == NULL)
+    {
+        return;
+    }
+
     Node* cur = arena_list->head;
     do
     {
-        arena_popto(cur->arena,  NODE_POS);
+        arena_popto(cur->arena, NODE_POS);
         cur = cur->next;
     } while (cur != NULL);
 

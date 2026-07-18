@@ -111,19 +111,25 @@ static inline String_View hex_str(char* memory, u64 hex)
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
     };
 
+    memory[0] = '0';
+    memory[1] = 'x';
+    for (u64 i = 0; i < 16; i++)
+    {
+        memory[2 + i] = '0';
+    }
+    memory[18] = '\0';
+
     if (hex == 0)
     {
-        return string_view_from_cstr("0x00000000000000000");
+        return string_view_from_cstr(memory);
     }
 
-    memset(memory, 0, 18);
-    u64 index = 15;
-    while(hex > 0)
+    u64 index = 17;
+    while (hex > 0 && index >= 2)
     {
-        memory[index--]= digits[hex & 0xF];
+        memory[index--] = digits[hex & 0xF];
         hex >>= 4;
     }
-    memory[1] = 'x';
     return string_view_from_cstr(memory);
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 #include"math/mat3.h"
+#include"math/vec2.h"
 #include"data_structures/hashmap.h"
 #include"graphics/gpu/graphics_program.h"
 #include"graphics/pipeline/rectangle/instance.h"
@@ -13,6 +14,8 @@ typedef struct
     VBO mesh_vbo;
     EBO mesh_ebo;
     Mat3 projection;
+    f32 cam_zoom;
+    Vec2 cam_pos;
     Hashmap batches;
     Array* batch_list;
     Freelist* heap;

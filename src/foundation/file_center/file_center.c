@@ -189,7 +189,7 @@ static void* fc_make_config(String_View* key, void* user)
 {
     (void)user;
 
-    Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ_WRITE);
+    Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
     if (source == NULL)
     {
         FILE_CENTER_ERROR("fc_config_load: failed to open source for '%c'", key->chars);
@@ -480,6 +480,20 @@ Mint_File_Handle* fc_file_load(const char* path, File_Mode mode)
         return NULL;
     }
 
+    Mint_File_Handle* existing = (Mint_File_Handle*)asset_storage_get(&file_center.resources, key);
+    if (existing != NULL)
+    {
+        if (existing->mode != mode)
+        {
+            FILE_CENTER_ERROR(
+                "fc_file_load: '%c' already open with different mode",
+                key->chars
+            );
+            return NULL;
+        }
+        return existing;
+    }
+
     return (Mint_File_Handle*)asset_storage_get_or_load(&file_center.resources, key, fc_make_file, (void*)(uintptr_t)mode);
 }
 
@@ -534,4 +548,10 @@ Mesh* mesh_load(const char* path)
     }
 
     return (Mesh*)asset_storage_get_or_load(&file_center.meshes, key, fc_make_mesh, NULL);
+}
+
+void hotswap_register(Mint_File_Handle* file)
+{
+    (void)file;
+    FILE_CENTER_WARNING("hotswap_register: hot reload is not implemented yet");
 }

@@ -56,7 +56,10 @@ void batch_add(Batch* batch, void* instance)
     batch->instance_count++;
 
 #if defined(GRAPHICS_DEBUG) || defined(DEBUG)
-    batch->highest_instance_count++;
+    if (batch->instance_count > batch->highest_instance_count)
+    {
+        batch->highest_instance_count = batch->instance_count;
+    }
 #endif
 
 }

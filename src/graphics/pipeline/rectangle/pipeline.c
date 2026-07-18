@@ -1,8 +1,10 @@
 #include"graphics/pipeline/rectangle/pipeline.h"
 #include"graphics/gpu/vao.h"
+#include"graphics/gpu/ebo.h"
 #include"graphics/pipeline/internal/batch.h"
 #include"graphics/gpu/graphics_program.h"
 #include"graphics/mesh.h"
+#include"core/memory_context.h"
 #include<glad/glad.h>
 #include"graphics/log.h"
 
@@ -13,8 +15,8 @@ static void rectangle_batch_link(VAO* vao, VBO* vbo)
     vao_bind(vao);
     vbo_bind(vbo);
 
-    // depth
-    vao_link_attrib(vao, 1, 1, GL_INT, RECTANGLE_INSTANCE_STRIDE, (void*)0);
+    // depth (integer attribute)
+    vao_link_attrib_i(vao, 1, 1, GL_INT, RECTANGLE_INSTANCE_STRIDE, (void*)0);
     vao_attrib_divisor(vao, 1, 1);
 
     // pos 
@@ -58,6 +60,8 @@ Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Shader* shader, Fr
     Rectangle_Pipeline pipeline = (Rectangle_Pipeline){
         .heap = heap,
         .projection = projection,
+        .cam_zoom = 1.0f,
+        .cam_pos = (Vec2){0.0f, 0.0f},
         .program = graphics_program_create(memory_context.scratch_arena, shader),
         .mesh_vbo = vbo_create(
             (const u8*)rectangle_mesh.vertices,
@@ -81,7 +85,12 @@ Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Shader* shader, Fr
     };
     GRAPHICS_TRACE("Vertex shader path: src/graphics/pipeline/rectangle/rectangle.vert");
     GRAPHICS_TRACE("Fragment shader path: src/graphics/pipeline/rectangle/rectangle.frag");
-    graphics_program_compile(&pipeline.program);
+    if (!graphics_program_compile(&pipeline.program))
+    {
+        GRAPHICS_ERROR("Rectangle pipeline shader compile/link failed");
+        rectangle_pipeline_destroy(&pipeline);
+        return (Rectangle_Pipeline){0};
+    }
 
     return pipeline;
 }
@@ -93,27 +102,31 @@ void rectangle_pipeline_destroy(Rectangle_Pipeline* pipeline)
         return;
     }
 
-    for (u64 i = 0; i < pipeline->batch_list->length; i++)
+    if (pipeline->batch_list != NULL)
     {
-        Batch* batch = (Batch*)array_get(pipeline->batch_list, i);
-        if (batch == NULL)
+        for (u64 i = 0; i < pipeline->batch_list->length; i++)
         {
-            continue;
+            Batch* batch = (Batch*)array_get(pipeline->batch_list, i);
+            if (batch == NULL)
+            {
+                continue;
+            }
+
+            if (batch->uniform != NULL && pipeline->heap != NULL)
+            {
+                freelist_free(pipeline->heap, (b8*)batch->uniform);
+            }
+            batch_destroy(batch);
         }
 
-        if (batch->uniform != NULL)
-        {
-            freelist_free(pipeline->heap, (b8*)batch->uniform);
-        }
-        batch_destroy(batch);
+        array_destroy(pipeline->batch_list);
+        pipeline->batch_list = NULL;
     }
 
-    array_destroy(pipeline->batch_list);
     hashmap_destroy(&pipeline->batches);
     vbo_destroy(&pipeline->mesh_vbo);
     ebo_destroy(&pipeline->mesh_ebo);
     graphics_program_destroy(&pipeline->program);
-    freelist_free(pipeline->heap, (b8*)pipeline);
 }
 
 void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Rectangle_Uniform uniform)
@@ -142,6 +155,9 @@ void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Re
         );
 
         rectangle_pipeline_link_mesh(pipeline, &new_batch.vao);
+        vao_bind(&new_batch.vao);
+        ebo_bind(&pipeline->mesh_ebo);
+        vao_unbind();
         hashmap_put(&pipeline->batches, uniform_storage, &new_batch, NULL);
         batch = (Batch*)hashmap_get(&pipeline->batches, uniform_storage);
 
@@ -162,11 +178,17 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
     graphics_program_bind(program);
     if (program->shader->dirty)
     {
-        graphics_program_compile(program);
+        if (!graphics_program_compile(program))
+        {
+            GRAPHICS_ERROR("Hot-reload shader compile failed");
+            graphics_program_unbind();
+            return;
+        }
     }
 
     graphics_program_set_uniform_mat3(program, "projection", pipeline->projection);
-    ebo_bind(&pipeline->mesh_ebo);
+    graphics_program_set_uniformf(program, "cam_zoom", pipeline->cam_zoom);
+    graphics_program_set_uniform2f(program, "cam_pos", pipeline->cam_pos);
 
     for (u64 i = 0; i < pipeline->batch_list->length; i++)
     {
@@ -177,6 +199,7 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
         }
 
         batch_upload(batch, &pipeline->program);
+        ebo_bind(&pipeline->mesh_ebo);
         GRAPHICS_TRACE(
             "Draw Call VAO: %u VBO: %u EBO: %u Mesh vertex count: %u Instance Count: %u",
             batch->vao.id,
