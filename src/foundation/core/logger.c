@@ -39,7 +39,7 @@ typedef struct
     u32                 entry_count;
 } Mint_Logger;
 
-// This is temporarily used during bootloading, but should be removed after we load file center
+// This file will always be loaded and used for logging. It should be the only engine resource that does not file through the file center.
 static Mint_File_Handle def_log_f;
 static Mint_Logger logs[num_log_files];
 static u32 cur_log_idx;
@@ -49,6 +49,10 @@ static b8 initialized;
 // Callable functions
 void mint_logger_bootload()
 {
+    if (bootloaded)
+    {
+        return;
+    }
     bootloaded = true;
 
     def_log_f = file_open(default_log_f, FILE_READ_WRITE);
@@ -78,7 +82,6 @@ void mint_logger_bootload()
     };
 }
 
-// Finish initialization process in the future
 void mint_logger_init()
 {
     initialized = true;
@@ -87,6 +90,8 @@ void mint_logger_init()
 void mint_logger_shutdown()
 {
     initialized = false;
+    bootloaded = false;
+    file_close(&def_log_f);
 }
 
 Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)

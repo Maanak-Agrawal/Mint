@@ -9,12 +9,13 @@
 // Main function meant for testing. Main should be client defined.
 int main()
 {
-    // Initialized here so that we can log during bootloading process.
+    // Bootload so we can log during engine initialization. (logger is technically not 100% necessary; but is good practice)
     mint_logger_bootload();
     mint_time_init();
     mint_memory_context_init();
     file_center_init();
-
+    
+    // Optional mint API calls.
     mint_logger_init();
     mint_window_init(800, 800, "Mint");
     mint_window_set_vsync(true);
