@@ -29,8 +29,9 @@ typedef struct
  *  Create empty storage. initial_capacity 0 → default 32 for the iteration array.
  *  label may be NULL (logged as "asset").
  *  search_directories: optional Array_Value of String_View roots. On cache miss,
- *  bare-name keys (no '/' or '\\') are joined with each root before load;
- *  keys with separators load as-is. Storage owns the Array (destroyed on destroy).
+ *  bare-name keys (no '/' , '\\', or '|') are joined with each root before load;
+ *  keys with separators or '|' load as-is. Storage owns the Array (destroyed on destroy).
+ *  Shader storage keeps roots for loader-side resolution; pair keys are never joined here.
  */
 Asset_Storage asset_storage_create(u64 initial_capacity, const char* label, Array* search_directories);
 

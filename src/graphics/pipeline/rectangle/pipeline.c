@@ -83,8 +83,8 @@ Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Shader* shader, Fr
         ),
         .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
     };
-    GRAPHICS_TRACE("Vertex shader path: src/graphics/pipeline/rectangle/rectangle.vert");
-    GRAPHICS_TRACE("Fragment shader path: src/graphics/pipeline/rectangle/rectangle.frag");
+    GRAPHICS_TRACE("Vertex shader path: rectangle/rectangle.vert");
+    GRAPHICS_TRACE("Fragment shader path: rectangle/rectangle.frag");
     if (!graphics_program_compile(&pipeline.program))
     {
         GRAPHICS_ERROR("Rectangle pipeline shader compile/link failed");

@@ -103,12 +103,13 @@ void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_
     /*
      *  Search roots apply to bare filenames only (no '/' or '\\').
      *  Paths with separators load as-is so full/relative keys keep working.
+     *  Shader pair keys contain '|' and must never be joined as bare names.
      */
     b8 bare_name = true;
     for (u64 i = 0; i < key->length; i++)
     {
         char c = key->chars[i];
-        if (c == '/' || c == '\\')
+        if (c == '/' || c == '\\' || c == '|')
         {
             bare_name = false;
             break;

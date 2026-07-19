@@ -240,7 +240,11 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path)
         return NULL;
     }
 
-    Shader_Load_Ctx ctx = { .vertex_path = vertex_path, .fragment_path = fragment_path };
+    Shader_Load_Ctx ctx = {
+        .vertex_path = vertex_path,
+        .fragment_path = fragment_path,
+        .search_directories = file_center.shaders.search_directories,
+    };
     return (Shader*)asset_storage_get_or_load(&file_center.shaders, key, fc_make_shader, &ctx);
 }
 

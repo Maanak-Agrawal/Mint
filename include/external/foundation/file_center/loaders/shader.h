@@ -1,10 +1,12 @@
 #pragma once
+#include"data_structures/array.h"
 #include"data_structures/string.h"
 
 typedef struct
 {
     const char* vertex_path;
     const char* fragment_path;
+    Array* search_directories; /* shader_paths roots; may be NULL */
 } Shader_Load_Ctx;
 
 String_View* fc_shader_cache_key(const char* vertex_path, const char* fragment_path);

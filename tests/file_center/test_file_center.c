@@ -149,6 +149,14 @@ static void test_fc_shader(void)
     ENGINE_ASSERT(shader->vertex.valid && shader->fragment.valid, "shader handles");
     Shader* again = shader_load(FIXTURE_VERT, FIXTURE_FRAG);
     ENGINE_ASSERT(shader == again, "shader_load cache hit");
+
+    /* Relative to boot shader_paths (src/graphics/pipelines/). */
+    Shader* rect = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
+    ENGINE_ASSERT(rect != NULL, "shader_load under shader_paths");
+    ENGINE_ASSERT(rect->vertex.valid && rect->fragment.valid, "rectangle shader handles");
+    Shader* rect_again = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
+    ENGINE_ASSERT(rect == rect_again, "shader_paths relative cache hit");
+    ENGINE_ASSERT(rect != shader, "fixture vs rectangle are distinct pairs");
 }
 
 static void test_fc_mesh(void)

@@ -47,9 +47,8 @@ void mint_graphics_init()
     graphics.projection_mat = mat3_ortho((f32)graphics.win_width, (f32)graphics.win_height);
 
 
-    // This will eventually be moved to a config file. Paths like this shouldnt be necessary in the future in theory. We'd just type out rectangle.vert and rectangle.frag
-    // and the file center would handle the rest.
-    Shader* rectangle_shader = shader_load("src/graphics/pipeline/rectangle/rectangle.vert", "src/graphics/pipeline/rectangle/rectangle.frag");
+    // Relative to shader_paths (data/configs/file_center.json → src/graphics/pipelines/).
+    Shader* rectangle_shader = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
     if (rectangle_shader == NULL)
     {
         GRAPHICS_ERROR("Failed to load rectangle shaders");

@@ -53,6 +53,10 @@ Image* image_load(const char* path);
  *  Load a vertex + fragment shader pair (FILE_READ) via fc_file_load.
  *  Cached by canonical "vert|frag" key; FC owns the Shader (destroyed on shutdown).
  *  File handles stay registered in the file map (not closed with the Shader).
+ *
+ *  Relative paths (including those with '/') are resolved under each entry in
+ *  shader_paths from the boot config; first existing join wins. Absolute paths
+ *  and failed search resolution fall back to CWD-relative open.
  *  NULL on failure.
  */
 Shader* shader_load(const char* vertex_path, const char* fragment_path);
