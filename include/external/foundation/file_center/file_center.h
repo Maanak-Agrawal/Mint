@@ -18,7 +18,7 @@ extern File_Center* fc;
  *  Create the five storages (files / configs / images / shaders / meshes)
  *  and point fc at the process-wide File_Center. Registers the FILE_CENTER log channel.
  */
-void file_center_init();
+void file_center_init(const char* config_path);
 
 /*
  *  Destroy typed assets then file handles (meshes → shaders → images → configs → files).
@@ -69,6 +69,7 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path);
 Mesh* mesh_load(const char* path);
 
 /*
+ *  Prepped for implementation. I am wanting to move this to its own file. It will have a lot of functions in it, and at least 2 arrays (will use parsers as well).
  *  Hot-reload registration is not implemented yet.
  *  Call is a no-op that logs a warning so clients can link against the API.
  */

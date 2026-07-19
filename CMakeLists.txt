@@ -41,6 +41,11 @@ add_library(MintCore
     src/foundation/file_center/file_center.c
     src/foundation/file_center/parsers/fast_obj.c
     src/foundation/file_center/parsers/image.c
+    src/foundation/file_center/loaders/file.c
+    src/foundation/file_center/loaders/config.c
+    src/foundation/file_center/loaders/image.c
+    src/foundation/file_center/loaders/shader.c
+    src/foundation/file_center/loaders/mesh.c
 )
 
 # Disk: include/external/foundation/{core,platform,...} and include/external/graphics/

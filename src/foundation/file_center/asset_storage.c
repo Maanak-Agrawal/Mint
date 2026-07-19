@@ -1,14 +1,35 @@
 #include"file_center/asset_storage.h"
+#include "data_structures/string.h"
 #include"file_center/log.h"
 #include"util/path.h"
 
-Asset_Storage asset_storage_create(u64 initial_capacity, const char* label)
+Asset_Storage asset_storage_create(u64 initial_capacity, const char* label, Array* search_directories)
 {
     u64 cap = initial_capacity > 0 ? initial_capacity : 32;
+    if (label == NULL)
+    {
+        FILE_CENTER_WARNING("asset_storage_create: NULL label");
+        label = "(unnamed)";
+    }
+
+    FILE_CENTER_TRACE(
+        "asset_storage_create: label='%c' initial_capacity=%u",
+        label, cap
+    );
+    if (search_directories != NULL)
+    {
+        for (u64 i = 0; i < search_directories->length; i++)
+        {
+            String_View* search_directory = (String_View*)array_get(search_directories, i);
+            FILE_CENTER_TRACE("asset_storage_create: search_directory='%sv'", *search_directory);
+        }
+    }
+
     return (Asset_Storage){
         .by_key = hmap_create(String_View, void*, Hashmap_Referenced, hash_path, path_view_equals),
         .all = arr_create_reserve(void*, Array_Reference, cap),
-        .label = label != NULL ? label : "asset"
+        .search_directories = search_directories,
+        .label = label
     };
 }
 
@@ -34,6 +55,10 @@ void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset)
     if (existing == NULL)
     {
         array_push(storage->all, asset);
+        FILE_CENTER_TRACE(
+            "%c: put '%c' (new, all length=%u)",
+            storage->label, key->chars, storage->all->length
+        );
     }
     else if (existing != asset)
     {
@@ -43,9 +68,17 @@ void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset)
             if (array_get(storage->all, i) == existing)
             {
                 array_set(storage->all, asset, i);
+                FILE_CENTER_TRACE(
+                    "%c: put '%c' (replaced existing at index %u)",
+                    storage->label, key->chars, i
+                );
                 break;
             }
         }
+    }
+    else
+    {
+        FILE_CENTER_TRACE("%c: put '%c' (same pointer, no-op)", storage->label, key->chars);
     }
 }
 
@@ -60,12 +93,56 @@ void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_
     void* existing = asset_storage_get(storage, key);
     if (existing != NULL)
     {
+        FILE_CENTER_TRACE("%c: cache hit '%c'", storage->label, key->chars);
         return existing;
     }
 
-    void* asset = load(key, user);
+    FILE_CENTER_TRACE("%c: cache miss '%c' — loading", storage->label, key->chars);
+
+    void* asset = NULL;
+    /*
+     *  Search roots apply to bare filenames only (no '/' or '\\').
+     *  Paths with separators load as-is so full/relative keys keep working.
+     */
+    b8 bare_name = true;
+    for (u64 i = 0; i < key->length; i++)
+    {
+        char c = key->chars[i];
+        if (c == '/' || c == '\\')
+        {
+            bare_name = false;
+            break;
+        }
+    }
+
+    if (bare_name && storage->search_directories != NULL)
+    {
+        for (u64 i = 0; i < storage->search_directories->length; i++)
+        {
+            String_View* sd = (String_View*)array_get(storage->search_directories, i);
+            String path = path_join(*sd, *key);
+            if (path.chars == NULL)
+            {
+                continue;
+            }
+            String_View path_view = string_view(&path);
+            asset = load(&path_view, user);
+            string_destroy(&path);
+            if (asset != NULL)
+            {
+                FILE_CENTER_TRACE("%c: loaded '%c' from '%sv'", storage->label, key->chars, *sd);
+                break;
+            }
+        }
+    }
+    else
+    {
+        asset = load(key, user);
+    }
+
     if (asset == NULL)
     {
+        FILE_CENTER_TRACE("%c: load failed for '%c'", storage->label, key->chars);
         return NULL;
     }
 
@@ -81,27 +158,30 @@ void asset_storage_destroy(Asset_Storage* storage, Asset_Destroy_Fn destroy_fn)
         return;
     }
 
-    const char* name = storage->label != NULL ? storage->label : "asset";
+    const char* name = storage->label != NULL ? storage->label : "(unnamed)";
+    u64 count = storage->all != NULL ? storage->all->length : 0;
+    FILE_CENTER_TRACE("asset_storage_destroy: '%c' (%u assets)", name, count);
 
-    if (storage->all != NULL)
+    array_destroy(storage->search_directories);
+
+    for (u64 i = 0; i < count; i++)
     {
-        for (u64 i = 0; i < storage->all->length; i++)
+        void* asset = array_get(storage->all, i);
+        FILE_CENTER_TRACE("asset_storage_destroy: '%c' asset[%u]=%p", name, i, asset);
+        if (asset == NULL)
         {
-            void* asset = array_get(storage->all, i);
-            if (asset == NULL)
-            {
-                FILE_CENTER_WARNING("asset_storage_destroy: NULL %c at index %u", name, i);
-                continue;
-            }
-            if (destroy_fn != NULL)
-            {
-                destroy_fn(asset);
-            }
+            FILE_CENTER_WARNING("asset_storage_destroy: NULL '%c' at index %u", name, i);
+            continue;
         }
-        array_destroy(storage->all);
-        storage->all = NULL;
+        if (destroy_fn != NULL)
+        {
+            destroy_fn(asset);
+        }
     }
+    array_destroy(storage->all);
+    storage->all = NULL;
 
     hashmap_destroy(&storage->by_key);
     *storage = (Asset_Storage){0};
+    FILE_CENTER_TRACE("asset_storage_destroy: '%c' complete", name);
 }

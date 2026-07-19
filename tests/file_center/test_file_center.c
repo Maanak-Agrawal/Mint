@@ -11,10 +11,16 @@
 #define FIXTURE_PNG    "tests/fixtures/sample.png"
 #define FIXTURE_VERT   "tests/fixtures/vert.glsl"
 #define FIXTURE_FRAG   "tests/fixtures/frag.glsl"
+#define FC_BOOT_CONFIG "data/configs/file_center.json"
+#define FC_BOOT_BARE   "file_center.json"
 
 static void test_config_parse(void)
 {
-    const char* json = "{ \"flag\": true, \"count\": 42, \"name\": \"mint\" }";
+    const char* json =
+        "{ \"flag\": true, \"count\": 42, \"name\": \"mint\", "
+        "\"dirs\": [\"a/\", \"b/\", \"c/\"], "
+        "\"empty\": [], "
+        "\"mixed\": [\"ok\", 1, \"two\"] }";
     Config_Code code = CONFIG_ERROR_PARSE;
     Config* config = config_parse(json, 0, &memory_context.persistent_heap_generic, &code);
     ENGINE_ASSERT(config != NULL && code == CONFIG_OK, "config_parse");
@@ -22,6 +28,62 @@ static void test_config_parse(void)
     ENGINE_ASSERT(config_get_i64(config, "count") == 42, "config_get_i64");
     String_View name = config_get_string(config, "name");
     ENGINE_ASSERT(string_view_equals(name, string_view_from_cstr("mint")), "config_get_string");
+
+    Array* keys = config_get_keys(config);
+    ENGINE_ASSERT(keys != NULL && keys->length == 6, "config_get_keys count");
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(keys, 0), string_view_from_cstr("flag")),
+        "config_get_keys[0]"
+    );
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(keys, 1), string_view_from_cstr("count")),
+        "config_get_keys[1]"
+    );
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(keys, 2), string_view_from_cstr("name")),
+        "config_get_keys[2]"
+    );
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(keys, 3), string_view_from_cstr("dirs")),
+        "config_get_keys[3]"
+    );
+    array_destroy(keys);
+
+    Array* dirs = config_get_string_array(config, "dirs");
+    ENGINE_ASSERT(dirs != NULL && dirs->length == 3, "config_get_string_array count");
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(dirs, 0), string_view_from_cstr("a/")),
+        "config_get_string_array[0]"
+    );
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(dirs, 1), string_view_from_cstr("b/")),
+        "config_get_string_array[1]"
+    );
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(dirs, 2), string_view_from_cstr("c/")),
+        "config_get_string_array[2]"
+    );
+    array_destroy(dirs);
+
+    Array* empty = config_get_string_array(config, "empty");
+    ENGINE_ASSERT(empty != NULL && empty->length == 0, "config_get_string_array empty");
+    array_destroy(empty);
+
+    Array* mixed = config_get_string_array(config, "mixed");
+    ENGINE_ASSERT(mixed != NULL && mixed->length == 2, "config_get_string_array skips non-strings");
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(mixed, 0), string_view_from_cstr("ok")),
+        "config_get_string_array mixed[0]"
+    );
+    ENGINE_ASSERT(
+        string_view_equals(*(String_View*)array_get(mixed, 1), string_view_from_cstr("two")),
+        "config_get_string_array mixed[1]"
+    );
+    array_destroy(mixed);
+
+    ENGINE_ASSERT(config_get_string_array(config, "missing") == NULL, "config_get_string_array missing");
+    ENGINE_ASSERT(config_get_string_array(config, "name") == NULL, "config_get_string_array wrong type");
+
     config_destroy(config);
 }
 
@@ -31,13 +93,42 @@ static void test_fc_file_and_config(void)
     ENGINE_ASSERT(a != NULL && a->valid, "fc_file_load");
     Mint_File_Handle* b = fc_file_load(FIXTURE_JSON, FILE_READ);
     ENGINE_ASSERT(a == b, "fc_file_load cache hit");
+    ENGINE_ASSERT(
+        fc_file_load(FIXTURE_JSON, FILE_READ_WRITE) == NULL,
+        "fc_file_load mode mismatch"
+    );
 
     Config* cfg = fc_config_load(FIXTURE_JSON);
-    ENGINE_ASSERT(cfg != NULL, "fc_config_load");
+    ENGINE_ASSERT(cfg != NULL, "fc_config_load full path");
     ENGINE_ASSERT(config_get_u32(cfg, "width") == 800, "fc config width");
     ENGINE_ASSERT(config_get_bool(cfg, "enabled") == true, "fc config enabled");
     Config* again = fc_config_load(FIXTURE_JSON);
     ENGINE_ASSERT(cfg == again, "fc_config_load cache hit");
+}
+
+static void test_fc_config_search_paths(void)
+{
+    Config* bare = fc_config_load(FC_BOOT_BARE);
+    ENGINE_ASSERT(bare != NULL, "fc_config_load bare name via config_paths");
+
+    Array* config_paths = config_get_string_array(bare, "config_paths");
+    ENGINE_ASSERT(config_paths != NULL && config_paths->length == 1, "boot config_paths count");
+    ENGINE_ASSERT(
+        string_view_equals(
+            *(String_View*)array_get(config_paths, 0),
+            string_view_from_cstr("data/configs/")
+        ),
+        "boot config_paths[0]"
+    );
+    array_destroy(config_paths);
+
+    Config* full = fc_config_load(FC_BOOT_CONFIG);
+    ENGINE_ASSERT(full != NULL, "fc_config_load boot full path");
+    /* Bare and full path are distinct cache keys today (FC-5). */
+    ENGINE_ASSERT(bare != full, "bare vs full path are separate cache entries");
+
+    Config* bare_again = fc_config_load(FC_BOOT_BARE);
+    ENGINE_ASSERT(bare_again == bare, "bare name cache hit");
 }
 
 static void test_fc_image(void)
@@ -70,16 +161,26 @@ static void test_fc_mesh(void)
     ENGINE_ASSERT(mesh == again, "mesh_load cache hit");
 }
 
+static void test_hotswap_stub(void)
+{
+    Mint_File_Handle* file = fc_file_load(FIXTURE_JSON, FILE_READ);
+    ENGINE_ASSERT(file != NULL, "hotswap fixture file");
+    hotswap_register(file);
+    hotswap_register(NULL);
+}
+
 int main(void)
 {
     mint_test_boot_memory();
-    file_center_init();
+    file_center_init(FC_BOOT_CONFIG);
 
     test_config_parse();
     test_fc_file_and_config();
+    test_fc_config_search_paths();
     test_fc_image();
     test_fc_shader();
     test_fc_mesh();
+    test_hotswap_stub();
 
     file_center_shutdown();
     ENGINE_INFO("test_file_center: ok");

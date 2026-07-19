@@ -1,5 +1,6 @@
 #pragma once
 #include"core/types.h"
+#include"data_structures/array.h"
 #include"data_structures/string.h"
 #include"platform/file.h"
 #include"allocators/generic_allocator.h"
@@ -16,8 +17,9 @@
  *      config_destroy(config);
  *
  *  code must be non-NULL; if NULL, load/parse log FILE_CENTER_ERROR and return NULL.
- *  Root JSON value must be an object. Top-level keys only — nested objects/arrays
- *  are invisible to getters. No write-back API (dirty is unused for persistence).
+ *  Root JSON value must be an object. Top-level keys only — nested objects
+ *  are invisible to getters. Top-level string arrays are readable via
+ *  config_get_string_array. No write-back API (dirty is unused for persistence).
  */
 
 typedef enum
@@ -70,3 +72,20 @@ u64 config_get_u64(const Config* config, const char* key);
 u32 config_get_u32(const Config* config, const char* key);
 f32 config_get_f32(const Config* config, const char* key);
 String_View config_get_string(const Config* config, const char* key);
+
+/*
+ *  Top-level keys as String_View elements in a new Array (Array_Value) on
+ *  memory_context.persistent_heap. Views point into the yyjson doc (valid until
+ *  config_destroy). Caller owns the Array — array_destroy when done.
+ *  NULL config / no root object → NULL. Empty object → empty Array (length 0).
+ */
+Array* config_get_keys(const Config* config);
+
+/*
+ *  Top-level string array at `key` as String_View elements in a new Array
+ *  (Array_Value) on memory_context.persistent_heap. Views point into the yyjson
+ *  doc (valid until config_destroy). Caller owns the Array — array_destroy when
+ *  done. Missing key / not an array / NULL config → NULL. Empty array → empty
+ *  Array (length 0). Non-string elements are skipped.
+ */
+Array* config_get_string_array(const Config* config, const char* key);

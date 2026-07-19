@@ -14,25 +14,11 @@ int main()
     mint_logger_bootload();
     mint_time_init();
     mint_memory_context_init();
-    if (memory_context.persistent_heap == NULL)
-    {
-        ENGINE_ERROR("Failed to initialize memory context");
-        mint_logger_shutdown();
-        return 1;
-    }
+    file_center_init("data/configs/file_center.json");
 
-    file_center_init();
-    
     // Optional mint API.
     mint_logger_init();
-    if (!mint_window_init(800, 800, "Mint"))
-    {
-        ENGINE_ERROR("Failed to initialize window");
-        file_center_shutdown();
-        mint_memory_context_shutdown();
-        mint_logger_shutdown();
-        return 1;
-    }
+    mint_window_init(800, 800, "Mint");
     mint_window_set_vsync(true);
     mint_graphics_init();
 
@@ -40,10 +26,6 @@ int main()
     {
         mint_window_poll_events();
         mint_render();
-        
-        // Added for faster development.
-        ENGINE_INFO("Exiting main loop early.");
-        abort();
     }
 
     mint_graphics_shutdown();

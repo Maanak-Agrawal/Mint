@@ -26,6 +26,7 @@ static Graphics graphics;
 
 void mint_graphics_init()
 {
+    mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
     graphics = (Graphics){0};
     if (!gladLoadGL())
     {

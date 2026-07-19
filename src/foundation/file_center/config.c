@@ -1,6 +1,7 @@
 #include"file_center/config.h"
 #include"file_center/log.h"
 #include"core/memory.h"
+#include"data_structures/array.h"
 #include"yyjson.h"
 #include<string.h>
 
@@ -117,6 +118,7 @@ static Config_Code config_parse_into(Config* config, const void* bytes, u64 leng
 
     config->handle = doc;
     config->dirty = false;
+    FILE_CENTER_TRACE("config: parsed root object (%u top-level keys)", (u64)yyjson_obj_size(root));
     return CONFIG_OK;
 }
 
@@ -147,6 +149,7 @@ Config* config_parse(const void* bytes, u64 length, Generic_Allocator* allocator
         config_destroy(config);
         return NULL;
     }
+    FILE_CENTER_TRACE("config_parse: ok (%u bytes)", length != 0 ? length : (u64)strlen((const char*)bytes));
     return config;
 }
 
@@ -166,6 +169,7 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
     }
 
     u64 size = file_size(source);
+    FILE_CENTER_TRACE("config_load: reading %u bytes", size);
     if (!file_seek(source, 0, FILE_SEEK_BEGIN))
     {
         FILE_CENTER_ERROR("config: failed to seek file to begin");
@@ -204,9 +208,11 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
 
     if (*code != CONFIG_OK)
     {
+        FILE_CENTER_TRACE("config_load: parse failed, destroying config");
         config_destroy(config);
         return NULL;
     }
+    FILE_CENTER_TRACE("config_load: ok");
     return config;
 }
 
@@ -218,6 +224,8 @@ void config_destroy(Config* config)
     {
         return;
     }
+
+    FILE_CENTER_TRACE("config_destroy: config=%p handle=%p", config, config->handle);
 
     Generic_Allocator allocator = config->allocator;
 
@@ -318,4 +326,65 @@ String_View config_get_string(const Config* config, const char* key)
     view.chars = yyjson_get_str(val);
     view.length = (u64)yyjson_get_len(val);
     return view;
+}
+
+Array* config_get_keys(const Config* config)
+{
+    yyjson_val* root = config_root_obj(config);
+    if (root == NULL)
+    {
+        return NULL;
+    }
+
+    size_t count = yyjson_obj_size(root);
+    Array* keys = arr_create_reserve(String_View, Array_Value, count > 0 ? (u64)count : 1);
+    if (keys == NULL)
+    {
+        return NULL;
+    }
+
+    size_t idx, max;
+    yyjson_val* key;
+    yyjson_val* val;
+    yyjson_obj_foreach(root, idx, max, key, val)
+    {
+        String_View view;
+        view.chars = yyjson_get_str(key);
+        view.length = (u64)yyjson_get_len(key);
+        array_push(keys, &view);
+    }
+    FILE_CENTER_TRACE("config_get_keys: %u keys", keys->length);
+    return keys;
+}
+
+Array* config_get_string_array(const Config* config, const char* key)
+{
+    yyjson_val* val = config_key(config, key);
+    if (!yyjson_is_arr(val))
+    {
+        return NULL;
+    }
+
+    size_t count = yyjson_arr_size(val);
+    Array* strings = arr_create_reserve(String_View, Array_Value, count > 0 ? (u64)count : 1);
+    if (strings == NULL)
+    {
+        return NULL;
+    }
+
+    size_t idx, max;
+    yyjson_val* elem;
+    yyjson_arr_foreach(val, idx, max, elem)
+    {
+        if (!yyjson_is_str(elem))
+        {
+            continue;
+        }
+        String_View view;
+        view.chars = yyjson_get_str(elem);
+        view.length = (u64)yyjson_get_len(elem);
+        array_push(strings, &view);
+    }
+    FILE_CENTER_TRACE("config_get_string_array: key='%c' %u strings", key, strings->length);
+    return strings;
 }

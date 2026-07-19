@@ -1,5 +1,6 @@
 #pragma once
 #include "platform/file.h"
+#include <stdlib.h>
 
 /*
  *  Hierarchical file logger: default destination data/logs/mint.log.

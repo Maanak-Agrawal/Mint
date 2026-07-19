@@ -1,19 +1,23 @@
 #include"file_center/file_center.h"
 #include"file_center/asset_storage.h"
+#include "file_center/config.h"
 #include"file_center/log.h"
-#include"core/memory.h"
-#include"core/memory_context.h"
-#include"allocators/freelist.h"
-#include"allocators/generic_allocator.h"
+#include"file_center/loaders/file.h"
+#include"file_center/loaders/config.h"
+#include"file_center/loaders/image.h"
+#include"file_center/loaders/shader.h"
+#include"file_center/loaders/mesh.h"
+#include"data_structures/array.h"
 #include"data_structures/string.h"
+#include "platform/file.h"
 #include"util/path.h"
-#include"stb_image.h"
-#include"fast_obj.h"
-#include<string.h>
 #include<stdint.h>
+#include<string.h>
 
 struct File_Center
 {
+    // Parsed in from file_center.json config. Will be SV -> SV (file type -> search directory that should be recursively searched for files of that type).
+    Array* swappable_files;
     Asset_Storage resources;
     Asset_Storage configs;
     Asset_Storage images;
@@ -21,80 +25,8 @@ struct File_Center
     Asset_Storage meshes;
 };
 
-typedef struct
-{
-    const char* vertex_path;
-    const char* fragment_path;
-} Shader_Load_Ctx;
-
 static File_Center file_center;
 File_Center* fc;
-
-static void fc_image_destroy(void* ptr)
-{
-    Image* image = (Image*)ptr;
-    if (image == NULL)
-    {
-        return;
-    }
-
-    if (image->bytes != NULL)
-    {
-        stbi_image_free(image->bytes);
-        image->bytes = NULL;
-    }
-
-    freelist_free(memory_context.persistent_heap, (b8*)image);
-}
-
-static void fc_shader_destroy(void* ptr)
-{
-    Shader* shader = (Shader*)ptr;
-    if (shader == NULL)
-    {
-        return;
-    }
-
-    freelist_free(memory_context.persistent_heap, (b8*)shader);
-}
-
-static void fc_mesh_destroy(void* ptr)
-{
-    Mesh* mesh = (Mesh*)ptr;
-    if (mesh == NULL)
-    {
-        return;
-    }
-
-    if (mesh->vertices != NULL)
-    {
-        freelist_free(memory_context.persistent_heap, (b8*)(void*)mesh->vertices);
-        mesh->vertices = NULL;
-    }
-    if (mesh->vertex_indices != NULL)
-    {
-        freelist_free(memory_context.persistent_heap, (b8*)(void*)mesh->vertex_indices);
-        mesh->vertex_indices = NULL;
-    }
-
-    freelist_free(memory_context.persistent_heap, (b8*)mesh);
-}
-
-static void fc_config_destroy(void* ptr)
-{
-    config_destroy((Config*)ptr);
-}
-
-static void fc_file_destroy(void* ptr)
-{
-    Mint_File_Handle* handle = (Mint_File_Handle*)ptr;
-    if (handle == NULL)
-    {
-        return;
-    }
-    file_close(handle);
-    freelist_free(memory_context.persistent_heap, (b8*)handle);
-}
 
 /*
  *  Shared entry guards for loaders. Logs and returns NULL / false on failure.
@@ -133,320 +65,92 @@ static String_View* fc_path_key(const char* caller, const char* path)
         FILE_CENTER_ERROR("%c: failed to intern path key", caller);
         return NULL;
     }
+    FILE_CENTER_TRACE("%c: path key '%c'", caller, key->chars);
     return key;
 }
 
-static String_View* fc_shader_cache_key(const char* vertex_path, const char* fragment_path)
+/*
+ *  Copy search-dir String_Views into interned storage so they outlive the
+ *  temporary boot Config (yyjson doc) that produced them.
+ *  Destroys `dirs` (may be NULL). Returns NULL if dirs is NULL/empty/failed.
+ */
+static Array* fc_own_search_dirs(Array* dirs)
 {
-    String_View* vert_key = path_intern_key(path_from_cstr(vertex_path));
-    String_View* frag_key = path_intern_key(path_from_cstr(fragment_path));
-    if (vert_key == NULL || frag_key == NULL)
+    if (dirs == NULL)
     {
         return NULL;
     }
 
-    String combined = string_create(vert_key->chars);
-    if (combined.chars == NULL)
+    Array* owned = arr_create_reserve(String_View, Array_Value, dirs->length > 0 ? dirs->length : 1);
+    if (owned == NULL)
     {
-        return NULL;
-    }
-    string_concat(&combined, "|");
-    string_concat(&combined, frag_key->chars);
-
-    String_View* key = string_intern(combined.chars);
-    string_destroy(&combined);
-    return key;
-}
-
-static void* fc_make_file(String_View* key, void* user)
-{
-    File_Mode mode = (File_Mode)(uintptr_t)user;
-
-    Mint_File_Handle opened = file_open(key->chars, mode);
-    if (!opened.valid)
-    {
-        FILE_CENTER_ERROR("fc_file_load: failed to open '%c'", key->chars);
+        array_destroy(dirs);
         return NULL;
     }
 
-    Mint_File_Handle* handle = flallocate(
-        memory_context.persistent_heap,
-        Mint_File_Handle,
-        MINT_ALLOCATION_NONE
-    );
-    if (handle == NULL)
+    for (u64 i = 0; i < dirs->length; i++)
     {
-        FILE_CENTER_ERROR("fc_file_load: failed to allocate Mint_File_Handle");
-        file_close(&opened);
-        return NULL;
-    }
-
-    *handle = opened;
-    return handle;
-}
-
-static void* fc_make_config(String_View* key, void* user)
-{
-    (void)user;
-
-    Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
-    if (source == NULL)
-    {
-        FILE_CENTER_ERROR("fc_config_load: failed to open source for '%c'", key->chars);
-        return NULL;
-    }
-
-    Config_Code code;
-    Generic_Allocator heap = memory_context.persistent_heap_generic;
-    Config* config = config_load(*source, &heap, &code);
-    if (config == NULL)
-    {
-        FILE_CENTER_ERROR("fc_config_load: failed to load config '%c' (code %i)", key->chars, (i64)code);
-        return NULL;
-    }
-    return config;
-}
-
-static void* fc_make_image(String_View* key, void* user)
-{
-    (void)user;
-
-    Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
-    if (source == NULL)
-    {
-        FILE_CENTER_ERROR("image_load: failed to open source for '%c'", key->chars);
-        return NULL;
-    }
-
-    u64 size = file_size(*source);
-    if (!file_seek(*source, 0, FILE_SEEK_BEGIN))
-    {
-        FILE_CENTER_ERROR("image_load: failed to seek '%c' to begin", key->chars);
-        return NULL;
-    }
-
-    Generic_Allocator heap = memory_context.persistent_heap_generic;
-    u8* buf = allocate_n(&heap, u8, size, MINT_ALLOCATION_NONE);
-    if (buf == NULL)
-    {
-        FILE_CENTER_ERROR("image_load: failed to allocate read buffer (%u bytes)", size);
-        return NULL;
-    }
-
-    u64 read = file_read(*source, buf, size);
-    if (read != size)
-    {
-        generic_free(&heap, buf);
-        FILE_CENTER_ERROR("image_load: short read (%u / %u)", read, size);
-        return NULL;
-    }
-
-    int width = 0;
-    int height = 0;
-    int channels = 0;
-    stbi_uc* pixels = stbi_load_from_memory(buf, (int)size, &width, &height, &channels, 0);
-    generic_free(&heap, buf);
-
-    if (pixels == NULL)
-    {
-        const char* reason = stbi_failure_reason();
-        FILE_CENTER_ERROR("image_load: decode failed: %c", reason != NULL ? reason : "unknown");
-        return NULL;
-    }
-
-    Image_Channels format;
-    if (channels == 3)
-    {
-        format = IMAGE_FORMAT_RGB;
-    }
-    else if (channels == 4)
-    {
-        format = IMAGE_FORMAT_RGBA8;
-    }
-    else
-    {
-        stbi_image_free(pixels);
-        FILE_CENTER_ERROR("image_load: unsupported channel count %i (need 3 or 4)", (i64)channels);
-        return NULL;
-    }
-
-    Image* image = flallocate(memory_context.persistent_heap, Image, MINT_ALLOCATION_ZERO);
-    if (image == NULL)
-    {
-        stbi_image_free(pixels);
-        FILE_CENTER_ERROR("image_load: failed to allocate Image");
-        return NULL;
-    }
-
-    image->source = *source;
-    image->dirty = false;
-    image->width = (u32)width;
-    image->height = (u32)height;
-    image->channels = format;
-    image->bytes = pixels;
-    return image;
-}
-
-static void* fc_make_shader(String_View* key, void* user)
-{
-    (void)key;
-    Shader_Load_Ctx* ctx = (Shader_Load_Ctx*)user;
-
-    Mint_File_Handle* vertex = fc_file_load(ctx->vertex_path, FILE_READ);
-    if (vertex == NULL)
-    {
-        FILE_CENTER_ERROR("shader_load: failed to open vertex shader '%c'", ctx->vertex_path);
-        return NULL;
-    }
-
-    Mint_File_Handle* fragment = fc_file_load(ctx->fragment_path, FILE_READ);
-    if (fragment == NULL)
-    {
-        FILE_CENTER_ERROR("shader_load: failed to open fragment shader '%c'", ctx->fragment_path);
-        return NULL;
-    }
-
-    Shader* shader = flallocate(memory_context.persistent_heap, Shader, MINT_ALLOCATION_ZERO);
-    if (shader == NULL)
-    {
-        FILE_CENTER_ERROR("shader_load: failed to allocate Shader");
-        return NULL;
-    }
-
-    shader->dirty = false;
-    shader->vertex = *vertex;
-    shader->fragment = *fragment;
-    return shader;
-}
-
-static void* fc_make_mesh(String_View* key, void* user)
-{
-    (void)user;
-
-    Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
-    if (source == NULL)
-    {
-        FILE_CENTER_ERROR("mesh_load: failed to open source for '%c'", key->chars);
-        return NULL;
-    }
-
-    fastObjMesh* obj = fast_obj_read(key->chars);
-    if (obj == NULL)
-    {
-        FILE_CENTER_ERROR("mesh_load: could not parse OBJ file '%c' (missing, unreadable, or invalid)", key->chars);
-        return NULL;
-    }
-
-    if (obj->position_count <= 1)
-    {
-        FILE_CENTER_ERROR("mesh_load: OBJ '%c' has no vertex positions (no usable 'v' lines)", key->chars);
-        fast_obj_destroy(obj);
-        return NULL;
-    }
-
-    u32 vertex_count = obj->position_count - 1;
-    u32 index_count = 0;
-    for (u32 f = 0; f < obj->face_count; f++)
-    {
-        u32 n = obj->face_vertices[f];
-        if (n >= 3)
+        String_View* sv = (String_View*)array_get(dirs, i);
+        if (sv == NULL || sv->chars == NULL || sv->length == 0)
         {
-            index_count += (n - 2) * 3;
-        }
-    }
-
-    if (index_count == 0)
-    {
-        FILE_CENTER_ERROR("mesh_load: OBJ '%c' has no faces with 3+ vertices (nothing to draw)", key->chars);
-        fast_obj_destroy(obj);
-        return NULL;
-    }
-
-    f32* vertices = flallocate_n(memory_context.persistent_heap, f32, vertex_count * 3, MINT_ALLOCATION_NONE);
-    if (vertices == NULL)
-    {
-        FILE_CENTER_ERROR("mesh_load: out of memory allocating %u vertex floats for '%c'", vertex_count * 3, key->chars);
-        fast_obj_destroy(obj);
-        return NULL;
-    }
-    memcpy(vertices, obj->positions + 3, (size_t)vertex_count * 3 * sizeof(f32));
-
-    u32* indices = flallocate_n(memory_context.persistent_heap, u32, index_count, MINT_ALLOCATION_NONE);
-    if (indices == NULL)
-    {
-        FILE_CENTER_ERROR("mesh_load: out of memory allocating %u indices for '%c'", index_count, key->chars);
-        freelist_free(memory_context.persistent_heap, (b8*)vertices);
-        fast_obj_destroy(obj);
-        return NULL;
-    }
-
-    u32 out = 0;
-    u32 index_offset = 0;
-    for (u32 f = 0; f < obj->face_count; f++)
-    {
-        u32 n = obj->face_vertices[f];
-        if (n < 3)
-        {
-            index_offset += n;
             continue;
         }
-
-        for (u32 t = 0; t < n - 2; t++)
+        String_View* interned = path_intern_key(*sv);
+        if (interned == NULL)
         {
-            fastObjUInt i0 = obj->indices[index_offset].p;
-            fastObjUInt i1 = obj->indices[index_offset + t + 1].p;
-            fastObjUInt i2 = obj->indices[index_offset + t + 2].p;
-
-            if (i0 == 0 || i1 == 0 || i2 == 0
-                || i0 > vertex_count || i1 > vertex_count || i2 > vertex_count)
-            {
-                FILE_CENTER_ERROR("mesh_load: OBJ '%c' face %u references a missing/out-of-range vertex (face 'f' line is broken)", key->chars, f);
-                freelist_free(memory_context.persistent_heap, (b8*)indices);
-                freelist_free(memory_context.persistent_heap, (b8*)vertices);
-                fast_obj_destroy(obj);
-                return NULL;
-            }
-
-            indices[out++] = (u32)(i0 - 1);
-            indices[out++] = (u32)(i1 - 1);
-            indices[out++] = (u32)(i2 - 1);
+            FILE_CENTER_ERROR("file_center_init: failed to intern search directory");
+            continue;
         }
-        index_offset += n;
+        array_push(owned, interned);
     }
 
-    fast_obj_destroy(obj);
-
-    Mesh* mesh = flallocate(memory_context.persistent_heap, Mesh, MINT_ALLOCATION_ZERO);
-    if (mesh == NULL)
+    array_destroy(dirs);
+    if (owned->length == 0)
     {
-        FILE_CENTER_ERROR("mesh_load: out of memory allocating Mesh for '%c'", key->chars);
-        freelist_free(memory_context.persistent_heap, (b8*)indices);
-        freelist_free(memory_context.persistent_heap, (b8*)vertices);
+        array_destroy(owned);
         return NULL;
     }
-
-    mesh->source = *source;
-    mesh->dirty = false;
-    mesh->vertices = vertices;
-    mesh->vertex_indices = indices;
-    mesh->vertex_count = vertex_count;
-    mesh->index_count = index_count;
-    return mesh;
+    return owned;
 }
 
-void file_center_init()
+void file_center_init(const char* config_path)
 {
     FILE_CENTER_INFO("Initializing File Center");
-    mint_logger_register_channel(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_INFO);
 
     file_center = (File_Center){
-        .resources = asset_storage_create(32, "File"),
-        .configs = asset_storage_create(32, "Config"),
-        .images = asset_storage_create(32, "Image"),
-        .shaders = asset_storage_create(32, "Shader"),
-        .meshes = asset_storage_create(32, "Mesh")
+        .swappable_files = arr_create_reserve(Mint_File_Handle, Array_Reference, 32),
+        .resources = asset_storage_create(32, "File", NULL),
     };
     fc = &file_center;
+
+    Mint_File_Handle* boot_file = fc_file_load(config_path, FILE_READ);
+    if (boot_file == NULL)
+    {
+        FILE_CENTER_ERROR("Failed to open File Center config '%c'", config_path);
+        return;
+    }
+
+    Config_Code code = (Config_Code){0};
+    Config* config = config_load(*boot_file, &memory_context.persistent_heap_generic, &code);
+    if (config == NULL || code != CONFIG_OK)
+    {
+        FILE_CENTER_ERROR("Failed to load config from '%c'", config_path);
+        return;
+    }
+
+    Array* config_paths = fc_own_search_dirs(config_get_string_array(config, "config_paths"));
+    Array* image_paths = fc_own_search_dirs(config_get_string_array(config, "image_paths"));
+    Array* mesh_paths = fc_own_search_dirs(config_get_string_array(config, "mesh_paths"));
+    Array* shader_paths = fc_own_search_dirs(config_get_string_array(config, "shader_paths"));
+
+    // NULL search dirs → loaders expect CWD-relative / absolute paths as given.
+    file_center.configs = asset_storage_create(32, "Config", config_paths);
+    file_center.images = asset_storage_create(32, "Image", image_paths);
+    file_center.shaders = asset_storage_create(32, "Shader", shader_paths);
+    file_center.meshes = asset_storage_create(32, "Mesh", mesh_paths);
+
+    config_destroy(config);
+    fc_config_load(config_path);
     FILE_CENTER_INFO("Finished Initialization of File Center");
 }
 
@@ -491,6 +195,7 @@ Mint_File_Handle* fc_file_load(const char* path, File_Mode mode)
             );
             return NULL;
         }
+        FILE_CENTER_TRACE("fc_file_load: cache hit '%c'", key->chars);
         return existing;
     }
 

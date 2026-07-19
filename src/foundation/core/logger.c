@@ -62,14 +62,12 @@ void mint_logger_bootload()
         .file = &def_log_f,
         .channel_levels = {
             [MINT_LOG_ENGINE] = MINT_LOG_INFO,
-            [MINT_LOG_GRAPHICS] = MINT_LOG_INFO,
             [MINT_LOG_MEMORY] = MINT_LOG_INFO,
             [MINT_LOG_DATASTRUCTURE] = MINT_LOG_INFO,
             [MINT_LOG_FILE_CENTER] = MINT_LOG_INFO,
         },
         .enabled_channels = {
             [MINT_LOG_ENGINE] = true,
-            [MINT_LOG_GRAPHICS] = true,
             [MINT_LOG_MEMORY] = true,
             [MINT_LOG_DATASTRUCTURE] = true,
             [MINT_LOG_FILE_CENTER] = true,
@@ -82,6 +80,7 @@ void mint_logger_bootload()
     };
 }
 
+// TODO: Load in the config and set log levels for each channel (and register more channels as needed)
 void mint_logger_init()
 {
     initialized = true;
