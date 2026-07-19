@@ -5,7 +5,6 @@
 #include"core/window.h"
 #include"graphics/graphics.h"
 #include<glad/glad.h>
-#include<stdlib.h>
 
 // Main function meant for testing. Main should be client defined.
 int main()

@@ -3,18 +3,6 @@ project(Mint C)
 set(CMAKE_C_STANDARD 17)
 
 # -------------------------
-# Config 
-# -------------------------
-add_library(MintConfig INTERFACE)
-
-target_compile_definitions(MintConfig INTERFACE
-    DEBUG
-    # MEMORY_DEBUG
-    # DATA_STRUCTURE_DEBUG
-    # GRAPHICS_DEBUG
-)
-
-# -------------------------
 # Core (foundation)
 # -------------------------
 add_library(MintCore
@@ -59,7 +47,6 @@ target_include_directories(MintCore
 
 find_package(glfw3 CONFIG REQUIRED)
 target_link_libraries(MintCore PUBLIC glfw)
-target_link_libraries(MintCore PUBLIC MintConfig)
 
 
 # -------------------------
@@ -99,7 +86,6 @@ if (APPLE)
         ${OPENGL}
     )
 endif()
-target_link_libraries(MintPlatform PUBLIC MintConfig)
 
 target_include_directories(MintPlatform
     PUBLIC
@@ -134,7 +120,6 @@ target_include_directories(MintGraphics
         include/external
     PRIVATE include/internal
 )
-target_link_libraries(MintGraphics PUBLIC MintConfig)
 
 if (APPLE)
     target_link_libraries(MintGraphics PRIVATE ${OPENGL})
