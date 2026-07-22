@@ -12,7 +12,7 @@ Batch batch_create(Freelist* heap, void* uniform, Serialize serializer, Set_Unif
         .uniform_setter = uniform_setter,
         .instance_count = 0,
         .uniform = uniform
-#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
+#ifdef DEBUG
         ,.highest_instance_count = 0
 #endif
     };
@@ -55,7 +55,7 @@ void batch_add(Batch* batch, void* instance)
     batch->serializer(instance, batch->bytes);
     batch->instance_count++;
 
-#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
+#ifdef DEBUG
     if (batch->instance_count > batch->highest_instance_count)
     {
         batch->highest_instance_count = batch->instance_count;
@@ -70,7 +70,7 @@ void batch_upload(Batch* batch, Graphics_Program* program)
     {
         return;
     }
-#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
+#ifdef DEBUG
     if (batch->instance_count > batch->highest_instance_count)
     {
         batch->highest_instance_count = batch->instance_count;

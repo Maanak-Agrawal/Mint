@@ -11,6 +11,16 @@
  */
 typedef struct File_Center File_Center;
 
+#define ASSET_TYPE_COUNT 4
+typedef enum
+{
+    ASSET_TYPE_CONFIG = 0,
+    ASSET_TYPE_IMAGE = 1,
+    ASSET_TYPE_SHADER = 2,
+    ASSET_TYPE_MESH = 3,
+} Asset_Type;
+
+
 /* Non-NULL after init; NULL after shutdown (or before first init). */
 extern File_Center* fc;
 
@@ -72,9 +82,10 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path);
  */
 Mesh* mesh_load(const char* path);
 
-/*
- *  Prepped for implementation. I am wanting to move this to its own file. It will have a lot of functions in it, and at least 2 arrays (will use parsers as well).
- *  Hot-reload registration is not implemented yet.
- *  Call is a no-op that logs a warning so clients can link against the API.
- */
-void hotswap_register(Mint_File_Handle* file);
+// Hot reload features are very slow because they need to call OS functions for each swappable file. FPS Drops will most certainly happen when using this; so be careful.
+
+void hotswap_register(String_View* path, Asset_Type type);
+
+void hotswap_register_shader(String_View *vertex_path, String_View *fragment_path);
+
+void hotswap_check();

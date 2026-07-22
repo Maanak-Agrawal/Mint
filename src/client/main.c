@@ -4,6 +4,7 @@
 #include"file_center/file_center.h"
 #include"core/window.h"
 #include"graphics/graphics.h"
+#include "util/path.h"
 #include<glad/glad.h>
 #include<stdlib.h>
 
@@ -22,9 +23,13 @@ int main()
     mint_window_set_vsync(true);
     mint_graphics_init();
 
+    String_View vertex_path = path_from_cstr("src/graphics/pipelines/rectangle/rectangle.vert");
+    String_View fragment_path = path_from_cstr("src/graphics/pipelines/rectangle/rectangle.frag");
+    hotswap_register_shader(&vertex_path, &fragment_path);
     while (!mint_window_should_close())
     {
         mint_window_poll_events();
+        hotswap_check();
         mint_render();
     }
 
