@@ -5,8 +5,9 @@
 #include"core/window.h"
 #include"graphics/graphics.h"
 #include "util/path.h"
+#include"math/vec2.h"
 #include<glad/glad.h>
-#include<stdlib.h>
+
 
 // Main function meant for testing. Main should be client defined.
 int main()
@@ -23,13 +24,30 @@ int main()
     mint_window_set_vsync(true);
     mint_graphics_init();
 
-    String_View vertex_path = path_from_cstr("src/graphics/pipelines/rectangle/rectangle.vert");
-    String_View fragment_path = path_from_cstr("src/graphics/pipelines/rectangle/rectangle.frag");
-    hotswap_register_shader(&vertex_path, &fragment_path);
+    u32 width = 0;
+    u32 height = 0;
+    mint_window_get_size(&width, &height);
+
+    f32 gray = 125.0f / 255.0f;
+    f32 color[3] = { gray * 1.5, gray, gray };
+    Rectangle rect = rectangle_create(
+        0,
+        vec2((f32)width * 0.5f, (f32)height * 0.5f),
+        vec2(200.0f, 200.0f),
+        color,
+        0.0f
+    );
+
     while (!mint_window_should_close())
     {
         mint_window_poll_events();
         hotswap_check();
+
+        mint_window_get_size(&width, &height);
+        rect.pos = vec2((f32)width * 0.5f, (f32)height * 0.5f);
+        rect.rotation = (f32)time_to_s(mint_now());
+
+        mint_draw_rectangle(rect);
         mint_render();
     }
 

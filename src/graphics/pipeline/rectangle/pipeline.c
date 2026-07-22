@@ -1,4 +1,5 @@
 #include"graphics/pipeline/rectangle/pipeline.h"
+#include "core/logger.h"
 #include"graphics/gpu/vao.h"
 #include"graphics/gpu/ebo.h"
 #include"graphics/pipeline/internal/batch.h"
@@ -65,12 +66,12 @@ Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Shader* shader, Fr
         .program = graphics_program_create(memory_context.scratch_arena, shader),
         .mesh_vbo = vbo_create(
             (const u8*)rectangle_mesh.vertices,
-            sizeof(rectangle_mesh.vertices),
+            (u32)(rectangle_mesh.vertex_count * 2 * sizeof(f32)),
             GL_STATIC_DRAW
         ),
         .mesh_ebo = ebo_create(
             rectangle_mesh.vertex_indices,
-            sizeof(rectangle_mesh.vertex_indices),
+            (u32)(rectangle_mesh.index_count * sizeof(u32)),
             GL_STATIC_DRAW
         ),
         .batches = hmap_create_heap(
@@ -178,7 +179,8 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
     graphics_program_bind(program);
     if (program->shader->dirty)
     {
-        if (!graphics_program_compile(program))
+        GRAPHICS_INFO("Hot-reloading shader");
+        if (!graphics_program_relink(program))
         {
             GRAPHICS_ERROR("Hot-reload shader compile failed");
             graphics_program_unbind();

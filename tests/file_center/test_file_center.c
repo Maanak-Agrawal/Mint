@@ -1,9 +1,12 @@
 #include"mint_test.h"
 #include"file_center/file_center.h"
+#include"file_center/asset_storage.h"
 #include"file_center/config.h"
 #include"graphics/image.h"
 #include"graphics/mesh.h"
 #include"graphics/shader.h"
+#include"platform/file.h"
+#include"util/path.h"
 #include<string.h>
 
 #define FIXTURE_JSON   "tests/fixtures/sample.json"
@@ -124,8 +127,8 @@ static void test_fc_config_search_paths(void)
 
     Config* full = fc_config_load(FC_BOOT_CONFIG);
     ENGINE_ASSERT(full != NULL, "fc_config_load boot full path");
-    /* Bare and full path are distinct cache keys today (FC-5). */
-    ENGINE_ASSERT(bare != full, "bare vs full path are separate cache entries");
+    /* Bare get walks config_paths joins, so it hits the full-path boot entry. */
+    ENGINE_ASSERT(bare == full, "bare name resolves to full-path cache via config_paths");
 
     Config* bare_again = fc_config_load(FC_BOOT_BARE);
     ENGINE_ASSERT(bare_again == bare, "bare name cache hit");
@@ -180,6 +183,52 @@ static void test_hotswap_register(void)
     hotswap_register(&path, (Asset_Type)ASSET_TYPE_COUNT);
 }
 
+static void test_asset_storage_resolve(void)
+{
+    Array* shader_roots = arr_create_reserve(String_View, Array_Value, 1);
+    String_View* shader_root = path_intern_key(path_from_cstr("src/graphics/pipelines/"));
+    ENGINE_ASSERT(shader_root != NULL, "intern shader root");
+    array_push(shader_roots, shader_root);
+
+    Asset_Storage shaders = asset_storage_create(4, "TestShader", shader_roots);
+    String_View rel = string_view_from_cstr("rectangle/rectangle.vert");
+    Asset_Resolved r = asset_storage_resolve(&shaders, &rel);
+    ENGINE_ASSERT(r.resolved != NULL && r.resolved->chars != NULL, "resolve relative shader");
+    ENGINE_ASSERT(file_info(r.resolved->chars).exists, "resolved shader path exists");
+    ENGINE_ASSERT(r.asset == NULL, "resolve without cache put");
+
+    String_View* under = asset_storage_resolve_under(shader_roots, &rel);
+    ENGINE_ASSERT(under != NULL && under == r.resolved, "resolve_under matches resolve path");
+
+    asset_storage_destroy(&shaders, NULL);
+
+    Array* config_roots = arr_create_reserve(String_View, Array_Value, 1);
+    String_View* config_root = path_intern_key(path_from_cstr("data/configs/"));
+    ENGINE_ASSERT(config_root != NULL, "intern config root");
+    array_push(config_roots, config_root);
+
+    Asset_Storage configs = asset_storage_create(4, "TestConfig", config_roots);
+    String_View bare = string_view_from_cstr(FC_BOOT_BARE);
+    Asset_Resolved bare_r = asset_storage_resolve(&configs, &bare);
+    ENGINE_ASSERT(bare_r.resolved != NULL, "resolve bare config");
+    ENGINE_ASSERT(file_info(bare_r.resolved->chars).exists, "resolved bare config exists");
+    asset_storage_destroy(&configs, NULL);
+}
+
+static void test_hotswap_relative_shader(void)
+{
+    String_View vert = string_view_from_cstr("rectangle/rectangle.vert");
+    String_View frag = string_view_from_cstr("rectangle/rectangle.frag");
+    hotswap_register_shader(&vert, &frag);
+
+    Shader* shader = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
+    ENGINE_ASSERT(shader != NULL, "hotswap relative shader_load");
+    ENGINE_ASSERT(shader->dirty == false, "hotswap register clears dirty");
+
+    hotswap_check();
+    ENGINE_ASSERT(shader->dirty == false, "hotswap_check preserves clean when unchanged");
+}
+
 int main(void)
 {
     mint_test_boot_memory();
@@ -191,7 +240,9 @@ int main(void)
     test_fc_image();
     test_fc_shader();
     test_fc_mesh();
+    test_asset_storage_resolve();
     test_hotswap_register();
+    test_hotswap_relative_shader();
 
     file_center_shutdown();
     ENGINE_INFO("test_file_center: ok");

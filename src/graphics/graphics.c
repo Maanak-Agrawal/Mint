@@ -1,6 +1,7 @@
 #include"graphics/graphics.h"
 #include"core/window.h"
 #include"core/memory_context.h"
+#include "data_structures/string.h"
 #include "file_center/file_center.h"
 #include"math/mat3.h"
 #include"math/vec2.h"
@@ -49,11 +50,16 @@ void mint_graphics_init()
 
     // Relative to shader_paths (data/configs/file_center.json → src/graphics/pipelines/).
     Shader* rectangle_shader = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
+
     if (rectangle_shader == NULL)
     {
         GRAPHICS_ERROR("Failed to load rectangle shaders");
         return;
     }
+
+    String_View rectangle_vertex_path = string_view_from_cstr("rectangle/rectangle.vert");
+    String_View rectangle_fragment_path = string_view_from_cstr("rectangle/rectangle.frag");
+    hotswap_register_shader(&rectangle_vertex_path, &rectangle_fragment_path);
 
     graphics.rectangle_pipeline = rectangle_pipeline_create(graphics.projection_mat, rectangle_shader, memory_context.persistent_heap);
     if (graphics.rectangle_pipeline.heap == NULL)

@@ -66,7 +66,7 @@ Graphics_Program graphics_program_create(Arena* allocator, Shader* shader)
     Graphics_Program program = (Graphics_Program){
         .shader = shader,
         .allocator = allocator,
-        .uniforms = hmap_create(char*, GLuint, Hashmap_Referenced, hashcstr, equalscstr)
+        .uniforms = hmap_create(char*, GLuint, Hashmap_Owned, hashcstr, equalscstr)
     };
 
     program.id = glCreateProgram();
@@ -91,6 +91,32 @@ void graphics_program_destroy(Graphics_Program* program)
         glDeleteProgram(program->id);
         program->id = 0;
     }
+}
+
+b8 graphics_program_relink(Graphics_Program* program)
+{
+    // Hot-reload reuses the same program id. Detach (and delete) any prior
+    // shaders first — glDeleteShader while still attached only flags for
+    // deletion; leaving them attached causes "duplicate definition of main".
+    GLint attached_count = 0;
+    glGetProgramiv(program->id, GL_ATTACHED_SHADERS, &attached_count);
+    if (attached_count > 0)
+    {
+        GLuint attached[4];
+        GLsizei n = 0;
+        GLsizei to_get = attached_count > 4 ? 4 : (GLsizei)attached_count;
+        glGetAttachedShaders(program->id, to_get, &n, attached);
+        for (GLsizei i = 0; i < n; i++)
+        {
+            glDetachShader(program->id, attached[i]);
+            glDeleteShader(attached[i]);
+        }
+    }
+
+    // Clear hashamp cache:
+    hashmap_clear(&program->uniforms);
+
+    return graphics_program_compile(program);
 }
 
 b8 graphics_program_compile(Graphics_Program* program)

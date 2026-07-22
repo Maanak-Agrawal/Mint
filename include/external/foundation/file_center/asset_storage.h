@@ -26,19 +26,49 @@ typedef struct
 } Asset_Storage;
 
 /*
+ *  Result of asset_storage_resolve: optional cache hit plus interned FS path.
+ *  resolved is NULL only on bad args; otherwise always an interned key suitable
+ *  for file_info / open (joined under a search root, or the caller key / CWD).
+ */
+typedef struct
+{
+    void* asset;
+    String_View* resolved;
+} Asset_Resolved;
+
+/*
  *  Create empty storage. initial_capacity 0 → default 32 for the iteration array.
  *  label may be NULL (logged as "asset").
- *  search_directories: optional Array_Value of String_View roots. On cache miss,
- *  bare-name keys (no '/' , '\\', or '|') are joined with each root before load;
- *  keys with separators or '|' load as-is. Storage owns the Array (destroyed on destroy).
+ *  search_directories: optional Array of String_View* roots. On cache miss in
+ *  get / get_or_load, bare-name keys (no '/' , '\\', or '|') are joined with
+ *  each root (get: alternate lookup keys; get_or_load: load attempts); keys with
+ *  separators or '|' use the key as-is. Storage owns the Array (destroyed on destroy).
  *  Shader storage keeps roots for loader-side resolution; pair keys are never joined here.
  */
 Asset_Storage asset_storage_create(u64 initial_capacity, const char* label, Array* search_directories);
 
 /*
  *  Lookup by canonical path key. NULL if missing or bad args.
+ *  On miss, bare names also try each search-directory join as a cache key
+ *  (same bare-name rules as get_or_load).
  */
 void* asset_storage_get(Asset_Storage* storage, String_View* key);
+
+/*
+ *  Resolve a (possibly relative) key to an interned filesystem path under roots.
+ *  Absolute / no roots → intern(key). Relative → first join that exists on disk,
+ *  else CWD fallback intern(key). Any relative path (incl. with '/' ) — unlike
+ *  get / get_or_load bare-name-only joins. Used by shader open + hotswap.
+ */
+String_View* asset_storage_resolve_under(Array* roots, String_View* key);
+
+/*
+ *  Resolve key against storage->search_directories (any relative, not bare-only).
+ *  Prefers a joined cache hit when present; otherwise first existing join on disk;
+ *  else CWD fallback. asset may be NULL when only the path is needed (hotswap
+ *  file_info). Bad args → {NULL, NULL}.
+ */
+Asset_Resolved asset_storage_resolve(Asset_Storage* storage, String_View* key);
 
 /*
  *  Register asset under key. New key → append to `all`.

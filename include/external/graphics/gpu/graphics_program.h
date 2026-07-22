@@ -29,6 +29,8 @@ Graphics_Program graphics_program_create(Arena* allocator, Shader* shader);
  */
 void graphics_program_destroy(Graphics_Program* program);
 
+b8 graphics_program_relink(Graphics_Program* program);
+
 /*
  *  Read vert/frag from Shader file handles into allocator scratch, compile,
  *  link, and validate. Returns true only if both shaders and link succeed.
@@ -60,3 +62,4 @@ void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32
 void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32 data);
 void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Vec2 data);
 void graphics_program_set_uniform_mat3(Graphics_Program* program, char* uniform, Mat3 data);
+

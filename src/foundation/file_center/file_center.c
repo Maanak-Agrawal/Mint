@@ -20,7 +20,6 @@ struct File_Center
 {
     #ifdef DEBUG
         // Per-Asset_Type lists of registered handles and their last-seen File_Info.
-        Array* swappable_files[ASSET_TYPE_COUNT];
         Array* swappable_files_info[ASSET_TYPE_COUNT];
     #endif
 
@@ -179,10 +178,6 @@ void file_center_shutdown()
 
     for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
     {
-        if (file_center.swappable_files[i] != NULL)
-        {
-            array_destroy(file_center.swappable_files[i]);
-        }
         if (file_center.swappable_files_info[i] != NULL)
         {
             array_destroy(file_center.swappable_files_info[i]);
@@ -278,6 +273,55 @@ Mesh* mesh_load(const char* path)
     return (Mesh*)asset_storage_get_or_load(&file_center.meshes, key, fc_make_mesh, NULL);
 }
 
+#ifdef DEBUG
+static Asset_Storage* hotswap_storage_for_type(Asset_Type type)
+{
+    switch (type)
+    {
+        case ASSET_TYPE_CONFIG: return &file_center.configs;
+        case ASSET_TYPE_IMAGE:  return &file_center.images;
+        case ASSET_TYPE_MESH:   return &file_center.meshes;
+        case ASSET_TYPE_SHADER: return &file_center.shaders;
+        default:                return NULL;
+    }
+}
+
+/*
+ *  Stat via search-dir resolve; keep caller/cache key in File_Info.path.
+ */
+static b8 hotswap_file_info_resolved(Asset_Storage* storage, String_View* caller_path, File_Info* out_info)
+{
+    Asset_Resolved resolved = asset_storage_resolve(storage, caller_path);
+    if (resolved.resolved == NULL || resolved.resolved->chars == NULL)
+    {
+        return false;
+    }
+
+    File_Info info = file_info(resolved.resolved->chars);
+    if (!info.exists)
+    {
+        return false;
+    }
+
+    String_View* key = path_intern_key(*caller_path);
+    if (key == NULL)
+    {
+        return false;
+    }
+
+    info.path = key->chars;
+    *out_info = info;
+    return true;
+}
+
+static void hotswap_update_info_preserve_path(File_Info* stored, const File_Info* current)
+{
+    const char* path = stored->path;
+    *stored = *current;
+    stored->path = path;
+}
+#endif
+
 void hotswap_register(String_View* path, Asset_Type type)
 {
     #ifndef DEBUG
@@ -304,28 +348,12 @@ void hotswap_register(String_View* path, Asset_Type type)
         return;
     }
 
-    Mint_File_Handle* file = fc_file_load(path->chars, FILE_READ);
-    if (file == NULL)
+    Asset_Storage* storage = hotswap_storage_for_type(type);
+    if (storage == NULL)
     {
-        FILE_CENTER_WARNING("hotswap_register: file is NULL");
+        FILE_CENTER_ERROR("hotswap_register: invalid asset type");
         return;
     }
-
-    // check if the file is already registered:
-    Array* asset_files = file_center.swappable_files[type];
-    if (asset_files == NULL)
-    {
-        file_center.swappable_files[type] = arr_create_reserve(Mint_File_Handle, Array_Reference, 4);
-        asset_files = file_center.swappable_files[type];
-    }
-
-    if (array_contains(asset_files, file))
-    {
-        FILE_CENTER_WARNING("hotswap_register: file is already registered");
-        return;
-    }
-
-    array_push(asset_files, file);
 
     Array* asset_files_info = file_center.swappable_files_info[type];
     if (asset_files_info == NULL)
@@ -333,8 +361,23 @@ void hotswap_register(String_View* path, Asset_Type type)
         file_center.swappable_files_info[type] = arr_create_reserve(File_Info, Array_Value, 4);
         asset_files_info = file_center.swappable_files_info[type];
     }
-    File_Info info = file_info(path->chars);
-    array_push(asset_files_info, &info);
+
+    File_Info info = {0};
+    if (!hotswap_file_info_resolved(storage, path, &info))
+    {
+        FILE_CENTER_ERROR("hotswap_register: failed to resolve path '%sv'", *path);
+        return;
+    }
+
+    if (!array_contains(asset_files_info, &info))
+    {
+        array_push(asset_files_info, &info);
+    }
+    else
+    {
+        FILE_CENTER_WARNING("hotswap_register: asset is already registered");
+        return;
+    }
 
     switch(type)
     {
@@ -375,26 +418,6 @@ void hotswap_register_shader(String_View *vertex_path, String_View *fragment_pat
         return;
     }
 
-    Mint_File_Handle* vertex_file = fc_file_load(vertex_path->chars, FILE_READ);
-    Mint_File_Handle* fragment_file = fc_file_load(fragment_path->chars, FILE_READ);
-    if (vertex_file== NULL || fragment_file == NULL)
-    {
-        FILE_CENTER_WARNING("hotswap_register_shader: vertex_file or fragment_file is NULL");
-        return;
-    }
-
-    Array* shader_files = file_center.swappable_files[ASSET_TYPE_SHADER];
-    if (shader_files == NULL)
-    {
-        file_center.swappable_files[ASSET_TYPE_SHADER] = arr_create_reserve(Mint_File_Handle, Array_Reference, 4);
-        shader_files = file_center.swappable_files[ASSET_TYPE_SHADER];
-    }
-
-    if (array_contains(shader_files, vertex_file) && array_contains(shader_files, fragment_file))
-    {
-        return;
-    }
-
     Array* shader_files_info = file_center.swappable_files_info[ASSET_TYPE_SHADER];
     if (shader_files_info == NULL)
     {
@@ -402,10 +425,14 @@ void hotswap_register_shader(String_View *vertex_path, String_View *fragment_pat
         shader_files_info = file_center.swappable_files_info[ASSET_TYPE_SHADER];
     }
 
-    if (!array_contains(shader_files, vertex_file))
+    File_Info info = {0};
+    if (!hotswap_file_info_resolved(&file_center.shaders, vertex_path, &info))
     {
-        array_push(shader_files, vertex_file);
-        File_Info info = file_info(vertex_path->chars);
+        FILE_CENTER_ERROR("hotswap_register_shader: failed to resolve vertex path '%sv'", *vertex_path);
+        return;
+    }
+    if (!array_contains(shader_files_info, &info))
+    {
         array_push(shader_files_info, &info);
     }
     else
@@ -413,10 +440,13 @@ void hotswap_register_shader(String_View *vertex_path, String_View *fragment_pat
         FILE_CENTER_WARNING("hotswap_register_shader: vertex_file is already registered");
     }    
 
-    if (!array_contains(shader_files, fragment_file))
+    if (!hotswap_file_info_resolved(&file_center.shaders, fragment_path, &info))
     {
-        array_push(shader_files, fragment_file);
-        File_Info info = file_info(fragment_path->chars);
+        FILE_CENTER_ERROR("hotswap_register_shader: failed to resolve fragment path '%sv'", *fragment_path);
+        return;
+    }
+    if (!array_contains(shader_files_info, &info))
+    {
         array_push(shader_files_info, &info);
     }
     else
@@ -448,11 +478,18 @@ void hotswap_check_shader()
         return;
     }
 
-    // One OS stat per registered path — flat list reused by the pair walk below.
+    // One OS stat per registered path — resolve under shader_paths, then reuse below.
     for (u64 i = 0; i < n; i++)
     {
         File_Info* stored = (File_Info*)array_get(asset_files_info, i);
-        current[i] = file_info(stored->path);
+        String_View key = path_from_cstr(stored->path);
+        Asset_Resolved resolved = asset_storage_resolve(&file_center.shaders, &key);
+        if (resolved.resolved == NULL || resolved.resolved->chars == NULL)
+        {
+            current[i] = *stored;
+            continue;
+        }
+        current[i] = file_info(resolved.resolved->chars);
     }
 
     for (u64 i = 0; i < n; i++)
@@ -475,7 +512,6 @@ void hotswap_check_shader()
             if (current[i].last_write > stored1->last_write || current[j].last_write > stored2->last_write)
             {
                 asset->dirty = true;
-                FILE_CENTER_INFO("TEST");
             }
         }
     }
@@ -483,7 +519,7 @@ void hotswap_check_shader()
     for (u64 i = 0; i < n; i++)
     {
         File_Info* stored = (File_Info*)array_get(asset_files_info, i);
-        *stored = current[i];
+        hotswap_update_info_preserve_path(stored, &current[i]);
     }
 
     arena_popto(scratch, mark);
@@ -494,6 +530,12 @@ void hotswap_check_generic(const Asset_Type type)
 {
     Array* asset_files_info = file_center.swappable_files_info[type];
     if (asset_files_info == NULL)
+    {
+        return;
+    }
+
+    Asset_Storage* storage = hotswap_storage_for_type(type);
+    if (storage == NULL)
     {
         return;
     }
@@ -521,11 +563,16 @@ void hotswap_check_generic(const Asset_Type type)
                 break;
         }
     
-        // check if the file has been modified:
-        File_Info new = file_info(info->path);
-        if (new.last_write > info->last_write)
+        String_View key = path_from_cstr(info->path);
+        Asset_Resolved resolved = asset_storage_resolve(storage, &key);
+        if (resolved.resolved == NULL || resolved.resolved->chars == NULL)
         {
-            // mark the asset as dirty:
+            continue;
+        }
+
+        File_Info new_info = file_info(resolved.resolved->chars);
+        if (new_info.last_write > info->last_write)
+        {
             switch(type)
             {
                 case ASSET_TYPE_CONFIG:
@@ -543,8 +590,7 @@ void hotswap_check_generic(const Asset_Type type)
             }
         }
 
-        // update the file info:
-        *info = new;
+        hotswap_update_info_preserve_path(info, &new_info);
     }
 }
 #endif
