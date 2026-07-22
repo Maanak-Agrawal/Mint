@@ -169,12 +169,15 @@ static void test_fc_mesh(void)
     ENGINE_ASSERT(mesh == again, "mesh_load cache hit");
 }
 
-static void test_hotswap_stub(void)
+static void test_hotswap_register(void)
 {
-    Mint_File_Handle* file = fc_file_load(FIXTURE_JSON, FILE_READ);
-    ENGINE_ASSERT(file != NULL, "hotswap fixture file");
-    hotswap_register(file);
-    hotswap_register(NULL);
+    String_View path = string_view_from_cstr(FIXTURE_JSON);
+    hotswap_register(&path, ASSET_TYPE_CONFIG);
+    hotswap_register(NULL, ASSET_TYPE_CONFIG);
+
+    String_View empty = string_view_from_cstr("");
+    hotswap_register(&empty, ASSET_TYPE_IMAGE);
+    hotswap_register(&path, (Asset_Type)ASSET_TYPE_COUNT);
 }
 
 int main(void)
@@ -188,7 +191,7 @@ int main(void)
     test_fc_image();
     test_fc_shader();
     test_fc_mesh();
-    test_hotswap_stub();
+    test_hotswap_register();
 
     file_center_shutdown();
     ENGINE_INFO("test_file_center: ok");

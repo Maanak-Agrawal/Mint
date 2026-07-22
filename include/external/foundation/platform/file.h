@@ -44,9 +44,9 @@ typedef struct
 {
     u64 size;
     Mint_Time last_write;
-
     b8 exists;
     b8 is_directory;
+    const char* path;
 } File_Info;
 
 /*

@@ -11,14 +11,22 @@
 #include"data_structures/string.h"
 #include "platform/file.h"
 #include"util/path.h"
+#include <stdatomic.h>
 #include<stdint.h>
 #include<string.h>
 
+
 struct File_Center
 {
-    // Parsed in from file_center.json config. Will be SV -> SV (file type -> search directory that should be recursively searched for files of that type).
-    Array* swappable_files;
+    #ifdef DEBUG
+        // Per-Asset_Type lists of registered handles and their last-seen File_Info.
+        Array* swappable_files[ASSET_TYPE_COUNT];
+        Array* swappable_files_info[ASSET_TYPE_COUNT];
+    #endif
+
     Asset_Storage resources;
+    
+    // These could be refactored into a asset storage array (similar to swappable_files). Not sure if its worth due to calling sight complexity.
     Asset_Storage configs;
     Asset_Storage images;
     Asset_Storage shaders;
@@ -118,7 +126,6 @@ void file_center_init(const char* config_path)
     FILE_CENTER_INFO("Initializing File Center");
 
     file_center = (File_Center){
-        .swappable_files = arr_create_reserve(Mint_File_Handle, Array_Reference, 32),
         .resources = asset_storage_create(32, "File", NULL),
     };
     fc = &file_center;
@@ -169,6 +176,18 @@ void file_center_shutdown()
     asset_storage_destroy(&file_center.images, fc_image_destroy);
     asset_storage_destroy(&file_center.configs, fc_config_destroy);
     asset_storage_destroy(&file_center.resources, fc_file_destroy);
+
+    for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
+    {
+        if (file_center.swappable_files[i] != NULL)
+        {
+            array_destroy(file_center.swappable_files[i]);
+        }
+        if (file_center.swappable_files_info[i] != NULL)
+        {
+            array_destroy(file_center.swappable_files_info[i]);
+        }
+    }
 
     file_center = (File_Center){0};
     fc = NULL;
@@ -259,8 +278,296 @@ Mesh* mesh_load(const char* path)
     return (Mesh*)asset_storage_get_or_load(&file_center.meshes, key, fc_make_mesh, NULL);
 }
 
-void hotswap_register(Mint_File_Handle* file)
+void hotswap_register(String_View* path, Asset_Type type)
 {
-    (void)file;
-    FILE_CENTER_WARNING("hotswap_register: hot reload is not implemented yet");
+    #ifndef DEBUG
+        FILE_CENTER_WARNING("hotswap_register: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG.");
+        return;
+    #endif    
+    #ifdef DEBUG
+
+    if (!fc_ready("hotswap_register") || type < 0 || type >= ASSET_TYPE_COUNT)
+    {
+        FILE_CENTER_ERROR("hotswap_register: invalid asset type");
+        return;
+    }
+
+    if (path == NULL || path->chars == NULL || path->length == 0)
+    {
+        FILE_CENTER_WARNING("hotswap_register: path is NULL or empty");
+        return;
+    }
+
+    if (type == ASSET_TYPE_SHADER)
+    {
+        FILE_CENTER_ERROR("hotswap_register: shaders are not supported by hotswap_register. Use hotswap_register_shader instead.");
+        return;
+    }
+
+    Mint_File_Handle* file = fc_file_load(path->chars, FILE_READ);
+    if (file == NULL)
+    {
+        FILE_CENTER_WARNING("hotswap_register: file is NULL");
+        return;
+    }
+
+    // check if the file is already registered:
+    Array* asset_files = file_center.swappable_files[type];
+    if (asset_files == NULL)
+    {
+        file_center.swappable_files[type] = arr_create_reserve(Mint_File_Handle, Array_Reference, 4);
+        asset_files = file_center.swappable_files[type];
+    }
+
+    if (array_contains(asset_files, file))
+    {
+        FILE_CENTER_WARNING("hotswap_register: file is already registered");
+        return;
+    }
+
+    array_push(asset_files, file);
+
+    Array* asset_files_info = file_center.swappable_files_info[type];
+    if (asset_files_info == NULL)
+    {
+        file_center.swappable_files_info[type] = arr_create_reserve(File_Info, Array_Value, 4);
+        asset_files_info = file_center.swappable_files_info[type];
+    }
+    File_Info info = file_info(path->chars);
+    array_push(asset_files_info, &info);
+
+    switch(type)
+    {
+        case ASSET_TYPE_CONFIG:
+            fc_config_load(path->chars)->dirty = false;
+            break;
+        case ASSET_TYPE_IMAGE:
+            image_load(path->chars)->dirty = false;
+            break;
+        case ASSET_TYPE_MESH:
+            mesh_load(path->chars)->dirty = false;
+            break;
+        default:
+            FILE_CENTER_ERROR("hotswap_register: invalid asset type");
+            return;
+    }    
+
+    #endif
+}
+
+void hotswap_register_shader(String_View *vertex_path, String_View *fragment_path)
+{
+    #ifndef DEBUG
+        FILE_CENTER_WARNING("hotswap_register_shader: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG.");
+        return;
+    #endif    
+    #ifdef DEBUG
+
+    if (!fc_ready("hotswap_register_shader"))
+    {
+        FILE_CENTER_ERROR("hotswap_register_shader: file center is not ready");
+        return;
+    }
+
+    if (vertex_path == NULL || vertex_path->chars == NULL || vertex_path->length == 0 || fragment_path == NULL || fragment_path->chars == NULL || fragment_path->length == 0)
+    {
+        FILE_CENTER_WARNING("hotswap_register_shader:_shader vertex_path or fragment_path is NULL or empty");
+        return;
+    }
+
+    Mint_File_Handle* vertex_file = fc_file_load(vertex_path->chars, FILE_READ);
+    Mint_File_Handle* fragment_file = fc_file_load(fragment_path->chars, FILE_READ);
+    if (vertex_file== NULL || fragment_file == NULL)
+    {
+        FILE_CENTER_WARNING("hotswap_register_shader: vertex_file or fragment_file is NULL");
+        return;
+    }
+
+    Array* shader_files = file_center.swappable_files[ASSET_TYPE_SHADER];
+    if (shader_files == NULL)
+    {
+        file_center.swappable_files[ASSET_TYPE_SHADER] = arr_create_reserve(Mint_File_Handle, Array_Reference, 4);
+        shader_files = file_center.swappable_files[ASSET_TYPE_SHADER];
+    }
+
+    if (array_contains(shader_files, vertex_file) && array_contains(shader_files, fragment_file))
+    {
+        return;
+    }
+
+    Array* shader_files_info = file_center.swappable_files_info[ASSET_TYPE_SHADER];
+    if (shader_files_info == NULL)
+    {
+        file_center.swappable_files_info[ASSET_TYPE_SHADER] = arr_create_reserve(File_Info, Array_Value, 4);
+        shader_files_info = file_center.swappable_files_info[ASSET_TYPE_SHADER];
+    }
+
+    if (!array_contains(shader_files, vertex_file))
+    {
+        array_push(shader_files, vertex_file);
+        File_Info info = file_info(vertex_path->chars);
+        array_push(shader_files_info, &info);
+    }
+    else
+    {
+        FILE_CENTER_WARNING("hotswap_register_shader: vertex_file is already registered");
+    }    
+
+    if (!array_contains(shader_files, fragment_file))
+    {
+        array_push(shader_files, fragment_file);
+        File_Info info = file_info(fragment_path->chars);
+        array_push(shader_files_info, &info);
+    }
+    else
+    {
+        FILE_CENTER_WARNING("hotswap_register_shader: fragment_file is already registered");
+    }
+    
+    shader_load(vertex_path->chars, fragment_path->chars)->dirty = false;
+    #endif
+}
+
+// Internal helper used in hotswap_check to check if a shader has been modified (since they have specialties)
+#ifdef DEBUG
+void hotswap_check_shader()
+{
+    Array* asset_files_info = file_center.swappable_files_info[ASSET_TYPE_SHADER];
+    if (asset_files_info == NULL || asset_files_info->length == 0)
+    {
+        return;
+    }
+
+    u64 n = asset_files_info->length;
+    Arena* scratch = memory_context.scratch_arena;
+    u64 mark = scratch->pos;
+    File_Info* current = arallocate_n(scratch, File_Info, n, MINT_ALLOCATION_NONE);
+    if (current == NULL)
+    {
+        FILE_CENTER_ERROR("hotswap_check_shader: failed to allocate current file infos");
+        return;
+    }
+
+    // One OS stat per registered path — flat list reused by the pair walk below.
+    for (u64 i = 0; i < n; i++)
+    {
+        File_Info* stored = (File_Info*)array_get(asset_files_info, i);
+        current[i] = file_info(stored->path);
+    }
+
+    for (u64 i = 0; i < n; i++)
+    {
+        File_Info* stored1 = (File_Info*)array_get(asset_files_info, i);
+        for (u64 j = 0; j < n; j++)
+        {
+            if (i == j)
+            {
+                continue;
+            }
+
+            File_Info* stored2 = (File_Info*)array_get(asset_files_info, j);
+            Shader* asset = asset_storage_get(&file_center.shaders, fc_shader_cache_key(stored1->path, stored2->path));
+            if (asset == NULL)
+            {
+                continue;
+            }
+
+            if (current[i].last_write > stored1->last_write || current[j].last_write > stored2->last_write)
+            {
+                asset->dirty = true;
+                FILE_CENTER_INFO("TEST");
+            }
+        }
+    }
+
+    for (u64 i = 0; i < n; i++)
+    {
+        File_Info* stored = (File_Info*)array_get(asset_files_info, i);
+        *stored = current[i];
+    }
+
+    arena_popto(scratch, mark);
+}
+
+// Internal helper used in hotswap_check to check if a non-shader asset has been modified
+void hotswap_check_generic(const Asset_Type type)
+{
+    Array* asset_files_info = file_center.swappable_files_info[type];
+    if (asset_files_info == NULL)
+    {
+        return;
+    }
+
+    for (u64 j = 0; j < asset_files_info->length; j++)
+    {
+        File_Info* info = (File_Info*)array_get(asset_files_info, j);
+        void* asset = NULL;
+        switch(type)
+        {
+            case ASSET_TYPE_CONFIG:
+                asset = fc_config_load(info->path);
+                ((Config*)asset)->dirty = false;
+                break;
+            case ASSET_TYPE_IMAGE:
+                asset = image_load(info->path);
+                ((Image*)asset)->dirty = false;
+                break;
+            case ASSET_TYPE_MESH:
+                asset = mesh_load(info->path);
+                ((Mesh*)asset)->dirty = false;
+                break;
+            default:
+                FILE_CENTER_ERROR("hotswap_check: invalid asset type");
+                break;
+        }
+    
+        // check if the file has been modified:
+        File_Info new = file_info(info->path);
+        if (new.last_write > info->last_write)
+        {
+            // mark the asset as dirty:
+            switch(type)
+            {
+                case ASSET_TYPE_CONFIG:
+                    ((Config*)asset)->dirty = true;
+                    break;
+                case ASSET_TYPE_IMAGE:
+                    ((Image*)asset)->dirty = true;
+                    break;
+                case ASSET_TYPE_MESH:
+                    ((Mesh*)asset)->dirty = true;
+                    break;
+                default:
+                    FILE_CENTER_ERROR("hotswap_check: invalid asset type");
+                    break;
+            }
+        }
+
+        // update the file info:
+        *info = new;
+    }
+}
+#endif
+
+void hotswap_check()
+{
+    #ifndef DEBUG
+        FILE_CENTER_WARNING("hotswap_check: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG.");
+        return;
+    #endif    
+    #ifdef DEBUG
+
+    for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
+    {
+        if (i == ASSET_TYPE_SHADER)
+        {
+            hotswap_check_shader();
+        }
+        else
+        {
+            hotswap_check_generic(i);
+        }
+    }
+
+    #endif
 }
