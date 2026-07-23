@@ -20,10 +20,15 @@ Implemented:
 - Graphics
     - Rectangle Pipeline Made
 - Window
+- File Center
+    - Hot swap
 
 Todo:
-- File Manager (in progress)
-- Hot Reloading (scoping)
+- Improve window (currently doesnt have much API and we can only really have 1 window, theoretically multiple winodws can stem from any given appliaction).
+- Get a Solid Input System Going
+- Improve Math Layer (really want to start getting Vec3s going)
+- Implement some niceities within Graphics. Mainly more pipelines (mainly line, circle, ngon), and some nicer API (e.g. outlined rectangles)
+- Physics
 
 Roadmap (far in future):
 - ECS structuring. Decide on architecture (pool based vs archetypes)
@@ -39,4 +44,3 @@ Improvements:
     - Could expose more window API.
 - Compile Command (CLI)
     - Convert all external resources into engine usable resources.
-- Convert individual Libraries (see CMakeLists.txt) to properly structed DLL Usable Libraries in prep for Hot Reload
