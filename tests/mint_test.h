@@ -20,7 +20,7 @@
 static inline void mint_test_boot(void)
 {
     mint_logger_bootload();
-    mint_logger_init();
+    mint_logger_init("log.json");
     mint_time_init();
 }
 

@@ -183,7 +183,7 @@ File_Info file_info(const char* path)
     // Seconds since Unix epoch
     info.last_write= (Mint_Time)st.st_mtimespec.tv_sec* 1000000000 +
                 (Mint_Time)st.st_mtimespec.tv_nsec;
-    
+
     info.path = path;
     return info;
 } 

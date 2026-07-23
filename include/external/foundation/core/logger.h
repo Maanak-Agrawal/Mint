@@ -1,6 +1,6 @@
 #pragma once
 #include "platform/file.h"
-#include <stdlib.h>
+#include<stdlib.h>
 
 /*
  *  Hierarchical file logger: default destination data/logs/mint.log.
@@ -81,13 +81,16 @@ void mint_logger_bootload();
  *  Marks the logger initialized so policy APIs (register/set/enable/…) run.
  *  Not required for ENGINE_* macros after bootload alone.
  */
-void mint_logger_init();
+void mint_logger_init(const char* config);
 
 /*
  *  Clears initialized + bootloaded; closes the default file if valid.
  *  Does not zero destination ring metadata.
  */
 void mint_logger_shutdown();
+
+/* Hotswaps the log config file to new version if needed. */
+void mint_logger_hotswap();
 
 /*
  *  Register an additional destination (requires mint_logger_init).

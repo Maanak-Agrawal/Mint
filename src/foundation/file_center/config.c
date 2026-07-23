@@ -241,6 +241,54 @@ void config_destroy(Config* config)
     }
 }
 
+/* --- reload -------------------------------------------------------------- */
+
+b8 config_reload(Config* config, Mint_File_Handle source)
+{
+    if (config == NULL || !source.valid || !config_allocator_ok(&config->allocator))
+    {
+        FILE_CENTER_ERROR("config_reload: invalid config or source");
+        return false;
+    }
+
+    u64 size = file_size(source);
+    FILE_CENTER_TRACE("config_reload: reading %u bytes", size);
+    if (!file_seek(source, 0, FILE_SEEK_BEGIN))
+    {
+        FILE_CENTER_ERROR("config_reload: failed to seek file to begin");
+        return false;
+    }
+
+    u8* buf = allocate_n(&config->allocator, u8, size + 1, MINT_ALLOCATION_NONE);
+    if (buf == NULL)
+    {
+        FILE_CENTER_ERROR("config_reload: failed to allocate read buffer (%u bytes)", size + 1);
+        return false;
+    }
+
+    u64 read = file_read(source, buf, size);
+    if (read != size)
+    {
+        generic_free(&config->allocator, buf);
+        FILE_CENTER_ERROR("config_reload: short read (%u / %u)", read, size);
+        return false;
+    }
+    buf[size] = 0;
+
+    Config_Code code = config_parse_into(config, buf, size);
+    generic_free(&config->allocator, buf);
+    if (code != CONFIG_OK)
+    {
+        FILE_CENTER_ERROR("config_reload: parse failed (code %i)", (i64)code);
+        return false;
+    }
+
+    config->source = source;
+    config->dirty = true;
+    FILE_CENTER_TRACE("config_reload: ok");
+    return true;
+}
+
 /* --- getters ------------------------------------------------------------- */
 
 b8 config_get_bool(const Config* config, const char* key)

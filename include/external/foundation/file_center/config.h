@@ -34,7 +34,7 @@ typedef enum
 typedef struct
 {
     Mint_File_Handle source; /* by value; authoritative open may live in FC resources */
-    b8 dirty;                /* reserved; always false after successful load/parse */
+    b8 dirty;                /* true after successful config_reload / hotswap; consumers clear */
     void* handle;            /* yyjson_doc*; opaque to callers */
     Generic_Allocator allocator;
 } Config;
@@ -59,6 +59,12 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
  *  Does not close source.
  */
 void config_destroy(Config* config);
+
+/*
+ *  Re-read `source` and replace the yyjson doc on an existing Config (same pointer).
+ *  Sets dirty = true on success. Does not close source. false on failure (Config unchanged).
+ */
+b8 config_reload(Config* config, Mint_File_Handle source);
 
 /* --- getters ------------------------------------------------------------- */
 

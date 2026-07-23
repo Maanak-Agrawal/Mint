@@ -1,5 +1,8 @@
 #include"core/logger.h"
 #include"core/types.h"
+#include"file_center/config.h"
+#include"file_center/file_center.h"
+#include"file_center/hotswap/hotswap.h"
 #include"platform/time.h"
 #include"platform/file.h"
 #include"util/to_string.h"
@@ -7,7 +10,7 @@
 #include<stdarg.h>
 
 // Helpers for log code
-void copy_str(char* buffer, u64 offset, String_View sv)
+static void copy_str(char* buffer, u64 offset, String_View sv)
 {
     for (u64 i = 0; i < sv.length; i++)
     {
@@ -15,6 +18,25 @@ void copy_str(char* buffer, u64 offset, String_View sv)
     }
 }
 #define write_to_buff(buff, offset, str) do { copy_str((buff), (offset), (str)); (offset) += (str).length; } while(0)
+
+static Mint_Log_Level log_level_from_str(const char* str)
+{
+    switch (*str)
+    {
+        case 't':
+            return MINT_LOG_TRACE;
+        case 'd':
+            return MINT_LOG_DEBUG;
+        case 'i':
+            return MINT_LOG_INFO;
+        case 'w':
+            return MINT_LOG_WARN;
+        case 'e':
+            return MINT_LOG_ERROR;
+        default:
+            return (Mint_Log_Level)-1;
+    }
+}
 
 // This is FOR NOW just going to be engine only. Wed have a second 'client' version using dynamic arrays
 // because mint cant determine the exact number of channels a file is using. This is safe for client
@@ -45,6 +67,7 @@ static Mint_Logger logs[num_log_files];
 static u32 cur_log_idx;
 static b8 bootloaded;
 static b8 initialized;
+static Config* log_config;
 
 // Callable functions
 void mint_logger_bootload()
@@ -81,9 +104,29 @@ void mint_logger_bootload()
 }
 
 // TODO: Load in the config and set log levels for each channel (and register more channels as needed)
-void mint_logger_init()
+void mint_logger_init(const char* config)
 {
     initialized = true;
+
+    log_config = fc_config_load(config);
+    if (log_config != NULL)
+    {
+        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine");
+        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory");
+        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure");
+        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center");
+        logs[0].log_limit = config_get_u64(log_config, "log_limit");
+
+        logs[0].channel_levels[MINT_LOG_ENGINE] = log_level_from_str(config_get_string(log_config, "engine_level").chars);
+        logs[0].channel_levels[MINT_LOG_MEMORY] = log_level_from_str(config_get_string(log_config, "memory_level").chars);
+        logs[0].channel_levels[MINT_LOG_DATASTRUCTURE] = log_level_from_str(config_get_string(log_config, "datastructure_level").chars);
+        logs[0].channel_levels[MINT_LOG_FILE_CENTER] = log_level_from_str(config_get_string(log_config, "file_center_level").chars);
+
+        #ifdef DEBUG
+        String_View config_path = string_view_from_cstr(config);
+        hotswap_register(&config_path, ASSET_TYPE_CONFIG);
+        #endif
+    }
 }
 
 void mint_logger_shutdown()
@@ -95,6 +138,29 @@ void mint_logger_shutdown()
         file_close(&def_log_f);
     }
     cur_log_idx = 0;
+}
+
+void mint_logger_hotswap()
+{
+    if (!initialized)
+    {
+        return;
+    }
+
+    if (log_config != NULL && log_config->dirty)
+    {
+        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine");
+        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory");
+        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure");
+        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center");
+        logs[0].log_limit = config_get_u64(log_config, "log_limit");
+
+        logs[0].channel_levels[MINT_LOG_ENGINE] = log_level_from_str(config_get_string(log_config, "engine_level").chars);
+        logs[0].channel_levels[MINT_LOG_MEMORY] = log_level_from_str(config_get_string(log_config, "memory_level").chars);
+        logs[0].channel_levels[MINT_LOG_DATASTRUCTURE] = log_level_from_str(config_get_string(log_config, "datastructure_level").chars);
+        logs[0].channel_levels[MINT_LOG_FILE_CENTER] = log_level_from_str(config_get_string(log_config, "file_center_level").chars);
+        log_config->dirty = false;
+    }
 }
 
 Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)

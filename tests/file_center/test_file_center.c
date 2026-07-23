@@ -1,4 +1,5 @@
 #include"mint_test.h"
+#include"file_center/hotswap/hotswap.h"
 #include"file_center/file_center.h"
 #include"file_center/asset_storage.h"
 #include"file_center/config.h"
@@ -172,6 +173,40 @@ static void test_fc_mesh(void)
     ENGINE_ASSERT(mesh == again, "mesh_load cache hit");
 }
 
+static void test_config_reload(void)
+{
+    Config_Code code = CONFIG_ERROR_PARSE;
+    Config* config = config_parse(
+        "{ \"width\": 1 }",
+        0,
+        &memory_context.persistent_heap_generic,
+        &code
+    );
+    ENGINE_ASSERT(config != NULL && code == CONFIG_OK, "config_reload setup parse");
+    ENGINE_ASSERT(config_get_u32(config, "width") == 1, "config_reload initial width");
+
+    Mint_File_Handle source = file_open(FIXTURE_JSON, FILE_READ);
+    ENGINE_ASSERT(source.valid, "config_reload open fixture");
+    ENGINE_ASSERT(config_reload(config, source), "config_reload success");
+    ENGINE_ASSERT(config->dirty == true, "config_reload sets dirty");
+    ENGINE_ASSERT(config_get_u32(config, "width") == 800, "config_reload new width");
+    file_close(&source);
+    config_destroy(config);
+}
+
+static void test_hotswap_bare_config(void)
+{
+    String_View bare = string_view_from_cstr("log.json");
+    hotswap_register(&bare, ASSET_TYPE_CONFIG);
+
+    Config* cfg = fc_config_load("log.json");
+    ENGINE_ASSERT(cfg != NULL, "hotswap bare log.json load");
+    ENGINE_ASSERT(cfg->dirty == false, "hotswap register clears dirty");
+
+    hotswap_check();
+    ENGINE_ASSERT(cfg->dirty == false, "hotswap_check preserves clean when unchanged");
+}
+
 static void test_hotswap_register(void)
 {
     String_View path = string_view_from_cstr(FIXTURE_JSON);
@@ -235,6 +270,7 @@ int main(void)
     file_center_init(FC_BOOT_CONFIG);
 
     test_config_parse();
+    test_config_reload();
     test_fc_file_and_config();
     test_fc_config_search_paths();
     test_fc_image();
@@ -242,6 +278,7 @@ int main(void)
     test_fc_mesh();
     test_asset_storage_resolve();
     test_hotswap_register();
+    test_hotswap_bare_config();
     test_hotswap_relative_shader();
 
     file_center_shutdown();

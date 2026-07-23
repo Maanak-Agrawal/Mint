@@ -2,9 +2,9 @@
 #include"core/logger.h"
 #include"core/memory_context.h"
 #include"file_center/file_center.h"
+#include"file_center/hotswap/hotswap.h"
 #include"core/window.h"
 #include"graphics/graphics.h"
-#include "util/path.h"
 #include"math/vec2.h"
 #include<glad/glad.h>
 
@@ -19,7 +19,7 @@ int main()
     file_center_init("data/configs/file_center.json");
 
     // Optional mint API.
-    mint_logger_init();
+    mint_logger_init("log.json");
     mint_window_init(800, 800, "Mint");
     mint_window_set_vsync(true);
     mint_graphics_init();
@@ -42,6 +42,7 @@ int main()
     {
         mint_window_poll_events();
         hotswap_check();
+        mint_logger_hotswap();
 
         mint_window_get_size(&width, &height);
         rect.pos = vec2((f32)width * 0.5f, (f32)height * 0.5f);

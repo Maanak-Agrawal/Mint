@@ -5,12 +5,6 @@
 #include"graphics/mesh.h"
 #include"graphics/shader.h"
 
-/*
- *  Path-keyed asset registry: open once, cache by canonical key, own until shutdown.
- *  Requires memory_context. Call init before any load; shut graphics down before FC.
- */
-typedef struct File_Center File_Center;
-
 #define ASSET_TYPE_COUNT 4
 typedef enum
 {
@@ -19,10 +13,6 @@ typedef enum
     ASSET_TYPE_SHADER = 2,
     ASSET_TYPE_MESH = 3,
 } Asset_Type;
-
-
-/* Non-NULL after init; NULL after shutdown (or before first init). */
-extern File_Center* fc;
 
 /*
  *  Create the five storages (files / configs / images / shaders / meshes)
@@ -82,10 +72,3 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path);
  */
 Mesh* mesh_load(const char* path);
 
-// Hot reload features are very slow because they need to call OS functions for each swappable file. FPS Drops will most certainly happen when using this; so be careful.
-
-void hotswap_register(String_View* path, Asset_Type type);
-
-void hotswap_register_shader(String_View *vertex_path, String_View *fragment_path);
-
-void hotswap_check();

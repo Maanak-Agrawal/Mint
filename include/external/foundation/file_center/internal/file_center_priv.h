@@ -1,0 +1,26 @@
+#pragma once
+#include"file_center/file_center.h"
+#include"file_center/asset_storage.h"
+
+typedef struct
+{
+    #ifdef DEBUG
+        // Per-Asset_Type lists of registered handles and their last-seen File_Info.
+        Array* swappable_files_info[ASSET_TYPE_COUNT];
+    #endif
+
+    Asset_Storage resources;
+
+    // These could be refactored into a asset storage array (similar to swappable_files). Not sure if its worth due to calling sight complexity.
+    Asset_Storage configs;
+    Asset_Storage images;
+    Asset_Storage shaders;
+    Asset_Storage meshes;
+} File_Center;
+
+extern File_Center file_center;
+
+b8 fc_path_ok(const char* caller, const char* path, const char* label);
+String_View* fc_path_key(const char* caller, const char* path);
+Array* fc_own_search_dirs(Array* dirs);
+
