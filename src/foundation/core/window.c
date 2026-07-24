@@ -9,7 +9,10 @@ typedef struct
     u32 height;
     u32 fbwidth;
     u32 fbheight;
+
+    const char* title;
     b8 vsync;
+    b8 cursor_visible;
 } Window_Data;
 
 // u8 max value is 255
@@ -173,13 +176,13 @@ void mint_window_shutdown()
 
 b8 mint_window_should_close(Mint_Window window)
 {
-    Window_Data data = windows[window];
-    if (data.handle == NULL)
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
     {
         return true;
     }
 
-    return glfwWindowShouldClose(data.handle);
+    return glfwWindowShouldClose(data->handle);
 }
 
 /* This is getting removed soon; so im going to leave it. Either way; i dont think you can really mess with this */
@@ -190,47 +193,128 @@ void mint_window_poll_events()
 
 void mint_window_bind(Mint_Window window)
 {
-    Window_Data data = windows[window];
-    if (data.handle == NULL)
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
     {
         return;
     }
 
-    glfwMakeContextCurrent(data.handle);
+    glfwMakeContextCurrent(data->handle);
 }
 
 void mint_window_swap_buffers(Mint_Window window)
 {
-    Window_Data data = windows[window];
-    if (data.handle == NULL)
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
     {
         return;
     }
-    glfwSwapBuffers(data.handle);
+    glfwSwapBuffers(data->handle);
 }
 
 void mint_window_set_vsync(Mint_Window window, b8 enabled)
 {
-    Window_Data data = windows[window];
-    if (data.handle == NULL)
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
     {
         return;
     }
-    data.vsync = enabled;
+    data->vsync = enabled;
     mint_window_bind(window);
     glfwSwapInterval(enabled ? 1 : 0);
 }
 
+void mint_window_set_title(Mint_Window window, const char *title)
+{
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
+    {
+        return;
+    }
+    data->title = title;
+    glfwSetWindowTitle(data->handle, title);
+}
+
+void mint_window_set_size(Mint_Window window, Vec2 size)
+{
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
+    {
+        return;
+    }
+    data->width = (u32)(size.x);
+    data->height = (u32)(size.y);
+    glfwSetWindowSize(data->handle, (i32)(size.x), (i32)(size.y));
+}
+
+b8 mint_window_is_focused(Mint_Window window)
+{
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
+    {
+        return false;
+    }
+
+    return glfwGetWindowAttrib(data->handle, GLFW_ICONIFIED);
+}
+
+b8 mint_window_is_minimized(Mint_Window window)
+{
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
+    {
+        return false;
+    }
+
+    return glfwGetWindowAttrib(data->handle, GLFW_MAXIMIZED);
+}
+
+void mint_window_set_cursor_visible(Mint_Window window, b8 visible)
+{
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
+    {
+        return;
+    }
+    glfwSetInputMode(data->handle, GLFW_CURSOR, visible ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
+    data->cursor_visible = visible;
+}
+
+void mint_window_set_cursor_position(Mint_Window window, Vec2 pos)
+{
+    Window_Data* data = &windows[window];
+
+    if (data->handle == NULL)
+    {
+        return;
+    }
+
+    glfwSetCursorPos(data->handle, pos.x, pos.y);
+}
+
+Vec2 mint_window_get_cursor_position(Mint_Window window)
+{
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
+    {
+        return vec2(0.0, 0.0);
+    }
+    f64 x;
+    f64 y;
+    glfwGetCursorPos(data->handle, &x, &y);
+    return vec2((f32)(x), (f32)(y));
+}
+
 Vec2 mint_window_get_size(Mint_Window window)
 {
-    Window_Data data = windows[window];
-    return vec2(data.width, data.height);
+    Window_Data* data = &windows[window];
+    return vec2(data->width, data->height);
 }
 
 Vec2 mint_window_get_fbsize(Mint_Window window)
 {
-    Window_Data data = windows[window];
-    return vec2(data.fbwidth, data.fbheight);
+    Window_Data* data = &windows[window];
+    return vec2(data->fbwidth, data->fbheight);
 }
 
 void* mint_window_native_handle(Mint_Window window)

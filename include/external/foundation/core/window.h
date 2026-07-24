@@ -20,11 +20,6 @@ typedef struct
 } Window_Desc;
 
 /*
- *  GLFW window + OpenGL 3.3 core context (Apple: forward-compat hint).
- *  Single global window; call mint_window_init before graphics init.
- */
-
-/*
  *  glfwInit, create window, make context current, install framebuffer callback.
  *  Caches width/height from args (not framebuffer). vsync starts off.
  *  Returns false on GLFW/window failure (terminates GLFW on failure).
@@ -65,11 +60,54 @@ void mint_window_swap_buffers(Mint_Window window);
 void mint_window_set_vsync(Mint_Window window, b8 enabled);
 
 /*
- *  Writes current framebuffer size into *width / *height when non-NULL.
- *  Refreshes cache from GLFW when a window exists; NULL out-params are skipped.
- */
+    Changes the title on a window        
+*/
+void mint_window_set_title(Mint_Window window, const char* title);
+
+/*
+    Finds the position of the cursor on a window
+*/
+Vec2 mint_window_get_cursor_position(Mint_Window window);
+
+/*
+    Sets the size of the window
+*/
+void mint_window_set_size(Mint_Window window, Vec2 size);
+
+/*
+    Determines if a window is focused or not
+*/
+b8 mint_window_is_focused(Mint_Window window);
+
+/*
+    Determines if a window is minimized or not
+*/
+b8 mint_window_is_minimized(Mint_Window window);
+
+/*
+    Makes a windows cursor visible/invisible
+*/
+void mint_window_set_cursor_visible(Mint_Window window, b8 visible);
+
+/*
+    Sets the cursors position on a window 
+*/
+void mint_window_set_cursor_position(Mint_Window window, Vec2 pos);
+
+/*
+    Gets the cursors position on a window
+*/
+Vec2 mint_window_get_cursor_position(Mint_Window window);
+
+/*
+    Returns the size that the window was created using
+*/
 Vec2 mint_window_get_size(Mint_Window window);
 
+/*
+ *  Writes current framebuffer size into *width / *height when non-NULL.
+    Does not update caches
+ */
 Vec2 mint_window_get_fbsize(Mint_Window window);
 
 /*
