@@ -23,6 +23,12 @@ static inline Vec2 vec2(f32 x, f32 y)
     };
 }
 
+static inline Vec2 vec3_neg(Vec2 v)
+{
+    return vec2(-v.x, -v.y);
+}
+
+
 /* Component-wise sum. */
 static inline Vec2 vec2_add(Vec2 a, Vec2 b)
 {

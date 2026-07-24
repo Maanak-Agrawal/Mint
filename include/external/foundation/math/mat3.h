@@ -1,6 +1,5 @@
 #pragma once
 #include"core/types.h"
-#include"math/vec2.h"
 
 /*
  *  3×3 matrix of f32 in OpenGL column-major order in `data[]`:
