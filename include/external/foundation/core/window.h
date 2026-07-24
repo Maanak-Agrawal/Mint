@@ -20,9 +20,7 @@ typedef struct
 } Window_Desc;
 
 /*
- *  glfwInit, create window, make context current, install framebuffer callback.
- *  Caches width/height from args (not framebuffer). vsync starts off.
- *  Returns false on GLFW/window failure (terminates GLFW on failure).
+ *  Initializes Window API 
  */
 void mint_window_init();
 
