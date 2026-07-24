@@ -1,134 +1,239 @@
 #include"core/window.h"
 #include"core/logger.h"
-#include<GLFW/glfw3.h>
+#include"GLFW/glfw3.h"
 
 typedef struct
 {
     GLFWwindow* handle;
     u32 width;
     u32 height;
+    u32 fbwidth;
+    u32 fbheight;
     b8 vsync;
-} MintWindow;
+} Window_Data;
 
-static MintWindow g_window = {0};
+// u8 max value is 255
+#define MAX_WINDOWS 255
+static Window_Data windows[MAX_WINDOWS];
+static u8 cur_idx;
+static b8 initialized;
 
-static void mint_window_framebuffer_size_callback(GLFWwindow* window, int width, int height)
+// free list of closed windows that can be overriden
+static Mint_Window free_wins[MAX_WINDOWS];
+static u8 fl_end;
+
+static int translate_profile(Mint_Graphics_Profile profile)
+{
+    switch (profile)
+    {
+        case MINT_GRAPHICS_PROFILE_CORE:
+            return GLFW_OPENGL_CORE_PROFILE;
+
+        case MINT_GRAPHICS_PROFILE_COMPAT:
+            return GLFW_OPENGL_COMPAT_PROFILE;
+    }
+
+    return GLFW_OPENGL_CORE_PROFILE;
+}
+
+static void mint_window_fbs_callback(GLFWwindow* window, int width, int height)
 {
     (void)window;
     if (width <= 0 || height <= 0)
     {
         return;
     }
-    g_window.width = (u32)width;
-    g_window.height = (u32)height;
+    Mint_Window id = (Mint_Window)(uintptr_t)glfwGetWindowUserPointer(window);
+    windows[id].width = (u32)width;
+    windows[id].height = (u32)height;
 }
 
-b8 mint_window_init(u32 width, u32 height, const char* title)
+Mint_Window mint_window_create(Window_Desc description)
+{
+    if (!initialized)
+    {
+        ENGINE_ERROR("Cannot create window without first initializing window.");
+        return -1;
+    }
+
+    if (description.height <= 0 || description.width <= 0)
+    {
+        ENGINE_ERROR("Cannot create window with width (%u) or height (%u) less than or equal to 0."
+            ,description.width, description.height
+        );
+        return -1;
+    }
+
+    if (description.title == NULL)
+    {
+        ENGINE_ERROR("Cannot create window with no title.");
+        return -1;
+    }
+
+#if defined(__APPLE__)
+    // Apple will crash without these, so dont require them in the specifier:
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
+    
+    if (description.major > 3 || (description.major == 3 && description.minor > 3))
+    {
+        ENGINE_ERROR("Mac OS Deprecated OPENGL. Cannot create window past version 3.3");
+        return -1;
+    }
+#endif
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, description.major);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, description.minor);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, translate_profile(description.profile));
+    GLFWwindow* win = glfwCreateWindow(
+        description.width,
+        description.height,
+        description.title,
+        NULL, // no monitor support yet.
+        cur_idx == 0 ? NULL : windows[cur_idx].handle // share GPU objects across all windows
+    );
+
+    Mint_Window handle = (Mint_Window)(cur_idx);
+    if (fl_end)
+    {
+        handle = free_wins[fl_end];
+    }
+    windows[handle] = (Window_Data){
+        .handle = win,
+        .width = description.width,
+        .height = description.height,
+        .vsync = description.vsync
+    };
+
+    // Retina displays scale strangly, so we have to fetch actual creation size.
+    i32 width;
+    i32 height;
+    glfwGetFramebufferSize(win, &width, &height);
+    windows[handle].fbwidth = (u32)(width);
+    windows[handle].fbheight = (u32)(height);
+
+    glfwSetFramebufferSizeCallback(win, mint_window_fbs_callback);
+    glfwSetWindowUserPointer(win, (void*)(uintptr_t)handle);
+    mint_window_set_vsync(handle, description.vsync);
+    cur_idx++;
+    return handle;
+}
+
+void mint_window_close(Mint_Window window)
+{
+    Window_Data* data = &windows[window];
+    if (data->handle == NULL)
+    {
+        ENGINE_WARNING("Cannot close non-existant window. Handle: %u", window);
+        return;
+    }
+
+    glfwDestroyWindow(data->handle);
+    data->handle = NULL;
+    free_wins[fl_end++] = window;
+}
+
+Mint_Window mint_window_main()
+{
+    if (!initialized)
+    {
+        ENGINE_ERROR("Windows API Not Initialized.");
+    }
+    if (cur_idx == 0)
+    {
+        ENGINE_ERROR("No Windows Created.");
+    }
+
+    return 0;
+}
+
+void mint_window_init()
 {
     if (!glfwInit())
     {
-        ENGINE_ERROR("Failed to initialize GLFW");
-        return false;
+        ENGINE_ERROR("Failed to initialize Window API");
+        return;
     }
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-#if defined(__APPLE__)
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-#endif
-
-    GLFWwindow* handle = glfwCreateWindow(width, height, title, NULL, NULL);
-    if (!handle)
-    {
-        ENGINE_ERROR("Failed to create window (%ux%u, \"%c\")", width, height, title);
-        glfwTerminate();
-        return false;
-    }
-
-    glfwMakeContextCurrent(handle);
-    glfwSetFramebufferSizeCallback(handle, mint_window_framebuffer_size_callback);
-
-    g_window.handle = handle;
-    g_window.width = width;
-    g_window.height = height;
-    g_window.vsync = false;
-
-    ENGINE_INFO("Initialized Window (%ux%u, \"%c\")", width, height, title);
-    return true;
+    initialized = true;
+    ENGINE_INFO("Initialized Window API");
+    return;
 }
 
 void mint_window_shutdown()
-{
-    ENGINE_INFO("Destroying Window");
+{    ENGINE_INFO("Destroying windows and turning off Window API");
 
-    if (g_window.handle)
+
+    for (i16 i = cur_idx - 1; i >= 0; i--)
     {
-        glfwDestroyWindow(g_window.handle);
-        g_window.handle = NULL;
+        mint_window_close(i);
     }
 
     glfwTerminate();
 }
 
-b8 mint_window_should_close()
+b8 mint_window_should_close(Mint_Window window)
 {
-    if (g_window.handle == NULL)
+    Window_Data data = windows[window];
+    if (data.handle == NULL)
     {
         return true;
     }
-    return glfwWindowShouldClose(g_window.handle);
+
+    return glfwWindowShouldClose(data.handle);
 }
 
+/* This is getting removed soon; so im going to leave it. Either way; i dont think you can really mess with this */
 void mint_window_poll_events()
 {
     glfwPollEvents();
 }
 
-void mint_window_swap_buffers()
+void mint_window_bind(Mint_Window window)
 {
-    if (g_window.handle == NULL)
+    Window_Data data = windows[window];
+    if (data.handle == NULL)
     {
         return;
     }
-    glfwSwapBuffers(g_window.handle);
+
+    glfwMakeContextCurrent(data.handle);
 }
 
-void mint_window_set_vsync(b8 enabled)
+void mint_window_swap_buffers(Mint_Window window)
 {
-    if (g_window.handle == NULL)
+    Window_Data data = windows[window];
+    if (data.handle == NULL)
     {
         return;
     }
-    g_window.vsync = enabled;
+    glfwSwapBuffers(data.handle);
+}
+
+void mint_window_set_vsync(Mint_Window window, b8 enabled)
+{
+    Window_Data data = windows[window];
+    if (data.handle == NULL)
+    {
+        return;
+    }
+    data.vsync = enabled;
+    mint_window_bind(window);
     glfwSwapInterval(enabled ? 1 : 0);
 }
 
-void mint_window_get_size(u32* width, u32* height)
+Vec2 mint_window_get_size(Mint_Window window)
 {
-    if (g_window.handle)
-    {
-        int fb_w = 0;
-        int fb_h = 0;
-        glfwGetFramebufferSize(g_window.handle, &fb_w, &fb_h);
-        if (fb_w > 0 && fb_h > 0)
-        {
-            g_window.width = (u32)fb_w;
-            g_window.height = (u32)fb_h;
-        }
-    }
-
-    if (width)
-    {
-        *width = g_window.width;
-    }
-    if (height)
-    {
-        *height = g_window.height;
-    }
+    Window_Data data = windows[window];
+    return vec2(data.width, data.height);
 }
 
-void* mint_window_native_handle()
+Vec2 mint_window_get_fbsize(Mint_Window window)
 {
-    return (void*)g_window.handle;
+    Window_Data data = windows[window];
+    return vec2(data.fbwidth, data.fbheight);
+}
+
+void* mint_window_native_handle(Mint_Window window)
+{
+    return (void*)windows[window].handle;
 }

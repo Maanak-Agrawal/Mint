@@ -38,7 +38,9 @@ void mint_graphics_init()
     graphics.cam_zoom = 1.0f;
     graphics.cam_pos = (Vec2){0.0f, 0.0f};
 
-    mint_window_get_size(&graphics.win_width, &graphics.win_height);
+    Vec2 window_size = mint_window_get_fbsize(mint_window_main());
+    graphics.win_width = (u32)window_size.x;
+    graphics.win_height = (u32)window_size.y;
     if (graphics.win_width == 0 || graphics.win_height == 0)
     {
         GRAPHICS_ERROR("Invalid window size %ux%u", graphics.win_width, graphics.win_height);
@@ -103,15 +105,13 @@ void mint_render()
         return;
     }
 
-    u32 width = 0;
-    u32 height = 0;
-    mint_window_get_size(&width, &height);
-    if (width > 0 && height > 0 && (width != graphics.win_width || height != graphics.win_height))
+    Vec2 window_size = mint_window_get_fbsize(mint_window_main());
+    if (window_size.x > 0 && window_size.y > 0 && (window_size.x != graphics.win_width || window_size.y != graphics.win_height))
     {
-        graphics.win_width = width;
-        graphics.win_height = height;
-        glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-        graphics.projection_mat = mat3_ortho((f32)width, (f32)height);
+        graphics.win_width = window_size.x;
+        graphics.win_height = window_size.y;
+        glViewport(0, 0, (GLsizei)window_size.x, (GLsizei)window_size.y);
+        graphics.projection_mat = mat3_ortho((f32)window_size.x, (f32)window_size.y);
         graphics.rectangle_pipeline.projection = graphics.projection_mat;
     }
 
@@ -123,6 +123,6 @@ void mint_render()
     graphics.rectangle_pipeline.cam_pos = graphics.cam_pos;
     rectangle_pipeline_render(&graphics.rectangle_pipeline);
 
-    mint_window_swap_buffers();
+    mint_window_swap_buffers(mint_window_main());
     GRAPHICS_TRACE("Frame Rendered!");
 }

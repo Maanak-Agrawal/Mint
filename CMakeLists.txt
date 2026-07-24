@@ -17,6 +17,7 @@ target_compile_definitions(MintConfig INTERFACE
 # -------------------------
 # Core (foundation)
 # -------------------------
+
 add_library(MintCore
     src/foundation/core/time.c
     src/foundation/core/memory_context.c

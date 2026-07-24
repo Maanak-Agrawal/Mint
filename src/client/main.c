@@ -3,8 +3,8 @@
 #include"core/memory_context.h"
 #include"file_center/file_center.h"
 #include"file_center/hotswap/hotswap.h"
-#include"core/window.h"
 #include"graphics/graphics.h"
+#include"core/window.h"
 #include"math/vec2.h"
 #include<glad/glad.h>
 
@@ -20,32 +20,36 @@ int main()
 
     // Optional mint API.
     mint_logger_init("log.json");
-    mint_window_init(800, 800, "Mint");
-    mint_window_set_vsync(true);
+    mint_window_init();
+    
+    Mint_Window main_window = mint_window_create((Window_Desc){
+        .width = 800,
+        .height = 800,
+        .title = "Mint Demo",
+        .major = 3,
+        .minor = 3,
+        .profile =MINT_GRAPHICS_PROFILE_CORE 
+    });
+    mint_window_set_vsync(main_window, true);
     mint_graphics_init();
-
-    u32 width = 0;
-    u32 height = 0;
-    mint_window_get_size(&width, &height);
 
     f32 gray = 125.0f / 255.0f;
     f32 color[3] = { gray * 1.5, gray, gray };
     Rectangle rect = rectangle_create(
         0,
-        vec2((f32)width * 0.5f, (f32)height * 0.5f),
+        // vec2_scale(mint_window_get_size(main_window), 0.5f),
+        vec2_scale(mint_window_get_fbsize(main_window), 0.5),
         vec2(200.0f, 200.0f),
         color,
         0.0f
     );
 
-    while (!mint_window_should_close())
+    while (!mint_window_should_close(main_window))
     {
         mint_window_poll_events();
         hotswap_check();
         mint_logger_hotswap();
 
-        mint_window_get_size(&width, &height);
-        rect.pos = vec2((f32)width * 0.5f, (f32)height * 0.5f);
         rect.rotation = (f32)time_to_s(mint_now());
 
         mint_draw_rectangle(rect);
