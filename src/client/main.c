@@ -4,7 +4,7 @@
 #include"file_center/file_center.h"
 #include"file_center/hotswap/hotswap.h"
 #include"graphics/graphics.h"
-#include"core/window.h"
+#include"window/window.h"
 #include"math/vec2.h"
 #include<glad/glad.h>
 

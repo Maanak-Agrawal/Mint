@@ -21,7 +21,6 @@ target_compile_definitions(MintConfig INTERFACE
 add_library(MintCore
     src/foundation/core/time.c
     src/foundation/core/memory_context.c
-    src/foundation/core/window.c
     src/foundation/core/hash.c
     src/foundation/allocators/arena.c
     src/foundation/allocators/arena_list.c
@@ -62,8 +61,6 @@ target_include_directories(MintCore
     PRIVATE include/internal
 )
 
-find_package(glfw3 CONFIG REQUIRED)
-target_link_libraries(MintCore PUBLIC glfw)
 target_link_libraries(MintCore PUBLIC MintConfig)
 
 
@@ -131,6 +128,8 @@ add_library(MintGraphics
     src/graphics/pipeline/rectangle/uniform.c
 
     src/graphics/graphics.c
+
+    src/window/window.c
 )
 
 target_include_directories(MintGraphics
@@ -139,6 +138,9 @@ target_include_directories(MintGraphics
         include/external
     PRIVATE include/internal
 )
+
+find_package(glfw3 CONFIG REQUIRED)
+target_link_libraries(MintGraphics PUBLIC glfw)
 target_link_libraries(MintGraphics PUBLIC MintConfig)
 
 if (APPLE)
