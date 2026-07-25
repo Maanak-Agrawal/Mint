@@ -108,6 +108,8 @@ Vec2 mint_window_get_size(Mint_Window window);
  */
 Vec2 mint_window_get_fbsize(Mint_Window window);
 
+b8 mint_window_initialized();
+
 /*
  *  Returns the underlying GLFWwindow* cast to void*, or NULL if none.
  */

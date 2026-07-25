@@ -50,6 +50,7 @@ typedef enum
     MINT_LOG_MEMORY         = 2,
     MINT_LOG_DATASTRUCTURE  = 3,
     MINT_LOG_FILE_CENTER    = 4,
+    MINT_LOG_INPUT          = 5,
 } Mint_Log_Channel;
 
 /*

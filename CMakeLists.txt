@@ -128,8 +128,6 @@ add_library(MintGraphics
     src/graphics/pipeline/rectangle/uniform.c
 
     src/graphics/graphics.c
-
-    src/window/window.c
 )
 
 target_include_directories(MintGraphics
@@ -139,7 +137,6 @@ target_include_directories(MintGraphics
     PRIVATE include/internal
 )
 
-find_package(glfw3 CONFIG REQUIRED)
 target_link_libraries(MintGraphics PUBLIC glfw)
 target_link_libraries(MintGraphics PUBLIC MintConfig)
 
@@ -147,6 +144,22 @@ if (APPLE)
     target_link_libraries(MintGraphics PRIVATE ${OPENGL})
 endif()
 
+add_library(MintAPI
+    src/window/window.c
+    src/input/event.c
+    src/input/input.c
+)
+
+target_include_directories(MintAPI
+    PUBLIC
+        include/external/foundation
+        include/external
+    PRIVATE include/internal
+)
+
+find_package(glfw3 CONFIG REQUIRED)
+target_link_libraries(MintAPI PUBLIC glfw)
+target_link_libraries(MintAPI PUBLIC MintConfig)
 
 # -------------------------
 # Engine meta target
@@ -154,9 +167,10 @@ endif()
 add_library(Mint INTERFACE)
 
 target_link_libraries(Mint INTERFACE
+    MintPlatform
     MintCore
     MintGraphics
-    MintPlatform
+    MintAPI
 )
 
 # -------------------------

@@ -317,6 +317,11 @@ Vec2 mint_window_get_fbsize(Mint_Window window)
     return vec2(data->fbwidth, data->fbheight);
 }
 
+b8 mint_window_initialized()
+{
+    return initialized;
+}
+
 void* mint_window_native_handle(Mint_Window window)
 {
     return (void*)windows[window].handle;
