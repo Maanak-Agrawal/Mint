@@ -5,9 +5,9 @@
 #include"file_center/hotswap/hotswap.h"
 #include"graphics/graphics.h"
 #include"window/window.h"
+#include"input/event.h"
 #include"math/vec2.h"
 #include<glad/glad.h>
-
 
 // Main function meant for testing. Main should be client defined.
 int main()
@@ -31,6 +31,7 @@ int main()
         .profile =MINT_GRAPHICS_PROFILE_CORE 
     });
     mint_window_set_vsync(main_window, true);
+    event_init();
     mint_graphics_init();
 
     f32 gray = 125.0f / 255.0f;
@@ -44,9 +45,43 @@ int main()
         0.0f
     );
 
-    while (!mint_window_should_close(main_window))
+    b8 running = true;
+    while (running)
     {
-        mint_window_poll_events();
+        event_poll();
+        Event poller;
+        while (event_next(&poller))
+        {
+            if (poller.type == E_WINDOW_CLOSE)
+            {
+                running = false;
+                break;
+            }
+            if (poller.type == E_KEY)
+            {
+                if (poller.key.key == MK_Q || poller.key.key == MK_ESCAPE)
+                {
+                    running = false;
+                    break;
+                }
+                if (poller.key.key == MK_W)
+                {
+                    rect.pos.y += 10;
+                }
+                if (poller.key.key == MK_S)
+                {
+                    rect.pos.y -= 10;
+                }
+                if (poller.key.key == MK_A)
+                {
+                    rect.pos.x -= 10;
+                }
+                if (poller.key.key == MK_D)
+                {
+                    rect.pos.x += 10;
+                }
+            }
+        }
         hotswap_check();
         mint_logger_hotswap();
 
@@ -57,6 +92,7 @@ int main()
     }
 
     mint_graphics_shutdown();
+    event_shutdown();
     mint_window_shutdown();
     file_center_shutdown();
     mint_memory_context_shutdown();

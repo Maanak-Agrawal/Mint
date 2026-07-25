@@ -299,12 +299,13 @@ b8 event_next(Event *out)
         return false;
     }
 
-    if (!array_pop(event_queue, out))
+    if (event_queue->length == 0)
     {
         *out = (Event){0};
         INPUT_WARNING("No remaining events. Try calling event_process first;");
         return false;
-    }
 
+    }
+    array_pop(event_queue, out);
     return true;
 }
