@@ -36,13 +36,12 @@ int main()
     mint_graphics_init();
 
     f32 gray = 125.0f / 255.0f;
-    f32 color[3] = { gray * 1.5, gray, gray };
     Rectangle rect = rectangle_create(
         0,
         // vec2_scale(mint_window_get_size(main_window), 0.5f),
         vec2_scale(mint_window_get_fbsize(main_window), 0.5),
         vec2(200.0f, 200.0f),
-        color,
+        vec3(gray, gray, gray),
         0.0f
     );
 

@@ -1,10 +1,7 @@
 #pragma once
-#include"pipeline/rectangle/uniform.h"
-#include"pipeline/rectangle/instance.h"
+#include"pipeline/shape/uniform.h"
+#include"pipeline/shape/instance.h"
 
-/*
- *  Queue a rectangle with a zero-initialized Rectangle_Uniform (single default batch).
- */
 #define mint_draw_rectangle(rectangle) (mint_draw_rectangle_u((rectangle), (Rectangle_Uniform){0}))
 
 /*

@@ -1,5 +1,5 @@
 {
     "config_paths": ["data/configs/"],
-    "shader_paths": ["src/graphics/pipelines/"],
+    "shader_paths": ["src/graphics/pipeline/"],
     "mesh_paths": ["data/meshes/"]
 }

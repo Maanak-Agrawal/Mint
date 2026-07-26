@@ -1,5 +1,4 @@
-#include"graphics/pipeline/rectangle/pipeline.h"
-#include "core/logger.h"
+#include"graphics/pipeline/shape/pipeline.h"
 #include"graphics/gpu/vao.h"
 #include"graphics/gpu/ebo.h"
 #include"graphics/pipeline/internal/batch.h"
@@ -9,94 +8,92 @@
 #include<glad/glad.h>
 #include"graphics/log.h"
 
-#define RECTANGLE_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(f32) * 4))
+#define SHAPE2D_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(Vec3) * 1) + (sizeof(f32) * 1))
 
-static void rectangle_batch_link(VAO* vao, VBO* vbo)
+static void shape2D_batch_link(VAO* vao, VBO* vbo)
 {
     vao_bind(vao);
     vbo_bind(vbo);
 
     // depth (integer attribute)
-    vao_link_attrib_i(vao, 1, 1, GL_INT, RECTANGLE_INSTANCE_STRIDE, (void*)0);
+    vao_link_attrib_i(vao, 1, 1, GL_INT, SHAPE2D_INSTANCE_STRIDE, (void*)0);
     vao_attrib_divisor(vao, 1, 1);
 
     // pos 
-    vao_link_attrib(vao, 2, 2, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)sizeof(i32));
+    vao_link_attrib(vao, 2, 2, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)sizeof(i32));
     vao_attrib_divisor(vao, 2, 1);
 
     // size 
-    vao_link_attrib(vao, 3, 2, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)(sizeof(i32) + sizeof(Vec2)));
+    vao_link_attrib(vao, 3, 2, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(sizeof(i32) + sizeof(Vec2)));
     vao_attrib_divisor(vao, 3, 1);
 
     // color
-    vao_link_attrib(vao, 4, 3, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2)));
+    vao_link_attrib(vao, 4, 3, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2)));
     vao_attrib_divisor(vao, 4, 1);
 
     // rotation
-    vao_link_attrib(vao, 5, 1, GL_FLOAT, RECTANGLE_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(f32) * 3)));
+    vao_link_attrib(vao, 5, 1, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(Vec3))));
     vao_attrib_divisor(vao, 5, 1);
 
     vao_unbind();
     vbo_unbind(vbo);
 }
 
-static void rectangle_pipeline_link_mesh(Rectangle_Pipeline* pipeline, VAO* vao)
+static void shape2D_pipeline_link_mesh(Shape2D_Pipeline* pipeline, VAO* vao)
 {
     vao_bind(vao);
     vbo_bind(&pipeline->mesh_vbo);
-    // mesh
     vao_link_attrib(vao, 0, 2, GL_FLOAT, sizeof(f32) * 2, (void*)0);
     vao_attrib_divisor(vao, 0, 0);
     vao_unbind();
     vbo_unbind(&pipeline->mesh_vbo);
 }
 
-Rectangle_Pipeline rectangle_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap)
+Shape2D_Pipeline shape2D_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap)
 {
     if (heap == NULL || shader == NULL)
     {
-        return (Rectangle_Pipeline){0};
+        return (Shape2D_Pipeline){0};
     }
 
-    Rectangle_Pipeline pipeline = (Rectangle_Pipeline){
+    Shape2D_Pipeline pipeline = (Shape2D_Pipeline){
         .heap = heap,
         .projection = projection,
-        .cam_zoom = 1.0f,
-        .cam_pos = (Vec2){0.0f, 0.0f},
+        .camera_zoom = 1.0f,
+        .camera_pos = (Vec2){0.0f, 0.0f},
         .program = graphics_program_create(memory_context.scratch_arena, shader),
         .mesh_vbo = vbo_create(
-            (const u8*)rectangle_mesh.vertices,
-            (u32)(rectangle_mesh.vertex_count * 2 * sizeof(f32)),
+            (const u8*)shape2D_mesh.vertices,
+            (u32)(shape2D_mesh.vertex_count * 2 * sizeof(f32)),
             GL_STATIC_DRAW
         ),
         .mesh_ebo = ebo_create(
-            rectangle_mesh.vertex_indices,
-            (u32)(rectangle_mesh.index_count * sizeof(u32)),
+            shape2D_mesh.vertex_indices,
+            (u32)(shape2D_mesh.index_count * sizeof(u32)),
             GL_STATIC_DRAW
         ),
         .batches = hmap_create_heap(
-            Rectangle_Uniform,
+            Shape2D_Uniform,
             Batch,
             Hashmap_Owned,
             heap,
-            rectangle_uniform_hash,
-            rectangle_uniform_equals
+            shape2D_uniform_hash,
+            shape2D_uniform_equals
         ),
         .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
     };
-    GRAPHICS_TRACE("Vertex shader path: rectangle/rectangle.vert");
-    GRAPHICS_TRACE("Fragment shader path: rectangle/rectangle.frag");
+
     if (!graphics_program_compile(&pipeline.program))
     {
-        GRAPHICS_ERROR("Rectangle pipeline shader compile/link failed");
-        rectangle_pipeline_destroy(&pipeline);
-        return (Rectangle_Pipeline){0};
+        GRAPHICS_ERROR("Shape2D pipeline shader compile/link failed");
+        shape2D_pipeline_destroy(&pipeline);
+        return (Shape2D_Pipeline){0};
     }
 
     return pipeline;
 }
 
-void rectangle_pipeline_destroy(Rectangle_Pipeline* pipeline)
+void shape2D_pipeline_destroy(Shape2D_Pipeline* pipeline)
 {
     if (pipeline == NULL)
     {
@@ -130,7 +127,7 @@ void rectangle_pipeline_destroy(Rectangle_Pipeline* pipeline)
     graphics_program_destroy(&pipeline->program);
 }
 
-void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Rectangle_Uniform uniform)
+void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D instance, Shape2D_Uniform uniform)
 {
     if (pipeline == NULL)
     {
@@ -140,7 +137,7 @@ void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Re
     Batch* batch = (Batch*)hashmap_get(&pipeline->batches, &uniform);
     if (batch == NULL)
     {
-        Rectangle_Uniform* uniform_storage = flallocate(pipeline->heap, Rectangle_Uniform, MINT_ALLOCATION_NONE);
+        Shape2D_Uniform* uniform_storage = flallocate(pipeline->heap, Shape2D_Uniform, MINT_ALLOCATION_NONE);
         if (uniform_storage == NULL)
         {
             return;
@@ -150,12 +147,12 @@ void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Re
         Batch new_batch = batch_create(
             pipeline->heap,
             uniform_storage,
-            rectangle_serialize,
-            rectangle_uniform_set,
-            rectangle_batch_link
+            shape2D_serialize,
+            shape2D_uniform_set,
+            shape2D_batch_link
         );
 
-        rectangle_pipeline_link_mesh(pipeline, &new_batch.vao);
+        shape2D_pipeline_link_mesh(pipeline, &new_batch.vao);
         vao_bind(&new_batch.vao);
         ebo_bind(&pipeline->mesh_ebo);
         vao_unbind();
@@ -168,7 +165,7 @@ void rectangle_pipeline_add(Rectangle_Pipeline* pipeline, Rectangle instance, Re
     batch_add(batch, &instance);
 }
 
-void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
+void shape2D_pipeline_render(Shape2D_Pipeline* pipeline)
 {
     if (pipeline == NULL)
     {
@@ -189,9 +186,8 @@ void rectangle_pipeline_render(Rectangle_Pipeline* pipeline)
     }
 
     graphics_program_set_uniform_mat3(program, "projection", pipeline->projection);
-    graphics_program_set_uniformf(program, "cam_zoom", pipeline->cam_zoom);
-    graphics_program_set_uniform2f(program, "cam_pos", pipeline->cam_pos);
-
+    graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera_zoom);
+    graphics_program_set_uniform2f(program, "cam_pos", pipeline->camera_pos);
     for (u64 i = 0; i < pipeline->batch_list->length; i++)
     {
         Batch* batch = (Batch*)(array_get(pipeline->batch_list, i));

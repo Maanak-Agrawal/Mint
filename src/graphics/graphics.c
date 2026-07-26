@@ -7,7 +7,7 @@
 #include"math/mat3.h"
 #include"math/vec2.h"
 #include"graphics/log.h"
-#include"graphics/pipeline/rectangle/pipeline.h"
+#include"graphics/pipeline/shape/pipeline.h"
 #include<glad/glad.h>
 
 typedef struct 
@@ -21,7 +21,7 @@ typedef struct
     f32 cam_zoom;
 
     Mat3 projection_mat;
-    Rectangle_Pipeline rectangle_pipeline;
+    Shape2D_Pipeline rectangle_pipeline;
 } Graphics;
 
 static Graphics graphics;
@@ -51,27 +51,24 @@ void mint_graphics_init()
     graphics.projection_mat = mat3_ortho((f32)graphics.win_width, (f32)graphics.win_height);
 
 
-    // Relative to shader_paths (data/configs/file_center.json → src/graphics/pipelines/).
-    Shader* rectangle_shader = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
+    String_View shape2D_vertex_path = string_view_from_cstr("shape/shape2D.vert");
+    String_View rectangle_fragment_path = string_view_from_cstr("shape/rectangle.frag");
+
+    Shader* rectangle_shader = shader_load(shape2D_vertex_path.chars, rectangle_fragment_path.chars);
 
     if (rectangle_shader == NULL)
     {
         GRAPHICS_ERROR("Failed to load rectangle shaders");
         return;
     }
+    hotswap_register_shader(&shape2D_vertex_path, &rectangle_fragment_path);
+    graphics.rectangle_pipeline = shape2D_pipeline_create(graphics.projection_mat, rectangle_shader, memory_context.persistent_heap);
 
-    String_View rectangle_vertex_path = string_view_from_cstr("rectangle/rectangle.vert");
-    String_View rectangle_fragment_path = string_view_from_cstr("rectangle/rectangle.frag");
-    hotswap_register_shader(&rectangle_vertex_path, &rectangle_fragment_path);
-
-    graphics.rectangle_pipeline = rectangle_pipeline_create(graphics.projection_mat, rectangle_shader, memory_context.persistent_heap);
     if (graphics.rectangle_pipeline.heap == NULL)
     {
         GRAPHICS_ERROR("Failed to create rectangle pipeline");
         return;
     }
-    graphics.rectangle_pipeline.cam_zoom = graphics.cam_zoom;
-    graphics.rectangle_pipeline.cam_pos = graphics.cam_pos;
     graphics.valid = true;
 
     mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
@@ -84,7 +81,7 @@ void mint_graphics_shutdown()
     {
         return;
     }
-    rectangle_pipeline_destroy(&graphics.rectangle_pipeline);
+    shape2D_pipeline_destroy(&graphics.rectangle_pipeline);
     graphics = (Graphics){0};
     ENGINE_INFO("Shutdown Mint Graphics");
 }
@@ -95,7 +92,7 @@ void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform)
     {
         return;
     }
-    rectangle_pipeline_add(&graphics.rectangle_pipeline, instance, uniform);
+    shape2D_pipeline_add(&graphics.rectangle_pipeline, instance, uniform);
 }
 
 void mint_render()
@@ -119,9 +116,10 @@ void mint_render()
     glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    graphics.rectangle_pipeline.cam_zoom = graphics.cam_zoom;
-    graphics.rectangle_pipeline.cam_pos = graphics.cam_pos;
-    rectangle_pipeline_render(&graphics.rectangle_pipeline);
+    graphics.rectangle_pipeline.camera_zoom = graphics.cam_zoom;
+    graphics.rectangle_pipeline.camera_pos = graphics.cam_pos;
+
+    shape2D_pipeline_render(&graphics.rectangle_pipeline);
 
     mint_window_swap_buffers(mint_window_main());
     GRAPHICS_TRACE("Frame Rendered!");
