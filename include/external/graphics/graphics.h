@@ -3,6 +3,7 @@
 #include"pipeline/shape/instance.h"
 
 #define mint_draw_rectangle(rectangle) (mint_draw_rectangle_u((rectangle), (Rectangle_Uniform){0}))
+#define mint_draw_circle(circle) (mint_draw_circle_u((circle), (Circle_Uniform){0}))
 
 /*
  *  Load GLAD, build orthographic projection from the current window size,
@@ -23,6 +24,8 @@ void mint_graphics_shutdown();
  *  Drawn on the next mint_render(); batches do not persist across frames.
  */
 void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform);
+
+void mint_draw_circle_u(Circle instance, Circle_Uniform uniform);
 
 /*
  *  Clear the color buffer, render queued rectangles, and swap buffers.

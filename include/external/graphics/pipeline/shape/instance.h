@@ -26,4 +26,7 @@ typedef Shape2D Rectangle;
 SHAPE2D_WRAPPER(rectangle);
 
 typedef Shape2D Circle;
-SHAPE2D_WRAPPER(circle);
+static inline Shape2D circle_create(i32 depth, Vec2 pos, f32 size, Vec3 color, f32 rotation)
+{
+    return shape2D_create(depth, pos, vec2(size, size), color, rotation);
+}

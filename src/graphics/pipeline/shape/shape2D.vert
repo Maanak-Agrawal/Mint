@@ -13,6 +13,7 @@ uniform float cam_zoom;
 uniform vec2 cam_pos;
 
 out vec3 v_color;
+out vec2 v_local;
 
 void main()
 {
@@ -31,4 +32,5 @@ void main()
     gl_Position = vec4(clip.xy, float(instance_depth), 1.0);
 
     v_color = color;
+    v_local = vertex;
 }

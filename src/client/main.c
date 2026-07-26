@@ -44,6 +44,14 @@ int main()
         vec3(gray, gray, gray),
         0.0f
     );
+    Circle circle = circle_create(
+        1,
+        // vec2_scale(mint_window_get_size(main_window), 0.5f),
+        vec2_scale(mint_window_get_fbsize(main_window), 0.5),
+        200.0f,
+        vec3(gray, gray, gray),
+        0.0f
+    );
 
     b8 running = true;
     while (running)
@@ -56,25 +64,32 @@ int main()
         if (input_key_down(MK_W))
         {
             rect.pos.y += 10;
+            circle.pos.y += 10;
         }
         if (input_key_down(MK_S))
         {
             rect.pos.y -= 10;
+            circle.pos.y -= 10;
         }
         if (input_key_down(MK_D))
         {
             rect.pos.x += 10;
+            circle.pos.x += 10;
         }
         if (input_key_down(MK_A))
         {
             rect.pos.x -= 10;
+            circle.pos.x -= 10;
         }
         hotswap_check();
         mint_logger_hotswap();
 
         rect.rotation = (f32)time_to_s(mint_now());
 
+        f32 c = fmodf(rect.rotation / 5, 1.0f);
+        circle.color = vec3(c, c, c );
         mint_draw_rectangle(rect);
+        mint_draw_circle(circle);
         mint_render();
     }
 

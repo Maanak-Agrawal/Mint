@@ -22,6 +22,7 @@ typedef struct
 
     Mat3 projection_mat;
     Shape2D_Pipeline rectangle_pipeline;
+    Shape2D_Pipeline circle_pipeline;
 } Graphics;
 
 static Graphics graphics;
@@ -69,6 +70,26 @@ void mint_graphics_init()
         GRAPHICS_ERROR("Failed to create rectangle pipeline");
         return;
     }
+
+    String_View circle_fragment_path = string_view_from_cstr("shape/circle.frag");
+
+    Shader* circle_shader = shader_load(shape2D_vertex_path.chars, circle_fragment_path.chars);
+
+    if (circle_shader == NULL)
+    {
+        GRAPHICS_ERROR("Failed to load rectangle shaders");
+        return;
+    }
+    hotswap_register_shader(&shape2D_vertex_path, &circle_fragment_path);
+    graphics.circle_pipeline = shape2D_pipeline_create(graphics.projection_mat, circle_shader, memory_context.persistent_heap);
+
+    if (graphics.circle_pipeline.heap == NULL)
+    {
+        GRAPHICS_ERROR("Failed to create rectangle pipeline");
+        return;
+    }
+    
+
     graphics.valid = true;
 
     mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
@@ -95,6 +116,16 @@ void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform)
     shape2D_pipeline_add(&graphics.rectangle_pipeline, instance, uniform);
 }
 
+
+void mint_draw_circle_u(Circle instance, Circle_Uniform uniform)
+{
+    if (!graphics.valid)
+    {
+        return;
+    }
+    shape2D_pipeline_add(&graphics.circle_pipeline, instance, uniform);
+}
+
 void mint_render()
 {
     if (!graphics.valid)
@@ -110,6 +141,7 @@ void mint_render()
         glViewport(0, 0, (GLsizei)window_size.x, (GLsizei)window_size.y);
         graphics.projection_mat = mat3_ortho((f32)window_size.x, (f32)window_size.y);
         graphics.rectangle_pipeline.projection = graphics.projection_mat;
+        graphics.circle_pipeline.projection = graphics.projection_mat;
     }
 
     GRAPHICS_TRACE("Beginning frame render...");
@@ -118,8 +150,11 @@ void mint_render()
 
     graphics.rectangle_pipeline.camera_zoom = graphics.cam_zoom;
     graphics.rectangle_pipeline.camera_pos = graphics.cam_pos;
+    graphics.circle_pipeline.camera_zoom = graphics.cam_zoom;
+    graphics.circle_pipeline.camera_pos = graphics.cam_pos;
 
     shape2D_pipeline_render(&graphics.rectangle_pipeline);
+    shape2D_pipeline_render(&graphics.circle_pipeline);
 
     mint_window_swap_buffers(mint_window_main());
     GRAPHICS_TRACE("Frame Rendered!");

@@ -1,5 +1,6 @@
 #version 330 core
 
+in vec2 v_local;
 in vec3 v_color;
 out vec4 FragColor;
 
