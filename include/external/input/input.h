@@ -8,6 +8,10 @@ typedef struct
 {
     Key key;
 
+    b8 down;
+    b8 pressed;
+    b8 released;
+
     Mint_Time seconds_held;
     u64 frames_held;
 } Key_State;
@@ -15,6 +19,10 @@ typedef struct
 typedef struct
 {
     Button button;
+
+    b8 down;
+    b8 pressed;
+    b8 released;
 
     Mint_Time seconds_held;
     u64 frames_held;
@@ -28,11 +36,27 @@ typedef struct
 
     Config is currently un-used. In the future, it will expose nicer API so that we can link an action -> an event
 */
-void input_init(const char* config);
+void input_init(const char* config_path);
 void input_shutdown(void);
 void input_update(void);
-const Array** input_get_frame_events(void);
+
+
+b8 input_window_close_requested(void);
+Vec2 input_window_size(void); // returns size of window if no resize requested.
+b8 input_window_focused(void);
+
+Vec2 input_mouse_pos(void);
+Vec2 input_mouse_scroll(void); // extend to have scroll persist across frames; currently acts as a trigger of sorts. Not too sure if this is necessary; not sure how glfw does this.
+Vec2 input_mouse_delta(void);
 
 b8 input_key_down(Key key);
 b8 input_key_pressed(Key key);
 b8 input_key_released(Key key);
+u64 input_key_frames(Key key);
+Mint_Time input_key_seconds(Key key);
+
+b8 input_button_down(Button button);
+b8 input_button_pressed(Button button);
+b8 input_button_released(Button button);
+u64 input_button_frames(Button button);
+Mint_Time input_button_seconds(Button button);

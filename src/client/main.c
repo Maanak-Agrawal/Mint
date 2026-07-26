@@ -1,3 +1,4 @@
+#include "input/event.h"
 #include"platform/time.h"
 #include"core/logger.h"
 #include"core/memory_context.h"
@@ -5,7 +6,7 @@
 #include"file_center/hotswap/hotswap.h"
 #include"graphics/graphics.h"
 #include"window/window.h"
-#include"input/event.h"
+#include"input/input.h"
 #include"math/vec2.h"
 #include<glad/glad.h>
 
@@ -28,10 +29,10 @@ int main()
         .title = "Mint Demo",
         .major = 3,
         .minor = 3,
-        .profile =MINT_GRAPHICS_PROFILE_CORE 
+        .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
     mint_window_set_vsync(main_window, true);
-    event_init();
+    input_init("pretend/this/is/a/config.json");
     mint_graphics_init();
 
     f32 gray = 125.0f / 255.0f;
@@ -48,39 +49,26 @@ int main()
     b8 running = true;
     while (running)
     {
-        event_poll();
-        Event poller;
-        while (event_next(&poller))
+        input_update();
+        if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
         {
-            if (poller.type == E_WINDOW_CLOSE)
-            {
-                running = false;
-                break;
-            }
-            if (poller.type == E_KEY)
-            {
-                if (poller.key.key == MK_Q || poller.key.key == MK_ESCAPE)
-                {
-                    running = false;
-                    break;
-                }
-                if (poller.key.key == MK_W)
-                {
-                    rect.pos.y += 10;
-                }
-                if (poller.key.key == MK_S)
-                {
-                    rect.pos.y -= 10;
-                }
-                if (poller.key.key == MK_A)
-                {
-                    rect.pos.x -= 10;
-                }
-                if (poller.key.key == MK_D)
-                {
-                    rect.pos.x += 10;
-                }
-            }
+            running = false;
+        }
+        if (input_key_down(MK_W))
+        {
+            rect.pos.y += 10;
+        }
+        if (input_key_down(MK_S))
+        {
+            rect.pos.y -= 10;
+        }
+        if (input_key_down(MK_D))
+        {
+            rect.pos.x += 10;
+        }
+        if (input_key_down(MK_A))
+        {
+            rect.pos.x -= 10;
         }
         hotswap_check();
         mint_logger_hotswap();
@@ -92,7 +80,7 @@ int main()
     }
 
     mint_graphics_shutdown();
-    event_shutdown();
+    input_shutdown();
     mint_window_shutdown();
     file_center_shutdown();
     mint_memory_context_shutdown();

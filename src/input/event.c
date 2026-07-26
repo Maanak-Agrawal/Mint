@@ -218,6 +218,10 @@ static void window_close_callback(GLFWwindow* window)
 
 void event_init(void)
 {
+    if (initialized)
+    {
+        return;
+    }
     if (!mint_window_initialized())
     {
         INPUT_ERROR("Event API Initialization Failed. Requires Initialized Window API first.");
@@ -235,6 +239,10 @@ void event_init(void)
 
 void event_shutdown(void)
 {
+    if (!initialized)
+    {
+        return;
+    }
     INPUT_INFO("Shutting down Event API");
     initialized = false;
     array_destroy(event_queue);

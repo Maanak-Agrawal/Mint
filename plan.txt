@@ -22,11 +22,10 @@ Implemented:
 - Window
 - File Center
     - Hot swap
+- Input/Event Layer (2 seperate accesible APIS)
+- Math Layer (Vec2/Vec3, basic Mat3 with no operations CPU side))
 
 Todo:
-- Improve window (currently doesnt have much API and we can only really have 1 window, theoretically multiple winodws can stem from any given appliaction).
-- Get a Solid Input System Going
-- Improve Math Layer (really want to start getting Vec3s going)
 - Implement some niceities within Graphics. Mainly more pipelines (mainly line, circle, ngon), and some nicer API (e.g. outlined rectangles)
 - Physics
 
