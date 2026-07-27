@@ -52,6 +52,13 @@ int main()
         vec3(gray, gray, gray),
         0.0f
     );
+    Line line = line_create(
+        0,
+        vec2(0, 0),
+        vec2(1200, 1200),
+        vec3(125, 125, 125),
+        5.0f
+    );
 
     b8 running = true;
     while (running)
@@ -90,6 +97,7 @@ int main()
         circle.color = vec3(c, c, c );
         mint_draw_rectangle(rect);
         mint_draw_circle(circle);
+        mint_draw_line(line);
         mint_render();
     }
 

@@ -1,9 +1,14 @@
 #pragma once
+#include "graphics/pipeline/line/instance.h"
+#include "graphics/pipeline/line/uniform.h"
 #include"pipeline/shape/uniform.h"
 #include"pipeline/shape/instance.h"
+#include"pipeline/line/uniform.h"
+#include"pipeline/line/instance.h"
 
 #define mint_draw_rectangle(rectangle) (mint_draw_rectangle_u((rectangle), (Rectangle_Uniform){0}))
 #define mint_draw_circle(circle) (mint_draw_circle_u((circle), (Circle_Uniform){0}))
+#define mint_draw_line(line) (mint_draw_line_u((line), (Line_Uniform){0}))
 
 /*
  *  Load GLAD, build orthographic projection from the current window size,
@@ -26,6 +31,8 @@ void mint_graphics_shutdown();
 void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform);
 
 void mint_draw_circle_u(Circle instance, Circle_Uniform uniform);
+
+void mint_draw_line_u(Line instance, Line_Uniform uniform);
 
 /*
  *  Clear the color buffer, render queued rectangles, and swap buffers.

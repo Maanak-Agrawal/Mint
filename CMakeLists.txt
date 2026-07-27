@@ -126,6 +126,9 @@ add_library(MintGraphics
     src/graphics/pipeline/shape/instance.c
     src/graphics/pipeline/shape/pipeline.c
     src/graphics/pipeline/shape/uniform.c
+    src/graphics/pipeline/line/instance.c
+    src/graphics/pipeline/line/pipeline.c
+    src/graphics/pipeline/line/uniform.c
 
     src/graphics/graphics.c
 )
