@@ -94,9 +94,10 @@ int main()
         rect.rotation = (f32)time_to_s(mint_now());
 
         f32 c = fmodf(rect.rotation / 5, 1.0f);
-        circle.color = vec3(c, c, c );
-        mint_draw_rectangle(rect);
-        mint_draw_circle(circle);
+        // mint_draw_rectangle(rect);
+        mint_draw_outlined_rectangle(rect, 5);
+        // mint_draw_circle(circle);
+        mint_draw_outlined_circle(circle, 5);
         mint_draw_line(line);
         mint_render();
     }

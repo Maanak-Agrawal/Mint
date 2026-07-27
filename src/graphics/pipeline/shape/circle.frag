@@ -12,6 +12,5 @@ void main()
     {
         discard;
     }
-    dist *= 0.5;
-    FragColor = vec4(vec3(abs(sin(dist * 2.0f)) / 5).xy, tan(100 / sin( 100 * cos(sin(1 / dist)))) * 0.1, 1.0);
+    FragColor = vec4(v_color, 1.0);
 }

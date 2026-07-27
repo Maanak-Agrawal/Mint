@@ -5,6 +5,7 @@
 #include "data_structures/string.h"
 #include"file_center/hotswap/hotswap.h"
 #include"file_center/file_center.h"
+#include"math/constants.h"
 #include"math/mat3.h"
 #include"math/vec2.h"
 #include"graphics/log.h"
@@ -145,6 +146,78 @@ void mint_draw_line_u(Line instance, Line_Uniform uniform)
         return;
     }
     line_pipeline_add(&graphics.line_pipeline, instance, uniform);
+}
+
+void mint_draw_outlined_rectangle_u(Rectangle rect, f32 thickness, Line_Uniform uniform)
+{
+    Vec2 half = vec2(rect.size.x * 0.5f, rect.size.y * 0.5f);
+
+    Vec2 corners[4] = {
+        {-half.x, -half.y},
+        { half.x, -half.y},
+        { half.x,  half.y},
+        {-half.x,  half.y},
+    };
+
+    f32 c = cosf(rect.rotation);
+    f32 s = sinf(rect.rotation);
+
+    for (u32 i = 0; i < 4; i++)
+    {
+        Vec2 p = corners[i];
+        corners[i] = vec2(
+            rect.pos.x + p.x * c - p.y * s,
+            rect.pos.y + p.x * s + p.y * c
+        );
+    }
+
+    mint_draw_line_u(line_create(rect.depth, corners[0], corners[1], rect.color, thickness), uniform);
+    mint_draw_line_u(line_create(rect.depth, corners[1], corners[2], rect.color, thickness), uniform);
+    mint_draw_line_u(line_create(rect.depth, corners[2], corners[3], rect.color, thickness), uniform);
+    mint_draw_line_u(line_create(rect.depth, corners[3], corners[0], rect.color, thickness), uniform);
+}
+
+void mint_draw_outlined_circle_u(Circle circle, f32 thickness, Line_Uniform uniform)
+{
+    const f32 radius = circle.size.x * 0.5f;
+
+    u32 segments = (u32)(TWO_PI * radius / 6.0f);
+    if (segments < 12)
+    {
+        segments = 12;
+    }
+    else if (segments > 128)
+    {
+        segments = 128;
+    }
+
+    const f32 step = (2.0f * M_PI) / (f32)segments;
+
+    for (u32 i = 0; i < segments; i++)
+    {
+        f32 a0 = step * (f32)i;
+        f32 a1 = step * (f32)((i + 1) % segments);
+
+        Vec2 p0 = vec2(
+            circle.pos.x + cosf(a0) * radius,
+            circle.pos.y + sinf(a0) * radius
+        );
+
+        Vec2 p1 = vec2(
+            circle.pos.x + cosf(a1) * radius,
+            circle.pos.y + sinf(a1) * radius
+        );
+
+        Line line = line_create(
+            circle.depth,
+            p0,
+            p1,
+            circle.color,
+            thickness
+        );
+
+        mint_draw_line_u(line, uniform);
+    }
 }
 
 void mint_render()
