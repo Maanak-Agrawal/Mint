@@ -127,7 +127,7 @@ void shape2D_pipeline_destroy(Shape2D_Pipeline* pipeline)
     graphics_program_destroy(&pipeline->program);
 }
 
-void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D instance, Shape2D_Uniform uniform)
+void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D_Render instance, Shape2D_Uniform uniform)
 {
     if (pipeline == NULL)
     {

@@ -36,7 +36,7 @@ int main()
     mint_graphics_init();
 
     f32 gray = 125.0f / 255.0f;
-    Rectangle rect = rectangle_create(
+    Rectangle_Render rect = rectangle_render_create(
         0,
         // vec2_scale(mint_window_get_size(main_window), 0.5f),
         vec2_scale(mint_window_get_fbsize(main_window), 0.5),
@@ -44,7 +44,7 @@ int main()
         vec3(gray, gray, gray),
         0.0f
     );
-    Circle circle = circle_create(
+    Circle_Render circle = circle_render_create(
         1,
         // vec2_scale(mint_window_get_size(main_window), 0.5f),
         vec2_scale(mint_window_get_fbsize(main_window), 0.5),
@@ -52,7 +52,7 @@ int main()
         vec3(gray, gray, gray),
         0.0f
     );
-    Line line = line_create(
+    Line_Render line = line_render_create(
         0,
         vec2(0, 0),
         vec2(1200, 1200),

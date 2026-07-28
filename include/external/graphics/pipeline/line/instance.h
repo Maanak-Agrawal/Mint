@@ -11,7 +11,7 @@ typedef struct
     Vec3 color;
     i32 depth;
     f32 width;
-} Line;
+} Line_Render;
 
-Line line_create(i32 depth, Vec2 start, Vec2 end, Vec3 color, f32 width);
+Line_Render line_render_create(i32 depth, Vec2 start, Vec2 end, Vec3 color, f32 width);
 void line_serialize(void* instance, Array* bytes);

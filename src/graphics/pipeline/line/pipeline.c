@@ -130,7 +130,7 @@ void line_pipeline_destroy(Line_Pipeline* pipeline)
 
 }
 
-void line_pipeline_add(Line_Pipeline* pipeline, Line instance, Line_Uniform uniform)
+void line_pipeline_add(Line_Pipeline* pipeline, Line_Render instance, Line_Uniform uniform)
 {
     if (pipeline == NULL)
     {

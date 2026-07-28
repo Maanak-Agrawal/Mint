@@ -30,13 +30,13 @@ void mint_graphics_shutdown();
  *  Queue one rectangle instance into the batch keyed by uniform.
  *  Drawn on the next mint_render(); batches do not persist across frames.
  */
-void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform);
+void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform);
 
-void mint_draw_circle_u(Circle instance, Circle_Uniform uniform);
+void mint_draw_circle_u(Circle_Render instance, Circle_Uniform uniform);
 
-void mint_draw_line_u(Line instance, Line_Uniform uniform);
-void mint_draw_outlined_rectangle_u(Rectangle rect, f32 thickness, Line_Uniform uniform);
-void mint_draw_outlined_circle_u(Circle circle, f32 thickness, Line_Uniform uniform);
+void mint_draw_line_u(Line_Render instance, Line_Uniform uniform);
+void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform);
+void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform);
 
 /*
  *  Clear the color buffer, render queued rectangles, and swap buffers.

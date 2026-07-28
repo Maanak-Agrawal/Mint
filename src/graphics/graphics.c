@@ -1,5 +1,7 @@
 #include"graphics/graphics.h"
+#include "graphics/pipeline/line/instance.h"
 #include "graphics/pipeline/line/pipeline.h"
+#include "graphics/pipeline/shape/instance.h"
 #include"window/window.h"
 #include"core/memory_context.h"
 #include "data_structures/string.h"
@@ -120,7 +122,7 @@ void mint_graphics_shutdown()
     ENGINE_INFO("Shutdown Mint Graphics");
 }
 
-void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform)
+void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform)
 {
     if (!graphics.valid)
     {
@@ -130,7 +132,7 @@ void mint_draw_rectangle_u(Rectangle instance, Rectangle_Uniform uniform)
 }
 
 
-void mint_draw_circle_u(Circle instance, Circle_Uniform uniform)
+void mint_draw_circle_u(Circle_Render instance, Circle_Uniform uniform)
 {
     if (!graphics.valid)
     {
@@ -139,7 +141,7 @@ void mint_draw_circle_u(Circle instance, Circle_Uniform uniform)
     shape2D_pipeline_add(&graphics.circle_pipeline, instance, uniform);
 }
 
-void mint_draw_line_u(Line instance, Line_Uniform uniform)
+void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
 {
     if (!graphics.valid)
     {
@@ -148,7 +150,7 @@ void mint_draw_line_u(Line instance, Line_Uniform uniform)
     line_pipeline_add(&graphics.line_pipeline, instance, uniform);
 }
 
-void mint_draw_outlined_rectangle_u(Rectangle rect, f32 thickness, Line_Uniform uniform)
+void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform)
 {
     Vec2 half = vec2(rect.size.x * 0.5f, rect.size.y * 0.5f);
 
@@ -171,13 +173,13 @@ void mint_draw_outlined_rectangle_u(Rectangle rect, f32 thickness, Line_Uniform 
         );
     }
 
-    mint_draw_line_u(line_create(rect.depth, corners[0], corners[1], rect.color, thickness), uniform);
-    mint_draw_line_u(line_create(rect.depth, corners[1], corners[2], rect.color, thickness), uniform);
-    mint_draw_line_u(line_create(rect.depth, corners[2], corners[3], rect.color, thickness), uniform);
-    mint_draw_line_u(line_create(rect.depth, corners[3], corners[0], rect.color, thickness), uniform);
+    mint_draw_line_u(line_render_create(rect.depth, corners[0], corners[1], rect.color, thickness), uniform);
+    mint_draw_line_u(line_render_create(rect.depth, corners[1], corners[2], rect.color, thickness), uniform);
+    mint_draw_line_u(line_render_create(rect.depth, corners[2], corners[3], rect.color, thickness), uniform);
+    mint_draw_line_u(line_render_create(rect.depth, corners[3], corners[0], rect.color, thickness), uniform);
 }
 
-void mint_draw_outlined_circle_u(Circle circle, f32 thickness, Line_Uniform uniform)
+void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform)
 {
     const f32 radius = circle.size.x * 0.5f;
 
@@ -208,7 +210,7 @@ void mint_draw_outlined_circle_u(Circle circle, f32 thickness, Line_Uniform unif
             circle.pos.y + sinf(a1) * radius
         );
 
-        Line line = line_create(
+        Line_Render line = line_render_create(
             circle.depth,
             p0,
             p1,

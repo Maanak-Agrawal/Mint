@@ -21,5 +21,5 @@ typedef struct
 
 Shape2D_Pipeline shape2D_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap);
 void shape2D_pipeline_destroy(Shape2D_Pipeline* pipeline);
-void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D instance, Shape2D_Uniform uniform);
+void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D_Render instance, Shape2D_Uniform uniform);
 void shape2D_pipeline_render(Shape2D_Pipeline* pipeline);
