@@ -440,6 +440,38 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
                     }
                 }
                 break;
+            case 'v':
+                fmt++;
+                switch (*fmt)
+                {
+                    case '2':
+                        temp_string = vec2_str(parse_memory, va_arg(args, Vec2));
+                        break;
+                    case '3':
+                        temp_string = vec3_str(parse_memory, va_arg(args, Vec3));
+                        break;
+                    default:
+                        fmt--;
+                        temp_string = (String_View){0};
+                        break;
+                }
+                break;
+            case 'g':
+                fmt++;
+                switch (*fmt)
+                {
+                    case 'r':
+                        temp_string = rect_str(parse_memory, va_arg(args, Rectangle));
+                        break;
+                    case 'c':
+                        temp_string = circle_str(parse_memory, va_arg(args, Circle));
+                        break;
+                    default:
+                        fmt--;
+                        temp_string = (String_View){0};
+                        break;
+                }
+                break;
             default:
                 temp_string = (String_View){0};
                 break;

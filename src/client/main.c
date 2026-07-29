@@ -97,6 +97,7 @@ int main()
             }
             rect1.color = vec3(225, 0, 0);
             rect2.color = vec3(225, 0, 0);
+            ENGINE_INFO("Collision: r1: %gr r2 %gr", r1, r2);
         }
         else
         {
@@ -104,7 +105,6 @@ int main()
             rect2.color = vec3(gray, gray, gray);
         }
 
-        // mint_draw_rectangle(rect);
         rect1.pos = r1.pos;
         rect2.pos = r2.pos;
         if (input_key_down(MK_F))

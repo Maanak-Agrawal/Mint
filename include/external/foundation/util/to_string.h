@@ -4,7 +4,10 @@
 #include"core/types.h"
 #include"platform/time.h"
 #include"data_structures/string.h"
-
+#include"math/vec2.h"
+#include"math/vec3.h"
+#include"math/geometry/rectangle.h"
+#include"math/geometry/circle.h"
 /*
  *  Formatting helpers used by mint_log (and callers that need scratch text).
  *  Numeric / date helpers write into caller-provided `memory` and return a
@@ -259,5 +262,108 @@ static inline String_View date_str(char* memory, Mint_Date_Time date)
     return (String_View){
         .chars = start,
         .length = (u64)(memory - start)
+    };
+}
+
+static inline String_View vec2_str(char* memory, Vec2 v)
+{
+    char* ptr = memory;
+
+    *ptr++ = '(';
+
+    String_View x = float_str(ptr, v.x);
+    ptr += x.length;
+
+    *ptr++ = ',';
+    *ptr++ = ' ';
+
+    String_View y = float_str(ptr, v.y);
+    ptr += y.length;
+
+    *ptr++ = ')';
+    *ptr = '\0';
+
+    return (String_View){
+        .chars= memory,
+        .length = (u64)(ptr - memory)
+    };
+}
+
+static inline String_View vec3_str(char* memory, Vec3 v)
+{
+    char* ptr = memory;
+
+    *ptr++ = '(';
+
+    String_View x = float_str(ptr, v.x);
+    ptr += x.length;
+
+    *ptr++ = ',';
+    *ptr++ = ' ';
+
+    String_View y = float_str(ptr, v.y);
+    ptr += y.length;
+
+    *ptr++ = ',';
+    *ptr++ = ' ';
+
+    String_View z = float_str(ptr, v.z);
+
+    ptr += z.length;
+
+    *ptr++ = ')';
+    *ptr = '\0';
+
+    return (String_View){
+        .chars= memory,
+        .length = (u64)(ptr - memory)
+    };
+}
+
+static inline String_View rect_str(char* memory, Rectangle r)
+{
+    char* ptr = memory;
+
+    memcpy(ptr, "Rect: pos ", 10);
+    ptr += 10;
+
+    String_View sv = vec2_str(ptr, r.pos);
+    ptr += sv.length;
+
+    memcpy(ptr, " size ", 6);
+    ptr += 6;
+
+    sv = vec2_str(ptr, r.size);
+    ptr += sv.length;
+
+    *ptr = '\0';
+
+    return (String_View){
+        .chars = memory,
+        .length = (u64)(ptr - memory)
+    };
+}
+
+static inline String_View circle_str(char* memory, Circle c)
+{
+    char* ptr = memory;
+
+    memcpy(ptr, "Circle: center ", 15);
+    ptr += 15;
+
+    String_View sv = vec2_str(ptr, c.center);
+    ptr += sv.length;
+
+    memcpy(ptr, " radius ", 8);
+    ptr += 8;
+
+    sv = float_str(ptr, c.radius);
+    ptr += sv.length;
+
+    *ptr = '\0';
+
+    return (String_View){
+        .chars = memory,
+        .length = (u64)(ptr - memory)
     };
 }
