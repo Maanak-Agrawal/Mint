@@ -89,15 +89,15 @@ int main()
         {
             if (cur == &r1)
             {
-                r1.pos = vec2_add(r1.pos, vec2_scale(colr.normal, colr.depth));
+                colr_resolve(colr, &r1);
             }
             else
             {
-                r2.pos = vec2_sub(r2.pos, vec2_scale(colr.normal, colr.depth));
+                colr.depth *= -1;
+                colr_resolve(colr, &r2);
             }
             rect1.color = vec3(225, 0, 0);
             rect2.color = vec3(225, 0, 0);
-            ENGINE_INFO("Collision: r1: %gr r2 %gr", r1, r2);
         }
         else
         {
@@ -107,7 +107,7 @@ int main()
 
         // rect1.pos = r1.pos;
         // rect2.pos = r2.pos;
-        if (input_key_down(MK_F))
+        if (input_key_down(MK_SPACE))
         {
             mint_draw_outlined_rectangle(rect1, 5);
             mint_draw_outlined_rectangle(rect2, 5);

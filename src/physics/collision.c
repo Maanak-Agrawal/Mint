@@ -115,3 +115,13 @@ Collision_Result collision_circle_circle(Circle c1, Circle c2)
 
     return result;
 }
+
+void collision_resolve_rect(Collision_Result result, Rectangle* r)
+{
+    r->pos = vec2_add(r->pos, vec2_scale(result.normal, result.depth));
+}
+
+void collision_resolve_circle(Collision_Result result, Circle* c)
+{
+    c->center = vec2_add(c->center, vec2_scale(result.normal, result.depth));
+}

@@ -18,3 +18,9 @@ Collision_Result collision_rect_circle(Rectangle r, Circle c);
 
 #define col_cc(c1, c2) (collision_circle_circle((c1), (c2)))
 Collision_Result collision_circle_circle(Circle cf, Circle c2);
+
+#define colr_resolve(result, r) (collision_resolve_rect((result), (r)))
+void collision_resolve_rect(Collision_Result result, Rectangle* r);
+
+#define colc_resolve(result, c) (collision_resolve_rect((result), (c)))
+void collision_resolve_circle(Collision_Result result, Circle* c);
