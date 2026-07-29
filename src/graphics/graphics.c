@@ -152,7 +152,8 @@ void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
 
 void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform)
 {
-    Vec2 half = vec2(rect.size.x * 0.5f, rect.size.y * 0.5f);
+    Rectangle r = *(Rectangle*)(rect.rect);
+    Vec2 half = vec2(r.size.x * 0.5f, r.size.y * 0.5f);
 
     Vec2 corners[4] = {
         {-half.x, -half.y},
@@ -168,8 +169,8 @@ void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_U
     {
         Vec2 p = corners[i];
         corners[i] = vec2(
-            rect.pos.x + p.x * c - p.y * s,
-            rect.pos.y + p.x * s + p.y * c
+            r.pos.x + p.x * c - p.y * s,
+            r.pos.y + p.x * s + p.y * c
         );
     }
 
@@ -181,7 +182,8 @@ void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_U
 
 void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform)
 {
-    const f32 radius = circle.size.x * 0.5f;
+    Circle c = *(Circle*)(circle.circle);
+    const f32 radius = c.radius * 0.5f;
 
     u32 segments = (u32)(TWO_PI * radius / 6.0f);
     if (segments < 12)
@@ -201,13 +203,13 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
         f32 a1 = step * (f32)((i + 1) % segments);
 
         Vec2 p0 = vec2(
-            circle.pos.x + cosf(a0) * radius,
-            circle.pos.y + sinf(a0) * radius
+            c.center.x + cosf(a0) * radius,
+            c.center.y + sinf(a0) * radius
         );
 
         Vec2 p1 = vec2(
-            circle.pos.x + cosf(a1) * radius,
-            circle.pos.y + sinf(a1) * radius
+            c.center.x + cosf(a1) * radius,
+            c.center.y + sinf(a1) * radius
         );
 
         Line_Render line = line_render_create(
