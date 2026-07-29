@@ -23,10 +23,12 @@ Implemented:
 - File Center
     - Hot swap
 - Input/Event Layer (2 seperate accesible APIS)
-- Math Layer (Vec2/Vec3, basic Mat3 with no operations CPU side))
+- Math Layer (Vec2/Vec3, basic Mat3 with no operations CPU side)
 
 Todo:
-- Physics
+- Physics (mostly just collisions in all reality)
+- Convenience API (primitive math logging for vectors + geometry)
+- Refactor Graphics slightly so that renderable components instead store a pointer to their backend geometry so that manual updating is not required.
 
 Roadmap (far in future):
 - ECS structuring. Decide on architecture (pool based vs archetypes)

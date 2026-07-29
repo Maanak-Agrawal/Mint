@@ -164,6 +164,17 @@ find_package(glfw3 CONFIG REQUIRED)
 target_link_libraries(MintAPI PUBLIC glfw)
 target_link_libraries(MintAPI PUBLIC MintConfig)
 
+add_library(MintPhysics
+    src/physics/collision.c
+)
+
+target_include_directories(MintPhysics
+    PUBLIC
+        include/external/foundation
+        include/external
+    PRIVATE include/internal
+)
+
 # -------------------------
 # Engine meta target
 # -------------------------
@@ -174,6 +185,7 @@ target_link_libraries(Mint INTERFACE
     MintCore
     MintGraphics
     MintAPI
+    MintPhysics
 )
 
 # -------------------------

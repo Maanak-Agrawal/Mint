@@ -1,4 +1,5 @@
 #include "input/event.h"
+#include "math/geometry/rectangle.h"
 #include"platform/time.h"
 #include"core/logger.h"
 #include"core/memory_context.h"
@@ -9,6 +10,7 @@
 #include"input/input.h"
 #include"math/vec2.h"
 #include<glad/glad.h>
+#include"physics/collision.h"
 
 // Main function meant for testing. Main should be client defined.
 int main()
@@ -36,30 +38,14 @@ int main()
     mint_graphics_init();
 
     f32 gray = 125.0f / 255.0f;
-    Rectangle_Render rect = rectangle_render_create(
-        0,
-        // vec2_scale(mint_window_get_size(main_window), 0.5f),
-        vec2_scale(mint_window_get_fbsize(main_window), 0.5),
-        vec2(200.0f, 200.0f),
-        vec3(gray, gray, gray),
-        0.0f
-    );
-    Circle_Render circle = circle_render_create(
-        1,
-        // vec2_scale(mint_window_get_size(main_window), 0.5f),
-        vec2_scale(mint_window_get_fbsize(main_window), 0.5),
-        200.0f,
-        vec3(gray, gray, gray),
-        0.0f
-    );
-    Line_Render line = line_render_create(
-        0,
-        vec2(0, 0),
-        vec2(1200, 1200),
-        vec3(125, 125, 125),
-        5.0f
-    );
+    Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 200.0f));
+    Rectangle_Render rect1 = rectangle_render_create(0, r1.pos, r1.size, vec3(gray, gray, gray), 0.0f);
 
+    Rectangle r2 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.25), vec2(200.0f, 200.0f));
+    Rectangle_Render rect2 = rectangle_render_create(0, r2.pos, r2.size, vec3(gray, gray, gray), 0.0f);
+
+
+    Rectangle* cur = &r1;
     b8 running = true;
     while (running)
     {
@@ -70,35 +56,67 @@ int main()
         }
         if (input_key_down(MK_W))
         {
-            rect.pos.y += 10;
-            circle.pos.y += 10;
+            cur->pos.y += 10;
         }
         if (input_key_down(MK_S))
         {
-            rect.pos.y -= 10;
-            circle.pos.y -= 10;
+            cur->pos.y -= 10;
         }
         if (input_key_down(MK_D))
         {
-            rect.pos.x += 10;
-            circle.pos.x += 10;
+            cur->pos.x += 10;
         }
         if (input_key_down(MK_A))
         {
-            rect.pos.x -= 10;
-            circle.pos.x -= 10;
+            cur->pos.x -= 10;
+        }
+        if (input_key_pressed(MK_C))
+        {
+            if (cur == &r1)
+            {
+                cur = &r2;
+            }
+            else
+            {
+                cur = &r1;
+            }
         }
         hotswap_check();
         mint_logger_hotswap();
 
-        rect.rotation = (f32)time_to_s(mint_now());
+        Collision_Result colr = col_rr(r1, r2);
+        if (colr.hit)
+        {
+            if (cur == &r1)
+            {
+                r1.pos = vec2_add(r1.pos, vec2_scale(colr.normal, colr.depth));
+            }
+            else
+            {
+                r2.pos = vec2_sub(r2.pos, vec2_scale(colr.normal, colr.depth));
+            }
+            rect1.color = vec3(225, 0, 0);
+            rect2.color = vec3(225, 0, 0);
+        }
+        else
+        {
+            rect1.color = vec3(gray, gray, gray);
+            rect2.color = vec3(gray, gray, gray);
+        }
 
-        f32 c = fmodf(rect.rotation / 5, 1.0f);
         // mint_draw_rectangle(rect);
-        mint_draw_outlined_rectangle(rect, 5);
-        // mint_draw_circle(circle);
-        mint_draw_outlined_circle(circle, 5);
-        mint_draw_line(line);
+        rect1.pos = r1.pos;
+        rect2.pos = r2.pos;
+        if (input_key_down(MK_F))
+        {
+            mint_draw_outlined_rectangle(rect1, 5);
+            mint_draw_outlined_rectangle(rect2, 5);
+        }
+        else
+        {
+            mint_draw_rectangle(rect1);
+            mint_draw_rectangle(rect2);
+        }
         mint_render();
     }
 
