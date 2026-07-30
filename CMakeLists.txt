@@ -166,6 +166,7 @@ target_link_libraries(MintAPI PUBLIC MintConfig)
 
 add_library(MintPhysics
     src/physics/collision.c
+    src/physics/raycast.c
 )
 
 target_include_directories(MintPhysics
