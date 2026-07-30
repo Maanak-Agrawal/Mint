@@ -12,6 +12,7 @@
 #define mint_draw_circle(circle) (mint_draw_circle_u((circle), (Circle_Uniform){0}))
 #define mint_draw_outlined_circle(circle, thickness) (mint_draw_outlined_circle_u((circle), (thickness), (Line_Uniform){0}))
 #define mint_draw_line(line) (mint_draw_line_u((line), (Line_Uniform){0}))
+#define mint_draw_arrow(line) (mint_draw_arrow_u(line, (Line_Uniform){0}))
 
 /*
  *  Load GLAD, build orthographic projection from the current window size,
@@ -32,12 +33,13 @@ void mint_graphics_shutdown();
  *  Drawn on the next mint_render(); batches do not persist across frames.
  */
 void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform);
+void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform);
 
 void mint_draw_circle_u(Circle_Render instance, Circle_Uniform uniform);
+void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform);
 
 void mint_draw_line_u(Line_Render instance, Line_Uniform uniform);
-void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform);
-void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform);
+void mint_draw_arrow_u(Line_Render line, Line_Uniform uniform);
 
 /*
  *  Clear the color buffer, render queued rectangles, and swap buffers.

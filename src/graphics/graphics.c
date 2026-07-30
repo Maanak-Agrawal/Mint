@@ -41,7 +41,8 @@ void mint_graphics_init(const char* config_path)
         GRAPHICS_ERROR("Failed to load OpenGL via GLAD");
         return;
     }
-    
+    glEnable(GL_DEPTH_TEST); 
+
     Config* config = fc_config_load(config_path);
     if (config != NULL) 
     {
@@ -235,6 +236,35 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
     }
 }
 
+
+void mint_draw_arrow_u(Line_Render line, Line_Uniform uniform)
+{
+    mint_draw_line_u(line, uniform);
+
+    Vec2 dir = vec2_norm(vec2_sub(line.end, line.start));
+    Vec2 perp = vec2(-dir.y, dir.x);
+
+    Vec2 tip = line.end;
+
+    f32 size = 20.0f;
+    f32 width = 10.0f;
+
+    Line_Render arrow = line;
+
+    arrow.start = tip;
+    arrow.end = vec2_add(
+        vec2_sub(tip, vec2_scale(dir, size)),
+        vec2_scale(perp, width)
+    );
+    mint_draw_line_u(arrow, uniform);
+
+    arrow.end = vec2_sub(
+        vec2_sub(tip, vec2_scale(dir, size)),
+        vec2_scale(perp, width)
+    );
+    mint_draw_line_u(arrow, uniform);
+}
+
 Camera* mint_get_camera()
 {
     return &graphics.camera;
@@ -261,7 +291,7 @@ void mint_render()
 
     GRAPHICS_TRACE("Beginning frame render...");
     glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     graphics.rectangle_pipeline.camera_zoom = graphics.camera.zoom;
     graphics.rectangle_pipeline.camera_pos = graphics.camera.pos;

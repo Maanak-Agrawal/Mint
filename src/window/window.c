@@ -158,6 +158,9 @@ void mint_window_init()
     }
 
     initialized = true;
+
+    // Graphics backend requires this.
+    glfwWindowHint(GLFW_DEPTH_BITS, 24);
     ENGINE_INFO("Initialized Window API");
     return;
 }

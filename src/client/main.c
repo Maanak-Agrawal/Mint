@@ -113,18 +113,18 @@ int main()
         hotswap_check();
         mint_logger_hotswap();
 
-        Collision_Result colr = col_rr(r1, r2);
+        Collision_Result colr;
+        if (cur == &r1)
+        {
+            colr = col_rr(r1, r2);
+        }
+        else        
+        {
+            colr = col_rr(r2, r1);
+        }
         if (colr.hit)
         {
-            if (cur == &r1)
-            {
-                colr_resolve(colr, &r1);
-            }
-            else
-            {
-                colr.depth *= -1;
-                colr_resolve(colr, &r2);
-            }
+            colr_resolve(colr, cur);
             rect1.color = vec3(225, 0, 0);
             rect2.color = vec3(225, 0, 0);
         }
