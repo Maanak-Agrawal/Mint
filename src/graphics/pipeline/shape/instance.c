@@ -37,7 +37,7 @@ void shape2D_serialize(void* instance, Array* bytes)
     {
         case SHAPE2D_RECTANGLE:
         {
-            pos = s.rect->pos;
+            pos = rect_center(*s.rect);
             size = s.rect->size;
             break;
         }

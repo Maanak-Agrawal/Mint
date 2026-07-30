@@ -6,6 +6,7 @@
 #include"graphics/gpu/vbo.h"
 #include"graphics/gpu/ebo.h"
 
+// The passed in position is the center of the rendered shape. e.g. rectangle at 200, 200, with size 100, 100 will span from 150, 150 -> 250, 250,
 typedef struct
 {
     Graphics_Program program;

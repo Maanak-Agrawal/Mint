@@ -1,5 +1,6 @@
 #include "core/frame.h"
 #include "graphics/camera.h"
+#include "graphics/pipeline/line/instance.h"
 #include "input/event.h"
 #include "math/geometry/rectangle.h"
 #include"platform/time.h"
@@ -41,7 +42,7 @@ int main()
     mint_graphics_init("graphics.json");
 
     f32 gray = 125.0f / 255.0f;
-    Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 200.0f));
+    Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 100.0f));
     Rectangle_Render rect1 = rectangle_render_create(0, &r1, vec3(gray, gray, gray), 0.0f);
 
     Rectangle r2 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.25), vec2(200.0f, 200.0f));
@@ -124,9 +125,12 @@ int main()
         }
         if (colr.hit)
         {
+            Vec2 start = rect_center(*cur);
             colr_resolve(colr, cur);
             rect1.color = vec3(225, 0, 0);
             rect2.color = vec3(225, 0, 0);
+            Vec2 end = vec2_add(start, vec2_scale(colr.normal, vec2_len(vec2_scale(cur->size, 0.25))));
+            mint_draw_arrow(line_render_create(-1, start, end, vec3(255, 255, 255), 5));
         }
         else
         {
