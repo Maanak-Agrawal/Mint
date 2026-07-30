@@ -1,4 +1,5 @@
 #include<time.h>
+#include<errno.h>
 #include"platform/time.h"
 
 typedef struct timespec timespec;
@@ -38,3 +39,19 @@ Mint_Date_Time time_to_date(Mint_Time wall_time)
     };
 }
 
+void mint_sleep(Mint_Time sleep)
+{
+    if (sleep == 0)
+        return;
+
+    struct timespec req = {
+        .tv_sec  = sleep / 1000000000ULL,
+        .tv_nsec = sleep % 1000000000ULL,
+    };
+
+    while (nanosleep(&req, &req) == -1 && errno == EINTR)
+    {
+        // Continue sleeping for the remaining time.
+    }
+
+}

@@ -1,3 +1,4 @@
+#include "core/frame.h"
 #include "input/event.h"
 #include "math/geometry/rectangle.h"
 #include"platform/time.h"
@@ -33,7 +34,8 @@ int main()
         .minor = 3,
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
-    mint_window_set_vsync(main_window, true);
+    mint_set_fps(60);
+    // mint_window_set_vsync(main_window, true);
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init();
 
@@ -49,26 +51,29 @@ int main()
     b8 running = true;
     while (running)
     {
+        mint_frame_start();
         input_update();
+        f32 dt = mint_dt();
+        
         if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
         {
             running = false;
         }
         if (input_key_down(MK_W))
         {
-            cur->pos.y += 10;
+            cur->pos.y += 600 * dt;
         }
         if (input_key_down(MK_S))
         {
-            cur->pos.y -= 10;
+            cur->pos.y -= 600 * dt;
         }
         if (input_key_down(MK_D))
         {
-            cur->pos.x += 10;
+            cur->pos.x += 600 * dt;
         }
         if (input_key_down(MK_A))
         {
-            cur->pos.x -= 10;
+            cur->pos.x -= 600 * dt;
         }
         if (input_key_pressed(MK_C))
         {
@@ -105,8 +110,6 @@ int main()
             rect2.color = vec3(gray, gray, gray);
         }
 
-        // rect1.pos = r1.pos;
-        // rect2.pos = r2.pos;
         if (input_key_down(MK_SPACE))
         {
             mint_draw_outlined_rectangle(rect1, 5);
@@ -117,7 +120,9 @@ int main()
             mint_draw_rectangle(rect1);
             mint_draw_rectangle(rect2);
         }
+
         mint_render();
+        mint_frame_end();
     }
 
     mint_graphics_shutdown();

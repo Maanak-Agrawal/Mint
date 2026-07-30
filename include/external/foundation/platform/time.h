@@ -51,6 +51,8 @@ Mint_Time mint_now();
  */
 Mint_Time time_frequency();
 
+void mint_sleep(Mint_Time sleep);
+
 /*
  *  Converts Mint_Time nanoseconds to seconds (f64).
  */
