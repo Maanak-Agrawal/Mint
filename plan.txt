@@ -14,25 +14,46 @@ Implemented:
     - Immutable String View
 - Logger
     - Per Subsystem logging and filtering
-        - Needs to be Moved to a Hot-Reloadable Config file.
     - Trace, Debug, Info, Warning, Error (in that order)
     - Unused Assert that will abort on errors (and log an error message)
+    - Native Logging For Math Primitives (geometry & vectors)
 - Graphics
-    - Rectangle Pipeline Made
+    - Shape2D pipeline
+        - Geometry backed (stores pointer to a geometry backend with position + size data, will eventually shift to be a transform component)
+        - Rectangle
+        - Circle
+    - Line Pipeline
 - Window
 - File Center
     - Hot swap
 - Input/Event Layer (2 seperate accesible APIS)
-- Math Layer (Vec2/Vec3, basic Mat3 with no operations CPU side)
+- Math Layer
+    - Vectors (vec2, vec2)
+    - Matrixes (mat3, no operations currently)
+    - Geometry
+        - Currently all store positions; will likely shift to just storing a size/radus whenever ECS is created (favor a 'Transform' component)
+        - Rectangle
+        - Ray
+        - Circle
+
+- Physics
+    - Collisions
+        - Circle -> Circle
+        - Circle -> Ray
+        - Rect -> Rect
+        - Rect -> Ray
+        - Rect -> Circle
 
 Todo:
-- Physics (mostly just collisions in all reality)
-- Convenience API (primitive math logging for vectors + geometry)
-- Refactor Graphics slightly so that renderable components instead store a pointer to their backend geometry so that manual updating is not required.
+- Proper Camera abstraction (barebones for now; just a position + zoom)
+- More Debug Drawing (arrows)
+- Threading API
 
-Roadmap (far in future):
-- ECS structuring. Decide on architecture (pool based vs archetypes)
-- Decide on scripting language. Current choice is python
+Roadmap:
+(not so far in future)
+    - ECS structuring. Decide on architecture (pool based vs archetypes)
+(far in future)
+    - Decide on scripting language. Current choice is python
 
 
 Improvements:

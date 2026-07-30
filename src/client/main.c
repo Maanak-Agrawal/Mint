@@ -35,7 +35,7 @@ int main()
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
     mint_set_fps(60);
-    // mint_window_set_vsync(main_window, true);
+
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init();
 
