@@ -18,6 +18,11 @@ Implemented:
     - Unused Assert that will abort on errors (and log an error message)
     - Native Logging For Math Primitives (geometry & vectors)
 - Graphics
+    - Camera abstraction
+        - Will evolve more whenever the ECS is in place. We want to be able to focus on a position/entity in the future.
+    - Debug Drawing
+        - Outlined shapes (rects, circles)
+        - Arrows
     - Shape2D pipeline
         - Geometry backed (stores pointer to a geometry backend with position + size data, will eventually shift to be a transform component)
         - Rectangle
@@ -45,14 +50,11 @@ Implemented:
         - Rect -> Circle
 
 Todo:
-- Proper Camera abstraction (barebones for now; just a position + zoom)
-- More Debug Drawing (arrows)
 - Threading API
+- ECS ;)
 
 Roadmap:
-(not so far in future)
-    - ECS structuring. Decide on architecture (pool based vs archetypes)
-(far in future)
+    - Networking
     - Decide on scripting language. Current choice is python
 
 
