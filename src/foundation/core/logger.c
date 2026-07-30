@@ -191,7 +191,7 @@ Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
     return cur_log_idx++;
 }
 
-void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, Mint_Log_Level level)
+void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, const char* level)
 {
     if (!initialized)
     {
@@ -199,10 +199,10 @@ void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel chann
     }
     Mint_Logger* view = &logs[logger];
     view->enabled_channels[channel] = true;
-    view->channel_levels[channel] = level;
+    view->channel_levels[channel] = log_level_from_str(level);
 }
 
-void mint_logger_set_level(Mint_Log_Channel channel, Mint_Log_Level level)
+void mint_logger_set_level(Mint_Log_Channel channel, const char* level)
 {
     if (!initialized)
     {
@@ -211,7 +211,7 @@ void mint_logger_set_level(Mint_Log_Channel channel, Mint_Log_Level level)
     for (u32 i = 0; i < num_log_files; i++)
     {
         logs[i].enabled_channels[channel] = true;
-        logs[i].channel_levels[channel] = level;
+        logs[i].channel_levels[channel] = log_level_from_str(level);
     }
 }
 

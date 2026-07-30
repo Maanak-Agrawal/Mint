@@ -4,6 +4,7 @@
 #include"data_structures/string.h"
 #include"platform/file.h"
 #include"allocators/generic_allocator.h"
+#include"math/vec2.h"
 
 /*
  *  JSON config primitive (yyjson). Same frame as Image / Shader / Mesh
@@ -95,3 +96,6 @@ Array* config_get_keys(const Config* config);
  *  Array (length 0). Non-string elements are skipped.
  */
 Array* config_get_string_array(const Config* config, const char* key);
+
+Array* config_get_float_array(const Config* config, const char* key);
+Vec2 config_get_vec2(const Config* config, const char* key);

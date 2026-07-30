@@ -132,6 +132,7 @@ add_library(MintGraphics
     src/graphics/pipeline/line/uniform.c
 
     src/graphics/graphics.c
+    src/graphics/camera.c
 )
 
 target_include_directories(MintGraphics

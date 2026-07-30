@@ -1,4 +1,5 @@
 #pragma once
+#include "graphics/camera.h"
 #include "graphics/pipeline/line/instance.h"
 #include "graphics/pipeline/line/uniform.h"
 #include"pipeline/shape/uniform.h"
@@ -18,7 +19,7 @@
  *  Requires an active GL context (mint_window_init). On failure, module stays
  *  invalid and draw/render/shutdown no-op.
  */
-void mint_graphics_init();
+void mint_graphics_init(const char* config_path);
 
 /*
  *  Destroy the rectangle pipeline and clear module state. No-op if not valid.
@@ -44,3 +45,6 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
  *  No-op if graphics is not valid.
  */
 void mint_render();
+
+
+Camera* mint_get_camera();

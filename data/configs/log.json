@@ -2,9 +2,6 @@
     "engine": true,
     "engine_level": "debug",
 
-    "graphics": true,
-    "graphics_level": "info",
-
     "memory": true,
     "memory_level": "info",
 

@@ -19,10 +19,10 @@ static void test_hash(void)
 static void test_logger_policy(void)
 {
     /* Boot already happened in main. Exercise channel policy APIs. */
-    mint_logger_set_level(MINT_LOG_ENGINE, MINT_LOG_ERROR);
+    mint_logger_set_level(MINT_LOG_ENGINE, "error");
     mint_logger_disable_channel(MINT_LOG_DATASTRUCTURE);
     mint_logger_enable_channel(MINT_LOG_DATASTRUCTURE);
-    mint_logger_set_level(MINT_LOG_ENGINE, MINT_LOG_INFO);
+    mint_logger_set_level(MINT_LOG_ENGINE, "error");
 
     Mint_Log_Handle def = mint_log_default();
     ENGINE_ASSERT(def >= 0, "mint_log_default after boot");

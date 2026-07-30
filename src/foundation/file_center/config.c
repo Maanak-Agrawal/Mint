@@ -436,3 +436,43 @@ Array* config_get_string_array(const Config* config, const char* key)
     FILE_CENTER_TRACE("config_get_string_array: key='%c' %u strings", key, strings->length);
     return strings;
 }
+
+Array* config_get_float_array(const Config* config, const char* key)
+{
+    yyjson_val* val = config_key(config, key);
+    if (!yyjson_is_arr(val))
+    {
+        return NULL;
+    }
+
+    size_t count = yyjson_arr_size(val);
+    Array* floats = arr_create_reserve(f32, Array_Value, count > 0 ? (u64)count : 1);
+    if (floats == NULL)
+    {
+        return NULL;
+    }
+
+    size_t idx, max;
+    yyjson_val* elem;
+    yyjson_arr_foreach(val, idx, max, elem)
+    {
+        if (!yyjson_is_num(elem))
+        {
+            continue;
+        }
+
+        f32 value = (f32)yyjson_get_num(elem);
+        array_push(floats, &value);
+    }
+
+    FILE_CENTER_TRACE("config_get_float_array: key='%s' %u floats", key, floats->length);
+    return floats;
+}
+
+Vec2 config_get_vec2(const Config* config, const char* key)
+{
+    Array* v = config_get_float_array(config, key);
+    Vec2 vec = vec2(*(f32*)array_get(v, 0), *(f32*)array_get(v, 1));
+    array_destroy(v);
+    return  vec;
+}

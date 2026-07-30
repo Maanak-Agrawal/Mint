@@ -1,4 +1,5 @@
 #include "core/frame.h"
+#include "graphics/camera.h"
 #include "input/event.h"
 #include "math/geometry/rectangle.h"
 #include"platform/time.h"
@@ -37,7 +38,7 @@ int main()
     mint_set_fps(60);
 
     input_init("pretend/this/is/a/config.json");
-    mint_graphics_init();
+    mint_graphics_init("graphics.json");
 
     f32 gray = 125.0f / 255.0f;
     Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 200.0f));
@@ -47,6 +48,7 @@ int main()
     Rectangle_Render rect2 = rectangle_render_create(0, &r2, vec3(gray, gray, gray), 0.0f);
 
 
+    Camera* cam = mint_get_camera();
     Rectangle* cur = &r1;
     b8 running = true;
     while (running)
@@ -86,6 +88,28 @@ int main()
                 cur = &r1;
             }
         }
+        if (input_key_down(MK_UP))
+        {
+            cam->pos.y += 600 * dt;
+        }
+        if (input_key_down(MK_DOWN))
+        {
+            cam->pos.y -= 600 * dt;
+        }
+        if (input_key_down(MK_RIGHT))
+        {
+            cam->pos.x += 600 * dt;
+        }
+        if (input_key_down(MK_LEFT))
+        {
+            cam->pos.x -= 600 * dt;
+        }
+        Vec2 scroll = input_mouse_scroll();
+        if (scroll.y)
+        {
+            cam->zoom += scroll.y / 100;
+        }
+
         hotswap_check();
         mint_logger_hotswap();
 

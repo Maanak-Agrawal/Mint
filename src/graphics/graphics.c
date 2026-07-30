@@ -1,4 +1,7 @@
 #include"graphics/graphics.h"
+#include "core/logger.h"
+#include "file_center/config.h"
+#include "graphics/camera.h"
 #include "graphics/pipeline/line/instance.h"
 #include "graphics/pipeline/line/pipeline.h"
 #include "graphics/pipeline/shape/instance.h"
@@ -19,10 +22,7 @@ typedef struct
     b8 valid;
     u32 win_height;
     u32 win_width;
-
-    // Here while we wait on a proper camera abstraction
-    Vec2 cam_pos;
-    f32 cam_zoom;
+    Camera camera;
 
     Mat3 projection_mat;
     Shape2D_Pipeline rectangle_pipeline;
@@ -32,17 +32,31 @@ typedef struct
 
 static Graphics graphics;
 
-void mint_graphics_init()
+void mint_graphics_init(const char* config_path)
 {
-    mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
+
     graphics = (Graphics){0};
     if (!gladLoadGL())
     {
         GRAPHICS_ERROR("Failed to load OpenGL via GLAD");
         return;
     }
-    graphics.cam_zoom = 1.0f;
-    graphics.cam_pos = (Vec2){0.0f, 0.0f};
+    
+    Config* config = fc_config_load(config_path);
+    if (config != NULL) 
+    {
+        if (config_get_bool(config, "logging"))
+        {
+            mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, config_get_string(config, "log_level").chars);
+        }
+    
+        graphics.camera = camera_create(config_get_vec2(config, "camera_start_pos"), config_get_f32(config, "camera_zoom"));
+    }
+    else
+    {
+        mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, "info");
+        graphics.camera = camera_create(vec2(0.0, 0.0), 1.0);
+    }
 
     Vec2 window_size = mint_window_get_fbsize(mint_window_main());
     graphics.win_width = (u32)window_size.x;
@@ -90,7 +104,7 @@ void mint_graphics_init()
 
     if (graphics.circle_pipeline.heap == NULL)
     {
-        GRAPHICS_ERROR("Failed to create rectangle pipeline");
+        GRAPHICS_ERROR("Failed to create circle pipeline");
         return;
     }
     
@@ -106,9 +120,6 @@ void mint_graphics_init()
     graphics.line_pipeline = line_pipeline_create(graphics.projection_mat, line_shader, memory_context.persistent_heap);
 
     graphics.valid = true;
-
-    mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO);
-    ENGINE_INFO("Initialized Mint Graphics with Rendering pipeline (default shaders)");
 }
 
 void mint_graphics_shutdown()
@@ -224,6 +235,11 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
     }
 }
 
+Camera* mint_get_camera()
+{
+    return &graphics.camera;
+}
+
 void mint_render()
 {
     if (!graphics.valid)
@@ -247,12 +263,14 @@ void mint_render()
     glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    graphics.rectangle_pipeline.camera_zoom = graphics.cam_zoom;
-    graphics.rectangle_pipeline.camera_pos = graphics.cam_pos;
-    graphics.circle_pipeline.camera_zoom = graphics.cam_zoom;
-    graphics.circle_pipeline.camera_pos = graphics.cam_pos;
-    graphics.line_pipeline.camera_zoom = graphics.cam_zoom;
-    graphics.line_pipeline.camera_pos = graphics.cam_pos;
+    graphics.rectangle_pipeline.camera_zoom = graphics.camera.zoom;
+    graphics.rectangle_pipeline.camera_pos = graphics.camera.pos;
+
+    graphics.circle_pipeline.camera_zoom = graphics.camera.zoom;
+    graphics.circle_pipeline.camera_pos = graphics.camera.pos;
+
+    graphics.line_pipeline.camera_zoom = graphics.camera.zoom;
+    graphics.line_pipeline.camera_pos = graphics.camera.pos;
 
     shape2D_pipeline_render(&graphics.rectangle_pipeline);
     shape2D_pipeline_render(&graphics.circle_pipeline);

@@ -104,12 +104,12 @@ Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file);
  *  Enable `channel` on one destination and set its level threshold.
  *  No-op if not initialized. Handle must be a valid destination index.
  */
-void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, Mint_Log_Level level);
+void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, const char* level);
 
 /*
  *  Set `channel` level (and enable it) on every destination. No-op if !initialized.
  */
-void mint_logger_set_level(Mint_Log_Channel channel, Mint_Log_Level level);
+void mint_logger_set_level(Mint_Log_Channel channel, const char* level);
 
 /*
  *  Disable `channel` on every destination. No-op if !initialized.
