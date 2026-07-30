@@ -3,6 +3,7 @@
 #include "graphics/pipeline/line/instance.h"
 #include "input/event.h"
 #include "math/geometry/rectangle.h"
+#include "math/constants.h"
 #include"platform/time.h"
 #include"core/logger.h"
 #include"core/memory_context.h"
@@ -129,7 +130,8 @@ int main()
             colr_resolve(colr, cur);
             rect1.color = vec3(225, 0, 0);
             rect2.color = vec3(225, 0, 0);
-            Vec2 end = vec2_add(start, vec2_scale(colr.normal, vec2_len(vec2_scale(cur->size, 0.25))));
+            f32 arrow_length = MINT_MIN(cur->size.x, cur->size.y) * 0.5f;
+            Vec2 end = vec2_add(start, vec2_scale(colr.normal, arrow_length));
             mint_draw_arrow(line_render_create(-1, start, end, vec3(255, 255, 255), 5));
         }
         else
