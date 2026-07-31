@@ -72,6 +72,7 @@ if (APPLE)
     set(PLATFORM_SRC
         src/foundation/platform/mac/mac_file.c
         src/foundation/platform/mac/mac_time.c
+        src/foundation/platform/mac/mac_thread.c
         src/foundation/platform/mac/mac_virtual_memory.c
     )
 

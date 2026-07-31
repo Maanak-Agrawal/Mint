@@ -165,6 +165,7 @@ void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
 void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform)
 {
     Rectangle r = *(Rectangle*)(rect.rect);
+    Vec2 center = rect_center(r);
     Vec2 half = vec2(r.size.x * 0.5f, r.size.y * 0.5f);
 
     Vec2 corners[4] = {
@@ -181,8 +182,8 @@ void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_U
     {
         Vec2 p = corners[i];
         corners[i] = vec2(
-            r.pos.x + p.x * c - p.y * s,
-            r.pos.y + p.x * s + p.y * c
+            center.x + p.x * c - p.y * s,
+            center.y + p.x * s + p.y * c
         );
     }
 
