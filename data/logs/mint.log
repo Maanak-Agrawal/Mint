@@ -1,0 +1,72 @@
+[2026-07-30 23.35.39] [ENGINE] [INFO] Initialized Time
+[2026-07-30 23.35.39] [ENGINE] [INFO] Initializing Memory_Context with 1 GB persistent_arena, 15 MB scratch_arena, and 2 GB persistent_heap
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Initializing File Center
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'data/configs/file_center.json'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Config: loaded 'data/configs/file_center.json'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Finished Initialization of File Center
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'data/configs/log.json'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Config: loaded 'log.json'
+[2026-07-30 23.35.39] [ENGINE] [INFO] Initialized Window API
+[2026-07-30 23.35.39] [FILE-CENTER] [ERROR] fc_file_load: failed to open 'pretend/this/is/a/config.json'
+[2026-07-30 23.35.39] [FILE-CENTER] [ERROR] fc_config_load: failed to open source for 'pretend/this/is/a/config.json'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'data/configs/graphics.json'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Config: loaded 'graphics.json'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'src/graphics/pipeline/shape/shape2D.vert'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'src/graphics/pipeline/shape/rectangle.frag'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Shader: loaded 'shape/shape2D.vert|shape/rectangle.frag'
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Creating graphics program 1
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Shader compiled successfully
+	Shader ID: 2
+	Type: VERTEX
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Shader compiled successfully
+	Shader ID: 3
+	Type: FRAGMENT
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Program linked successfully
+	Program ID: 1
+[2026-07-30 23.35.39] [GRAPHICS] [ERROR] Program validation failed
+	Program ID: 1
+	Log:
+Validation Failed: No vertex array object bound.
+
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'src/graphics/pipeline/shape/circle.frag'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Shader: loaded 'shape/shape2D.vert|shape/circle.frag'
+[2026-07-30 23.35.39] [FILE-CENTER] [WARN] hotswap_register_shader: vertex_file is already registered
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Creating graphics program 4
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Shader compiled successfully
+	Shader ID: 5
+	Type: VERTEX
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Shader compiled successfully
+	Shader ID: 6
+	Type: FRAGMENT
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Program linked successfully
+	Program ID: 4
+[2026-07-30 23.35.39] [GRAPHICS] [ERROR] Program validation failed
+	Program ID: 4
+	Log:
+Validation Failed: No vertex array object bound.
+
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'src/graphics/pipeline/line/line.vert'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] File: loaded 'src/graphics/pipeline/line/line.frag'
+[2026-07-30 23.35.39] [FILE-CENTER] [INFO] Shader: loaded 'line/line.vert|line/line.frag'
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Creating graphics program 7
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Shader compiled successfully
+	Shader ID: 8
+	Type: VERTEX
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Shader compiled successfully
+	Shader ID: 9
+	Type: FRAGMENT
+[2026-07-30 23.35.39] [GRAPHICS] [INFO] Program linked successfully
+	Program ID: 7
+[2026-07-30 23.35.39] [GRAPHICS] [ERROR] Program validation failed
+	Program ID: 7
+	Log:
+Validation Failed: No vertex array object bound.
+
+[2026-07-30 23.35.51] [ENGINE] [INFO] Shutdown Mint Graphics
+[2026-07-30 23.35.51] [ENGINE] [INFO] Destroying windows and turning off Window API
+[2026-07-30 23.35.51] [FILE-CENTER] [INFO] Shutting down File Center
+[2026-07-30 23.35.51] [DATA-STRUCTURE] [WARN] array_destroy called with NULL array
+[2026-07-30 23.35.51] [DATA-STRUCTURE] [WARN] array_destroy called with NULL array
+[2026-07-30 23.35.51] [FILE-CENTER] [INFO] File Center shutdown complete
+[2026-07-30 23.35.51] [ENGINE] [INFO] ------------------------------------------------------
+	Destroying memory context:

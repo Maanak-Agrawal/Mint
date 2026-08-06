@@ -34,8 +34,7 @@ compile_commands.json
 # =========================
 # Debug / crash dumps
 # =========================
-*.log
-*.stackdump
+.stackdump
 core.*
 *.dmp
 
@@ -51,7 +50,6 @@ core.*
 __pycache__
 
 # Cursor / modern editors
-.cursor/
 .cursor-cache/
 *.cursor*
 
@@ -75,11 +73,4 @@ pyrightconfig.json
 # =========================
 .env
 .cache/
-.vcpkg/
-.venv/
-
-# =========================
-# AI agent workspace
-# =========================
-.ai/
-AGENTS.md
+vcpkg/

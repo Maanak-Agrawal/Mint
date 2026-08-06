@@ -48,9 +48,9 @@ Implemented:
         - Rect -> Rect
         - Rect -> Ray
         - Rect -> Circle
+- Threading API
 
 Todo:
-- Threading API
 - ECS ;)
 
 Roadmap:
