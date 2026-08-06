@@ -17,6 +17,50 @@ target_compile_definitions(MintConfig INTERFACE
 add_subdirectory(include/external/glfw)
 
 # -------------------------
+# Platform
+# -------------------------
+if (APPLE)
+    set(PLATFORM_SRC
+        src/foundation/platform/mac/mac_file.c
+        src/foundation/platform/mac/mac_time.c
+        src/foundation/platform/mac/mac_thread.c
+        src/foundation/platform/mac/mac_virtual_memory.c
+    )
+
+    find_library(COCOA Cocoa REQUIRED)
+    find_library(OPENGL OpenGL REQUIRED)
+
+elseif (WIN32)
+    set(PLATFORM_SRC
+        src/foundation/platform/windows/windows_file.c
+        src/foundation/platform/windows/windows_time.c
+        src/foundation/platform/windows/windows_virtual_memory.c
+        # src/foundation/platform/windows/windows_time.c
+    )
+
+    set(WINDOWS_LIBS
+        winmm
+    )
+
+elseif (UNIX)
+    set(PLATFORM_SRC
+        src/foundation/platform/linux/linux_file.c
+        src/foundation/platform/linux/linux_time.c
+    )
+
+endif()
+
+add_library(MintPlatform
+    ${PLATFORM_SRC}
+)
+
+if (WIN32)
+    target_link_libraries(MintPlatform PRIVATE
+        ${WINDOWS_LIBS}
+    )
+endif()
+
+# -------------------------
 # Core (foundation)
 # -------------------------
 
@@ -64,40 +108,10 @@ target_include_directories(MintCore
     PRIVATE include/internal
 )
 
-target_link_libraries(MintCore PUBLIC MintConfig)
+target_link_libraries(MintCore PUBLIC MintConfig MintPlatform)
 
 
-# -------------------------
-# Platform
-# -------------------------
-if (APPLE)
-    set(PLATFORM_SRC
-        src/foundation/platform/mac/mac_file.c
-        src/foundation/platform/mac/mac_time.c
-        src/foundation/platform/mac/mac_thread.c
-        src/foundation/platform/mac/mac_virtual_memory.c
-    )
 
-    find_library(COCOA Cocoa REQUIRED)
-    find_library(OPENGL OpenGL REQUIRED)
-
-elseif (WIN32)
-    set(PLATFORM_SRC
-        src/foundation/platform/windows/windows_file.c
-        src/foundation/platform/windows/windows_time.c
-    )
-
-elseif (UNIX)
-    set(PLATFORM_SRC
-        src/foundation/platform/linux/linux_file.c
-        src/foundation/platform/linux/linux_time.c
-    )
-
-endif()
-
-add_library(MintPlatform
-    ${PLATFORM_SRC}
-)
 
 if (APPLE)
     target_link_libraries(MintPlatform PRIVATE

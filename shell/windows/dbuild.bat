@@ -1,0 +1,13 @@
+@echo off
+
+del compile_commands.json 2>nul
+rmdir /s /q build\release 2>nul
+
+cmake -B build\debug -G Ninja ^
+    -DCMAKE_C_COMPILER=gcc ^
+    -DCMAKE_BUILD_TYPE=Debug ^
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+ninja -C build\debug
+
+copy build\debug\compile_commands.json compile_commands.json

@@ -34,7 +34,7 @@ compile_commands.json
 # =========================
 # Debug / crash dumps
 # =========================
-.log*
+*.log
 .stackdump
 core.*
 *.dmp
