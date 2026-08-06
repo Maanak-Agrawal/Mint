@@ -28,7 +28,7 @@ int main()
     // Optional mint API.
     mint_logger_init("log.json");
     mint_window_init();
-    
+
     Mint_Window main_window = mint_window_create((Window_Desc){
         .width = 800,
         .height = 800,
@@ -58,7 +58,7 @@ int main()
         mint_frame_start();
         input_update();
         f32 dt = mint_dt();
-        
+
         if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
         {
             running = false;

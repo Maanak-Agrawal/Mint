@@ -112,31 +112,29 @@ class Program():
         self.screen.blit(pygame.transform.scale2x(self.display), (0, 0))
         pygame.display.flip()
 
-
 def shell_command(name):
     # Resolve project root (two levels up from this file) and choose platform-specific script
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
     shell_dir = os.path.join(project_root, 'shell')
 
     if platform.system() == "Windows":
-        # prefer shell/windows/<name>.ps1
-        win_path = os.path.join(shell_dir, 'windows', f'{name}.ps1')
+        win_path = os.path.join(shell_dir, 'windows', f'{name}.bat')
         if os.path.exists(win_path):
-            return ["powershell", "-ExecutionPolicy", "Bypass", "-File", win_path]
-        # fallback to shell/<name>.ps1 or shell/<name>.sh
-        alt_ps1 = os.path.join(shell_dir, f'{name}.ps1')
-        alt_sh = os.path.join(shell_dir, f'{name}.sh')
-        if os.path.exists(alt_ps1):
-            return ["powershell", "-ExecutionPolicy", "Bypass", "-File", alt_ps1]
-        if os.path.exists(alt_sh):
-            return [alt_sh]
+            return ["cmd", "/c", win_path]
+
+        alt_bat = os.path.join(shell_dir, f'{name}.bat')
+        if os.path.exists(alt_bat):
+            return ["cmd", "/c", alt_bat]
+
         raise FileNotFoundError(f"Could not find a Windows script for '{name}' in {shell_dir}")
     else:
-        # prefer shell/unix/<name>.sh
         unix_path = os.path.join(shell_dir, 'unix', f'{name}.sh')
+
         if os.path.exists(unix_path):
             return [unix_path]
+
         alt_sh = os.path.join(shell_dir, f'{name}.sh')
+
         if os.path.exists(alt_sh):
             return [alt_sh]
         raise FileNotFoundError(f"Could not find a Unix script for '{name}' in {shell_dir}")

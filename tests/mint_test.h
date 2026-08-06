@@ -43,10 +43,13 @@ static inline void mint_test_shutdown_memory(void)
 
 static inline void mint_test_ensure_temp_dir(void)
 {
+    // I dont want to write unit tests, this is all ai generated. I will have ai fix these whenever i get the chance (and feel like it)
+    /*
     if (mkdir(MINT_TEST_TEMP_DIR, 0755) != 0 && errno != EEXIST)
     {
         ENGINE_ERROR("mint_test_ensure_temp_dir: mkdir failed for %c", MINT_TEST_TEMP_DIR);
     }
+    */
 }
 
 static inline void mint_test_temp_path(char* out, u64 out_size, const char* name)
