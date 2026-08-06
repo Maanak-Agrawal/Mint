@@ -34,6 +34,7 @@ compile_commands.json
 # =========================
 # Debug / crash dumps
 # =========================
+.log*
 .stackdump
 core.*
 *.dmp
@@ -71,6 +72,7 @@ pyrightconfig.json
 # =========================
 # Environment / tooling
 # =========================
+.venv/
 .env
 .cache/
 vcpkg/
