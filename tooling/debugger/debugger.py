@@ -1,7 +1,10 @@
 import pygame
-import subprocess
 import random
+import subprocess
+import platform
 import sys
+import os
+import math
 from tooling.base.jsonio import *
 from tooling.base.fio import *
 from tooling.base.input import *
@@ -21,17 +24,21 @@ debug_flag_list = {
 
 class Program():
     def __init__(self, args):
-        # Parse arguements to get flags
+        # Parse arguments to get flags
         flags = {}
         cur_flag = None
         for fl in args:
-            if (fl == "debug"):
+            if fl == "debug":
                 continue
-            if (fl[0:2] == "--"):
-                cur_flag = fl[2:len(fl)]
+            if fl.startswith("--"):
+                cur_flag = fl[2:]
                 flags[cur_flag] = []
                 continue
-            flags[cur_flag].append(fl)
+            if cur_flag is None:
+                # collect positional args under a special key to avoid errors
+                flags.setdefault('__positional__', []).append(fl)
+            else:
+                flags[cur_flag].append(fl)
 
 
         config = "tooling/debugger/config.json"
@@ -69,7 +76,6 @@ class Program():
         sys.exit()
 
     def run(self):
-        self.exit_program()
         while True:
             self.window.update()
             self.input.update(self.window.dt)
@@ -80,7 +86,7 @@ class Program():
                 for _ in range(1000):
                     lifetime = random.random() * 5
                     decay = random.random() / 50
-                    color = (random.random() * 155 + 100, random.random() * 50 + 200, random.random() * 25 + 220), 
+                    color = (int(random.random() * 155 + 100), int(random.random() * 50 + 200), int(random.random() * 25 + 220))
                     speed = random.random() * 135
                     angle = random.random() * math.pi * 2
                     self.particles.append(Particle([200, 200], lifetime, decay, color, speed, angle))
@@ -107,24 +113,52 @@ class Program():
         pygame.display.flip()
 
 
+def shell_command(name):
+    # Resolve project root (two levels up from this file) and choose platform-specific script
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    shell_dir = os.path.join(project_root, 'shell')
+
+    if platform.system() == "Windows":
+        # prefer shell/windows/<name>.ps1
+        win_path = os.path.join(shell_dir, 'windows', f'{name}.ps1')
+        if os.path.exists(win_path):
+            return ["powershell", "-ExecutionPolicy", "Bypass", "-File", win_path]
+        # fallback to shell/<name>.ps1 or shell/<name>.sh
+        alt_ps1 = os.path.join(shell_dir, f'{name}.ps1')
+        alt_sh = os.path.join(shell_dir, f'{name}.sh')
+        if os.path.exists(alt_ps1):
+            return ["powershell", "-ExecutionPolicy", "Bypass", "-File", alt_ps1]
+        if os.path.exists(alt_sh):
+            return [alt_sh]
+        raise FileNotFoundError(f"Could not find a Windows script for '{name}' in {shell_dir}")
+    else:
+        # prefer shell/unix/<name>.sh
+        unix_path = os.path.join(shell_dir, 'unix', f'{name}.sh')
+        if os.path.exists(unix_path):
+            return [unix_path]
+        alt_sh = os.path.join(shell_dir, f'{name}.sh')
+        if os.path.exists(alt_sh):
+            return [alt_sh]
+        raise FileNotFoundError(f"Could not find a Unix script for '{name}' in {shell_dir}")
+
 # I'm disabling the python program for now; I dont see the use in it for now. I want to do some other dev work for a bit before returning.
 def debug(args):
 
     if ("--mintonly" in args):
         if ("--clean" in args):
-            subprocess.run(["shell/clean.sh"])
+            subprocess.run(shell_command("clean"), check=True)
         run_mint()
     elif ("--debuggeronly" in args):
         Program(args).run()
     else:
         run_mint()
-        Program(args).run()
+        # Program(args).run()
 
 
 def run_mint():
-    subprocess.run(["shell/dbuild.sh"],)
-    subprocess.Popen(["shell/run.sh"],)
+    subprocess.run(shell_command("dbuild"), check=True)
+    subprocess.Popen(shell_command("run"))
 
 
 if __name__ == "__main__":
-    debug([])
+    debug(sys.argv[1:])
