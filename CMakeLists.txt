@@ -14,6 +14,8 @@ target_compile_definitions(MintConfig INTERFACE
     # GRAPHICS_DEBUG
 )
 
+add_subdirectory(include/external/glfw)
+
 # -------------------------
 # Core (foundation)
 # -------------------------
@@ -163,7 +165,6 @@ target_include_directories(MintAPI
     PRIVATE include/internal
 )
 
-find_package(glfw3 CONFIG REQUIRED)
 target_link_libraries(MintAPI PUBLIC glfw)
 target_link_libraries(MintAPI PUBLIC MintConfig)
 
