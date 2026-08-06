@@ -24,8 +24,6 @@ static void test_virtual_memory(void)
 
 static void test_file_io(void)
 {
-    mint_test_ensure_temp_dir();
-
     char path[256];
     mint_test_temp_path(path, sizeof(path), "platform_roundtrip.txt");
 
