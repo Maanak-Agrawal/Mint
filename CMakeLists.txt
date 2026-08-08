@@ -54,11 +54,26 @@ add_library(MintPlatform
     ${PLATFORM_SRC}
 )
 
+target_include_directories(MintPlatform
+    PUBLIC
+        include/external/foundation
+        include/external
+    PRIVATE include/internal
+)
+
 if (WIN32)
     target_link_libraries(MintPlatform PRIVATE
         ${WINDOWS_LIBS}
     )
+
+elseif (APPLE)
+    target_link_libraries(MintPlatform PRIVATE
+        ${COCOA}
+        ${OPENGL}
+    )
 endif()
+
+target_link_libraries(MintPlatform PUBLIC MintConfig)
 
 # -------------------------
 # Core (foundation)
@@ -110,23 +125,18 @@ target_include_directories(MintCore
 
 target_link_libraries(MintCore PUBLIC MintConfig MintPlatform)
 
+add_library(MintECS
+    src/ECS/entity_pool.c
+)
 
-
-
-if (APPLE)
-    target_link_libraries(MintPlatform PRIVATE
-        ${COCOA}
-        ${OPENGL}
-    )
-endif()
-target_link_libraries(MintPlatform PUBLIC MintConfig)
-
-target_include_directories(MintPlatform
+target_include_directories(MintECS
     PUBLIC
         include/external/foundation
         include/external
     PRIVATE include/internal
 )
+
+target_link_libraries(MintECS PUBLIC MintConfig)
 
 add_library(MintGraphics
     include/internal/glad/glad.c
@@ -202,6 +212,7 @@ add_library(Mint INTERFACE)
 target_link_libraries(Mint INTERFACE
     MintPlatform
     MintCore
+    MintECS
     MintGraphics
     MintAPI
     MintPhysics
