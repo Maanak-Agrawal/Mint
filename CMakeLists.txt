@@ -127,6 +127,7 @@ target_link_libraries(MintCore PUBLIC MintConfig MintPlatform)
 
 add_library(MintECS
     src/ECS/entity_pool.c
+    src/ECS/entity_registry.c
 )
 
 target_include_directories(MintECS

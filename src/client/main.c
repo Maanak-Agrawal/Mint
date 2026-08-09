@@ -1,3 +1,4 @@
+#include"ECS/entity_registry.h"
 #include "core/frame.h"
 #include "graphics/camera.h"
 #include "graphics/pipeline/line/instance.h"
@@ -41,6 +42,7 @@ int main()
 
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init("graphics.json");
+    mint_ECS_init();
 
     f32 gray = 125.0f / 255.0f;
     Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 100.0f));
@@ -155,6 +157,7 @@ int main()
         mint_frame_end();
     }
 
+    mint_ECS_shutdown();
     mint_graphics_shutdown();
     input_shutdown();
     mint_window_shutdown();
