@@ -20,7 +20,7 @@ typedef struct
 
 /*
  *  Creates a component pool that is dedicated to a specific memory layout.
- *  Max Memory consumption will be (component_size + component_alignment) * max_components;
+ *  Max Memory consumption will be (component_size + component_alignment + sizeof(Entity) + alignof(Entity)) * max_components;
  *      something like a Transform component pool will have a much greater max component when compared to something such as a
  *      Collider component pool.
  */
@@ -36,22 +36,22 @@ void mint_component_pool_destroy(Mint_Component_Pool* pool);
  *  Adds an entity to the component pool. Copies in the data; must be accessed via 'get' to have persistent pointer.
  *  No NULL pool guards (for speed)
  */
-void mint_component_pool_push(Mint_Component_Pool* pool, Entity entity, u8* data);
+void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, const u8* data);
 
 /*
  *  Null if no component exists for given entity; void* to the component if it does exist.
  *  No NULL pool guards (for speed)
  */
-void* mint_component_get(Mint_Component_Pool* pool, Entity entity);
+void* mint_component_get(const Mint_Component_Pool* pool, const Entity entity);
 
 /*
  *  False if a component pool doesnt contain an entity; true if it does.
  *  No NULL pool guards (for speed)
  */
-b8 mint_component_pool_contains(Mint_Component_Pool* pool, Entity entity);
+b8 mint_component_pool_contains(const Mint_Component_Pool* pool, const Entity entity);
 
 
 /*
  *  O(1) removal of an entity's component (if it exists). Does not preserve order.
  */
-void mint_component_pool_remove(Mint_Component_Pool* pool, Entity entity);
+void mint_component_pool_remove(Mint_Component_Pool* pool, const Entity entity);
