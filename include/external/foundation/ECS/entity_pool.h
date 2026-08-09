@@ -9,6 +9,9 @@ typedef struct
     Freelist* allocator;
 
     // entitites[Entity] = Index in Dense for Component location (must be multiplied by component size, since dense is a byte array)
+    Array* sparse;
+
+    // a list of entities that this component pool has components stored for.
     Array* entities;
 
     // byte array of components
@@ -28,6 +31,12 @@ Mint_Component_Pool mint_component_pool_create(const u64 component_size, const u
  *  Guards on NULL.
  */
 void mint_component_pool_destroy(Mint_Component_Pool* pool);
+
+/*
+ *  Adds an entity to the component pool. Copies in the data; must be accessed via 'get' to have persistent pointer.
+ *  No NULL pool guards (for speed)
+ */
+void mint_component_pool_push(Mint_Component_Pool* pool, Entity entity, u8* data);
 
 /*
  *  Null if no component exists for given entity; void* to the component if it does exist.
