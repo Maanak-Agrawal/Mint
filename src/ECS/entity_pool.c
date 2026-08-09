@@ -39,7 +39,7 @@ void mint_component_pool_destroy(Mint_Component_Pool* pool)
     array_destroy(pool->components);
 }
 
-void mint_component_pool_push(Mint_Component_Pool* pool, Entity entity, u8* data)
+void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, const u8* data)
 {
     if (entity >= pool->sparse->capacity)
     {
@@ -55,7 +55,7 @@ void mint_component_pool_push(Mint_Component_Pool* pool, Entity entity, u8* data
     pool->sparse->length++;
 }
 
-void* mint_component_get(Mint_Component_Pool* pool, Entity entity)
+void* mint_component_get(const Mint_Component_Pool* pool, const Entity entity)
 {
     if (!mint_component_pool_contains(pool, entity))
     {
@@ -66,7 +66,7 @@ void* mint_component_get(Mint_Component_Pool* pool, Entity entity)
     return COMPONENT_ARR_AT(pool, index);
 }
 
-b8 mint_component_pool_contains(Mint_Component_Pool* pool, Entity entity)
+b8 mint_component_pool_contains(const Mint_Component_Pool* pool, const Entity entity)
 {
     return  entity < pool->sparse->capacity &&
             SPARSE_ARR_AT(pool, entity) < pool->components->length &&
