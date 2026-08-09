@@ -65,3 +65,7 @@ Improvements:
     - Focus on Windows first (since I dont have a linux machine)
 - Compile Command (CLI)
     - Convert all external resources into engine usable resources. e.g png -> mimg then file center parses mimg faster than png. Hot reload can parse png into mimg at runtime.
+
+
+NOTES TO REMEMBER FOR FUTURE DESIGN
+entity (u64)(-1) (a big ass number) is NEVER used. We want this to be empty, because we mark this as an invalid component id
