@@ -1,6 +1,6 @@
 #pragma once
 #include "ECS/entity.h"
-#include"ECS/entity_pool.h"
+#include"ECS/view.h"
 
 typedef enum
 {
@@ -35,6 +35,7 @@ void mint_entity_destroy(Entity entity);
 void mint_entity_add_component(Entity entity, Mint_Components component_type, u8* component);
 void mint_entity_destroy_component(Entity entity, Mint_Components component_type);
 
+#define MINT_COMPONENT(entity, component_type, T) ((T*)(mint_get_component(entity, component_type)))
+u8* mint_get_component(Entity entity, Mint_Components component);
 
-// The rest of the API is going to be through Views, which need some of this to work...
-// Im seeing some circular dependency risks popping up here sadly. I think the API might have to go into its own header, and the structs + enums have its own header.
+Mint_View mint_ECS_view(Mint_Components components[], u64 component_count);

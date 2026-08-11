@@ -17,6 +17,8 @@ typedef struct
     Array* components;
 } Mint_Component_Pool;
 
+// Here so that views can easily query :)
+#define COMP_POOL_ENTITY_ARR_AT(pool, index) (((Entity*)(pool->entities->data))[index])
 /*
  *  Creates a component pool that is dedicated to a specific memory layout.
  *  Max Memory consumption will be (component_size + component_alignment) * max_components;
@@ -41,7 +43,7 @@ void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, co
  *  Null if no component exists for given entity; void* to the component if it does exist.
  *  No NULL pool guards (for speed)
  */
-void* mint_component_get(const Mint_Component_Pool* pool, const Entity entity);
+void* mint_component_pool_get(const Mint_Component_Pool* pool, const Entity entity);
 
 /*
  *  False if a component pool doesnt contain an entity; true if it does.

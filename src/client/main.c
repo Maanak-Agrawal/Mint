@@ -122,7 +122,7 @@ int main()
         {
             colr = col_rr(r1, r2);
         }
-        else        
+        else
         {
             colr = col_rr(r2, r1);
         }
