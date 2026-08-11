@@ -1,6 +1,10 @@
+#include "ECS/components/transform.h"
+#include "ECS/components/rectangle.h"
+#include "ECS/entity.h"
 #include"ECS/entity_registry.h"
 #include "core/frame.h"
 #include "graphics/camera.h"
+#include "graphics/components/rectangle_drawable.h"
 #include "graphics/pipeline/line/instance.h"
 #include "input/event.h"
 #include "math/geometry/rectangle.h"
@@ -41,8 +45,8 @@ int main()
     mint_set_fps(60);
 
     input_init("pretend/this/is/a/config.json");
-    mint_graphics_init("graphics.json");
     mint_ECS_init();
+    mint_graphics_init("graphics.json");
 
     f32 gray = 125.0f / 255.0f;
     Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 100.0f));
@@ -54,6 +58,13 @@ int main()
 
     Camera* cam = mint_get_camera();
     Rectangle* cur = &r1;
+
+    // Proof of concept for ECS:
+    Entity player = mint_entity();
+    MINT_ADD_COMPONENT(player, Mint_Transform, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
+    MINT_ADD_COMPONENT(player, Mint_Rectangle, Rectangle_Component, .size = vec2(100.0f, 100.0f));
+    MINT_ADD_COMPONENT(player, Mint_Rectangle_Drawable, Rectangle_Drawable_Component, .color = vec3(gray, 1.0f, gray), .depth = 0);
+
     b8 running = true;
     while (running)
     {
@@ -157,8 +168,8 @@ int main()
         mint_frame_end();
     }
 
-    mint_ECS_shutdown();
     mint_graphics_shutdown();
+    mint_ECS_shutdown();
     input_shutdown();
     mint_window_shutdown();
     file_center_shutdown();

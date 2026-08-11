@@ -1,10 +1,14 @@
 #pragma once
 #include "ECS/entity.h"
-#include"ECS/view.h"
+#include "ECS/view.h"
+#include <stdalign.h>
 
 typedef enum
 {
     Mint_Transform,
+    Mint_Rectangle,
+    Mint_Rectangle_Drawable,
+    Mint_Rectangle_Uniform,
     Component_Count // Always has to be last in the enum.
 } Mint_Components;
 
@@ -32,6 +36,7 @@ void mint_ECS_register_component_pool(Mint_Components component, u64 component_s
 // If its a memory issue, than we just dont even get to this branch im pretty sure
 Entity mint_entity();
 void mint_entity_destroy(Entity entity);
+#define MINT_ADD_COMPONENT(entity, component_type, T, ...) ( mint_entity_add_component( entity, component_type, (u8*)&(T){ __VA_ARGS__ } ) )
 void mint_entity_add_component(Entity entity, Mint_Components component_type, u8* component);
 void mint_entity_destroy_component(Entity entity, Mint_Components component_type);
 
