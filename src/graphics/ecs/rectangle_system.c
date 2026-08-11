@@ -33,7 +33,7 @@ void rectangle_system_render(Rectangle_Graphics_System* system)
     Entity e = mint_view_next(cur);
     while (e != (u64)(-1))
     {
-        Transform* transform = MINT_COMPONENT(e, Mint_Transform, Transform);
+        Transform_Component* transform = MINT_COMPONENT(e, Mint_Transform, Transform_Component);
         Rectangle_Component* rectangle = MINT_COMPONENT(e, Mint_Rectangle, Rectangle_Component);
         Rectangle_Drawable_Component* drawable = MINT_COMPONENT(e, Mint_Rectangle_Drawable, Rectangle_Drawable_Component);
 

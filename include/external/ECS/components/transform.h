@@ -5,4 +5,4 @@ typedef struct
 {
     Vec2 pos;
     f32 rotation;
-} Transform;
+} Transform_Component;
