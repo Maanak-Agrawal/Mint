@@ -24,16 +24,16 @@ void mint_ECS_init()
         .entity_freelist = arr_create_reserve(Entity, Array_Value, 8192)
     };
     // 1 bilion transforms
-    mint_ECS_register_component_pool(Mint_Transform, sizeof(Transform), alignof(Transform), 1000000000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Transform, 1000000000);
 
     // 100 million rectangles
-    mint_ECS_register_component_pool(Mint_Rectangle, sizeof(Rectangle_Component), alignof(Rectangle_Component), 100000000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle, 1000000);
 
     // 100 million drawable rectangles
-    mint_ECS_register_component_pool(Mint_Rectangle_Drawable, sizeof(Rectangle_Drawable_Component), alignof(Rectangle_Drawable_Component), 100000000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Drawable, 1000000);
 
     // These are not used currently.
-    mint_ECS_register_component_pool(Mint_Rectangle_Uniform, sizeof(Rectangle_Uniform_Component), alignof(Rectangle_Uniform_Component), 0);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Uniform, 0);
 }
 
 void mint_ECS_shutdown()
