@@ -7,11 +7,9 @@ set(CMAKE_C_STANDARD 17)
 # -------------------------
 add_library(MintConfig INTERFACE)
 
+# i dont actually think this is even used. Maybe in the logger macros? Im not sure, we should move this out into shell builds i think.
 target_compile_definitions(MintConfig INTERFACE
     DEBUG
-    # MEMORY_DEBUG
-    # DATA_STRUCTURE_DEBUG
-    # GRAPHICS_DEBUG
 )
 
 add_subdirectory(include/external/glfw)
@@ -162,6 +160,9 @@ add_library(MintGraphics
 
     src/graphics/graphics.c
     src/graphics/camera.c
+
+    # ecs specifics
+    src/graphics/ecs/rectangle_system.c
 )
 
 target_include_directories(MintGraphics

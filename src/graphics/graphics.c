@@ -16,6 +16,7 @@
 #include"graphics/log.h"
 #include"graphics/pipeline/shape/pipeline.h"
 #include<glad/glad.h>
+#include "graphics/ecs/rectangle_system.h"
 
 typedef struct 
 {
@@ -28,6 +29,8 @@ typedef struct
     Shape2D_Pipeline rectangle_pipeline;
     Shape2D_Pipeline circle_pipeline;
     Line_Pipeline line_pipeline;
+
+    Rectangle_Graphics_System rectangle_ecs_system;
 } Graphics;
 
 static Graphics graphics;
@@ -108,7 +111,7 @@ void mint_graphics_init(const char* config_path)
         GRAPHICS_ERROR("Failed to create circle pipeline");
         return;
     }
-    
+
     String_View line_vertex_path = string_view_from_cstr("line/line.vert");
     String_View line_fragment_path = string_view_from_cstr("line/line.frag");
     Shader* line_shader = shader_load(line_vertex_path.chars, line_fragment_path.chars);
@@ -119,6 +122,9 @@ void mint_graphics_init(const char* config_path)
     }
     hotswap_register_shader(&line_vertex_path, &line_fragment_path);
     graphics.line_pipeline = line_pipeline_create(graphics.projection_mat, line_shader, memory_context.persistent_heap);
+
+    // ECS system creation:
+    graphics.rectangle_ecs_system = rectangle_system_create();
 
     graphics.valid = true;
 }
@@ -304,6 +310,8 @@ void mint_render()
     graphics.line_pipeline.camera_pos = graphics.camera.pos;
 
     shape2D_pipeline_render(&graphics.rectangle_pipeline);
+    rectangle_system_render(&graphics.rectangle_ecs_system);
+
     shape2D_pipeline_render(&graphics.circle_pipeline);
     line_pipeline_render(&graphics.line_pipeline);
 

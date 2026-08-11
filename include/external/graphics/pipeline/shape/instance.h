@@ -1,6 +1,5 @@
 #pragma once
 #include"core/types.h"
-#include"math/vec2.h"
 #include"math/vec3.h"
 #include"math/geometry/rectangle.h"
 #include"math/geometry/circle.h"

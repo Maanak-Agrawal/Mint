@@ -1,4 +1,5 @@
-#include"ECS/entity_registry.h"
+#include "ECS/entity_registry.h"
+#include "ECS/components/rectangle.h"
 #include "ECS/entity.h"
 #include "ECS/view.h"
 #include "allocators/arena.h"
@@ -6,8 +7,9 @@
 #include "core/memory_context.h"
 #include "core/types.h"
 #include "data_structures/array.h"
-#include "glfw/src/internal.h"
-#include <corecrt.h>
+#include "ECS/components/transform.h"
+#include "graphics/components/rectangle_drawable.h"
+#include "graphics/components/rectangle_uniform.h"
 
 static ECS_Registry registry;
 static b8 initialized;
@@ -21,6 +23,17 @@ void mint_ECS_init()
         .cur_entity = 0,
         .entity_freelist = arr_create_reserve(Entity, Array_Value, 8192)
     };
+    // 1 bilion transforms
+    mint_ECS_register_component_pool(Mint_Transform, sizeof(Transform), alignof(Transform), 1000000000);
+
+    // 100 million rectangles
+    mint_ECS_register_component_pool(Mint_Rectangle, sizeof(Rectangle_Component), alignof(Rectangle_Component), 100000000);
+
+    // 100 million drawable rectangles
+    mint_ECS_register_component_pool(Mint_Rectangle_Drawable, sizeof(Rectangle_Drawable_Component), alignof(Rectangle_Drawable_Component), 100000000);
+
+    // These are not used currently.
+    mint_ECS_register_component_pool(Mint_Rectangle_Uniform, sizeof(Rectangle_Uniform_Component), alignof(Rectangle_Uniform_Component), 0);
 }
 
 void mint_ECS_shutdown()
