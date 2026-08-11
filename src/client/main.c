@@ -61,9 +61,9 @@ int main()
 
     // Proof of concept for ECS:
     Entity player = mint_entity();
-    MINT_ADD_COMPONENT(player, Mint_Transform, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
-    MINT_ADD_COMPONENT(player, Mint_Rectangle, Rectangle_Component, .size = vec2(100.0f, 100.0f));
-    MINT_ADD_COMPONENT(player, Mint_Rectangle_Drawable, Rectangle_Drawable_Component, .color = vec3(gray, 1.0f, gray), .depth = 0);
+    MINT_ADD_COMPONENT(player, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
+    MINT_ADD_COMPONENT(player, Rectangle, .size = vec2(100.0f, 100.0f));
+    MINT_ADD_COMPONENT(player, Rectangle_Drawable, .color = vec3(gray, 1.0f, gray), .depth = 0);
 
     b8 running = true;
     while (running)
