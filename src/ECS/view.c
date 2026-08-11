@@ -1,0 +1,60 @@
+#include"ECS/view.h"
+#include "ECS/entity.h"
+
+Mint_View mint_view_create(Mint_Component_Pool** pools, u64 count)
+{
+    return (Mint_View){
+        .pools = pools,
+        .pool_count = count,
+        .smallest = NULL,
+        .cur = 0
+    };
+}
+
+void mint_view_index(Mint_View* view)
+{
+    u64 index = 0;
+    u64 min_dense = view->pools[0]->components->length;
+    for (u64 i = 1; i < view->pool_count; i++)
+    {
+        u64 next_dense = view->pools[i]->components->length; 
+        if (next_dense < min_dense)
+        {
+            min_dense = next_dense;
+            index = i;
+        }
+    }
+
+    view->smallest = view->pools[index];
+    view->cur = 0;
+}
+
+Entity mint_view_next(Mint_View* view)
+{
+    while (view->cur < view->smallest->entities->length)
+    {
+        Entity e = COMP_POOL_ENTITY_ARR_AT(view->smallest, view->cur++);
+        b8 valid = true;
+
+        for (u64 i = 0; i < view->pool_count; i++)
+        {
+            if (view->pools[i] == view->smallest)
+            {
+                continue;
+            }
+            if (!mint_component_pool_contains(view->pools[i], e))
+            {
+                valid = false;
+                break;
+            }
+        }
+
+        if (valid)
+        {
+            return e;
+        }
+    }
+
+    return (u64)(-1);
+}
+

@@ -55,7 +55,7 @@ void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, co
     pool->sparse->length++;
 }
 
-void* mint_component_get(const Mint_Component_Pool* pool, const Entity entity)
+void* mint_component_pool_get(const Mint_Component_Pool* pool, const Entity entity)
 {
     if (!mint_component_pool_contains(pool, entity))
     {
