@@ -1,7 +1,12 @@
 #include"ECS/entity_registry.h"
 #include "ECS/entity.h"
+#include "ECS/view.h"
+#include "allocators/arena.h"
+#include "core/memory.h"
+#include "core/memory_context.h"
 #include "core/types.h"
 #include "data_structures/array.h"
+#include "glfw/src/internal.h"
 #include <corecrt.h>
 
 static ECS_Registry registry;
@@ -102,3 +107,36 @@ void mint_entity_destroy_component(Entity entity, Mint_Components component_type
         mint_component_pool_remove(pool, entity);
     }
 }
+
+u8* mint_get_component(Entity entity, Mint_Components component)
+{
+    if (!initialized)
+    {
+        return NULL;
+    }
+
+    Mint_Component_Pool* pool = &registry.component_pool[component];
+    if (pool->components)
+    {
+        return mint_component_pool_get(pool, entity);
+    }
+
+    return NULL;
+}
+
+Mint_View mint_ECS_view(Mint_Components components[], u64 component_count)
+{
+    if (!initialized)
+    {
+        return (Mint_View){0};
+    }
+
+    Mint_Component_Pool** pools = arallocate_n(memory_context.persistent_arena, Mint_Component_Pool*, component_count, MINT_ALLOCATION_NONE);
+    for (u64 i = 0; i < component_count; i++)
+    {
+        pools[i] = &registry.component_pool[components[i]];
+    }
+
+    return mint_view_create(pools, component_count);
+}
+
