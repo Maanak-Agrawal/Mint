@@ -29,7 +29,12 @@
     X(Transform) \
     X(Rectangle) \
     X(Rectangle_Drawable) \
-    X(Rectangle_Uniform)
+    X(Rectangle_Uniform) \
+    X(Velocity) \
+    X(Acceleration) \
+    X(Gravity) \
+    X(Body_Type) \
+    X(Collision)
 
 
 
@@ -80,7 +85,7 @@ void mint_entity_destroy(Entity entity);
 void mint_entity_add_component(Entity entity, Mint_Components component_type, u8* component);
 void mint_entity_destroy_component(Entity entity, Mint_Components component_type);
 
-#define MINT_COMPONENT(entity, component_type, T) ((T*)(mint_get_component(entity, component_type)))
+#define MINT_COMPONENT(entity, name) ((MINT_COMPONENT_TYPE(name)*)(mint_get_component(entity, MINT_COMPONENT_ID(name))))
 u8* mint_get_component(Entity entity, Mint_Components component);
 
 Mint_View mint_ECS_view(Mint_Components components[], u64 component_count);
