@@ -1,0 +1,19 @@
+#pragma once
+#include"core/logger.h"
+
+/*
+ *  ECS-channel log macros (mint.log via mint_log_default).
+ *  Filtered by MINT_LOG_ECS; bootload default level is INFO.
+ *  With MintConfig DEBUG on, TRACE/DEBUG macros are compiled in.
+ */
+#define ECS_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_TRACE, __VA_ARGS__))
+#define ECS_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_DEBUG, __VA_ARGS__))
+#define ECS_INFO(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_INFO, __VA_ARGS__))
+#define ECS_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_WARN, __VA_ARGS__))
+#define ECS_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_ERROR, __VA_ARGS__))
+
+/*
+ *  Log ERROR and abort() if expression is false.
+ */
+#define ECS_ASSERT(expression, ...) do { if (!(expression)) { ECS_ERROR(__VA_ARGS__); abort(); } } while(0)
+

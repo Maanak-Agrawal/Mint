@@ -472,6 +472,18 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
                         break;
                 }
                 break;
+            case 'e':
+                fmt++;
+                switch(*fmt)
+                {
+                    case 'c':
+                        temp_string = mint_component_to_str(va_arg(args, Mint_Components));
+                        break;
+                    default:
+                        fmt--;
+                        temp_string = (String_View){0};
+                        break;
+                }
             default:
                 temp_string = (String_View){0};
                 break;

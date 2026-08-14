@@ -1,4 +1,5 @@
 #pragma once
+#include "ECS/entity_registry.h"
 #include<string.h>
 #include"core/logger.h"
 #include"core/types.h"
@@ -367,3 +368,20 @@ static inline String_View circle_str(char* memory, Circle c)
         .length = (u64)(ptr - memory)
     };
 }
+
+static inline String_View mint_component_to_str(Mint_Components component)
+{
+    switch (component)
+    {
+#define X(name) \
+        case Mint_##name: \
+            return string_view_from_cstr(#name);
+
+        MINT_COMPONENT_LIST
+
+#undef X
+        default:
+            return string_view_from_cstr("UNKNOWN");
+    }
+}
+
