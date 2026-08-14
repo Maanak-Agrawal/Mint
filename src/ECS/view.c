@@ -1,12 +1,13 @@
 #include"ECS/view.h"
 #include "ECS/entity.h"
+#include "ECS/log.h"
 
 Mint_View mint_view_create(Mint_Component_Pool** pools, u64 count)
 {
     return (Mint_View){
         .pools = pools,
         .pool_count = count,
-        .smallest = NULL,
+        .smallest = pools[0],
         .cur = 0
     };
 }
@@ -20,6 +21,7 @@ void mint_view_index(Mint_View* view)
         u64 next_dense = view->pools[i]->components->length; 
         if (next_dense < min_dense)
         {
+            ECS_TRACE("View %p is iterating pool with %u entities as opposed to %u", view, next_dense, min_dense);
             min_dense = next_dense;
             index = i;
         }
