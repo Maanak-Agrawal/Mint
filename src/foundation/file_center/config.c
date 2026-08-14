@@ -465,7 +465,7 @@ Array* config_get_float_array(const Config* config, const char* key)
         array_push(floats, &value);
     }
 
-    FILE_CENTER_TRACE("config_get_float_array: key='%s' %u floats", key, floats->length);
+    FILE_CENTER_TRACE("config_get_float_array: key='%c' %u floats", key, floats->length);
     return floats;
 }
 
