@@ -14,8 +14,7 @@
 #include "input/event.h"
 #include "math/geometry/rectangle.h"
 #include "math/constants.h"
-#include "physics/ecs/force_system.h"
-#include "physics/ecs/movement_system.h"
+#include "physics/ecs/physics.h"
 #include"platform/time.h"
 #include"core/logger.h"
 #include"core/memory_context.h"
@@ -39,8 +38,9 @@ int main()
 
     // Optional mint API.
     mint_logger_init("log.json");
-    mint_window_init();
+    mint_ECS_init();
 
+    mint_window_init();
     Mint_Window main_window = mint_window_create((Window_Desc){
         .width = 800,
         .height = 800,
@@ -50,10 +50,9 @@ int main()
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
     mint_set_fps(60);
-
     input_init("pretend/this/is/a/config.json");
-    mint_ECS_init();
     mint_graphics_init("graphics.json");
+    mint_physics_init();
 
     f32 gray = 125.0f / 255.0f;
     Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 100.0f));
@@ -77,9 +76,6 @@ int main()
     MINT_ADD_COMPONENT(player, Gravity, 0.0);
 
     b8 running = true;
-
-    Mint_Force_System s1 = mint_force_system_create();
-    Mint_Movement_System s2 = mint_movement_system_create();
 
     while (running)
     {
@@ -187,12 +183,12 @@ int main()
             mint_draw_rectangle(rect2);
         }
 
-        mint_force_system_apply(&s1);
-        mint_movement_system_apply(&s2);
+        mint_physics_simulate();
         mint_render();
         mint_frame_end();
     }
 
+    mint_physics_shutdown();
     mint_graphics_shutdown();
     mint_ECS_shutdown();
     input_shutdown();
