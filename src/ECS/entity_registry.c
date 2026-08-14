@@ -1,3 +1,4 @@
+#include "ECS/log.h"
 #include "ECS/entity_registry.h"
 #include "ECS/components/rectangle.h"
 #include "ECS/entity.h"
@@ -56,6 +57,7 @@ void mint_ECS_register_component_pool(Mint_Components component, u64 component_s
     {
         return;
     }
+    ECS_INFO("Registering component pool for component %ec of size %u with aliginment %u with space for %u component : entity pairs", component, component_size, component_align, max_components);
     registry.component_pool[component] = mint_component_pool_create(component_size, component_align, max_components);
 }
 
