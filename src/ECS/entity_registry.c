@@ -11,6 +11,11 @@
 #include "ECS/components/transform.h"
 #include "graphics/components/rectangle_drawable.h"
 #include "graphics/components/rectangle_uniform.h"
+#include "physics/components/body_type.h"
+#include "physics/components/acceleration.h"
+#include "physics/components/velocity.h"
+#include "physics/components/gravity.h"
+#include "physics/components/collision.h"
 
 static ECS_Registry registry;
 static b8 initialized;
@@ -35,6 +40,18 @@ void mint_ECS_init()
 
     // These are not used currently.
     MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Uniform, 0);
+
+    // 250 million
+    MINT_ECS_REGISTER_COMPONENT_POOL(Velocity, 250000000);
+
+    // 250 million
+    MINT_ECS_REGISTER_COMPONENT_POOL(Acceleration, 250000000);
+
+    // 100k
+    MINT_ECS_REGISTER_COMPONENT_POOL(Gravity, 100000);
+
+    // 500 million
+    MINT_ECS_REGISTER_COMPONENT_POOL(Body_Type, 500000000);
 }
 
 void mint_ECS_shutdown()

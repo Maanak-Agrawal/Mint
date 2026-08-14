@@ -1,3 +1,8 @@
+#include "physics/components/body_type.h"
+#include "physics/components/acceleration.h"
+#include "physics/components/velocity.h"
+#include "physics/components/gravity.h"
+#include "physics/components/collision.h"
 #include "ECS/components/transform.h"
 #include "ECS/components/rectangle.h"
 #include "ECS/entity.h"
@@ -9,6 +14,8 @@
 #include "input/event.h"
 #include "math/geometry/rectangle.h"
 #include "math/constants.h"
+#include "physics/ecs/force_system.h"
+#include "physics/ecs/movement_system.h"
 #include"platform/time.h"
 #include"core/logger.h"
 #include"core/memory_context.h"
@@ -64,13 +71,24 @@ int main()
     MINT_ADD_COMPONENT(player, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
     MINT_ADD_COMPONENT(player, Rectangle, .size = vec2(100.0f, 100.0f));
     MINT_ADD_COMPONENT(player, Rectangle_Drawable, .color = vec3(gray, 1.0f, gray), .depth = 0);
+    MINT_ADD_COMPONENT(player, Body_Type, .body_type = MINT_BODY_KINEMATICS);
+    MINT_ADD_COMPONENT(player, Velocity);
+    MINT_ADD_COMPONENT(player, Acceleration);
+    MINT_ADD_COMPONENT(player, Gravity, 0.0);
 
     b8 running = true;
+
+    Mint_Force_System s1 = mint_force_system_create();
+    Mint_Movement_System s2 = mint_movement_system_create();
+
     while (running)
     {
         mint_frame_start();
         input_update();
         f32 dt = mint_dt();
+
+        Velocity_Component* v = MINT_COMPONENT(player, Velocity);
+        MINT_APPLY_ACCELERATION(player, .x = -v->velocity.x, .y = -v->velocity.y);
 
         if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
         {
@@ -79,19 +97,24 @@ int main()
         if (input_key_down(MK_W))
         {
             cur->pos.y += 600 * dt;
+            MINT_APPLY_ACCELERATION(player, .y = 600 * dt);
         }
         if (input_key_down(MK_S))
         {
             cur->pos.y -= 600 * dt;
+            MINT_APPLY_ACCELERATION(player, .y = -600 * dt);
         }
         if (input_key_down(MK_D))
         {
             cur->pos.x += 600 * dt;
+            MINT_APPLY_ACCELERATION(player, .x = 600 * dt);
         }
         if (input_key_down(MK_A))
         {
             cur->pos.x -= 600 * dt;
+            MINT_APPLY_ACCELERATION(player, .x = -600 * dt);
         }
+
         if (input_key_pressed(MK_C))
         {
             if (cur == &r1)
@@ -164,6 +187,8 @@ int main()
             mint_draw_rectangle(rect2);
         }
 
+        mint_force_system_apply(&s1);
+        mint_movement_system_apply(&s2);
         mint_render();
         mint_frame_end();
     }

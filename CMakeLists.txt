@@ -196,6 +196,8 @@ target_link_libraries(MintAPI PUBLIC glfw)
 target_link_libraries(MintAPI PUBLIC MintConfig)
 
 add_library(MintPhysics
+    src/physics/ecs/force_system.c
+    src/physics/ecs/movement_system.c
     src/physics/collision.c
     src/physics/raycast.c
 )
