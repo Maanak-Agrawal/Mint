@@ -1,0 +1,15 @@
+#pragma once
+
+#ifndef MINT_GRAVITY
+#define MINT_GRAVITY 9.81
+#endif
+
+#ifndef MINT_MAX_VELOCITY
+#define MINT_MAX_VELOCITY 10000.0f
+#endif
+
+#ifndef MINT_MAX_ACCELERATION
+#define MINT_MAX_ACCELERATION 10000.0f
+#endif
+
+#define MINT_MAX_PHYSICS_ITERATIONS 8

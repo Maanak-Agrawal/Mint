@@ -59,6 +59,7 @@ Implemented:
         - RectangleDrawable/Uniform
 
 Todo:
+- Create proper physics systems. We want collision querying, and resolution to start.
 
 Roadmap:
     - Networking
