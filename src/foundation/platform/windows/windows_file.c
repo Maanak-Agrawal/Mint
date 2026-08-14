@@ -60,7 +60,7 @@ Mint_File_Handle file_open(const char* path, File_Mode mode)
     HANDLE handle = CreateFileA(
         path,
         access,
-        FILE_SHARE_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
         NULL,
         creation,
         FILE_ATTRIBUTE_NORMAL,
