@@ -74,6 +74,7 @@ int main()
     MINT_ADD_COMPONENT(player, Velocity);
     MINT_ADD_COMPONENT(player, Acceleration);
     MINT_ADD_COMPONENT(player, Gravity, 0.0);
+    MINT_ADD_COMPONENT(player, Collision);
 
     b8 running = true;
 
@@ -182,9 +183,9 @@ int main()
             mint_draw_rectangle(rect1);
             mint_draw_rectangle(rect2);
         }
-
         mint_physics_simulate();
         mint_render();
+        arena_clear(memory_context.frame_arena);
         mint_frame_end();
     }
 

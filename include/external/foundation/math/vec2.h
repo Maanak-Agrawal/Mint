@@ -83,3 +83,5 @@ static inline Vec2 vec2_norm(Vec2 v)
     if (len == 0.0f) return vec2(0, 0);
     return vec2_scale(v, 1.0f / len);
 }
+
+

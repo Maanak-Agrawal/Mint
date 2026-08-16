@@ -52,7 +52,6 @@ void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, co
     array_push(pool->entities, &entity);
 
     SPARSE_ARR_AT(pool, entity) = pool->components->length - 1;
-    pool->sparse->length++;
 }
 
 void* mint_component_pool_get(const Mint_Component_Pool* pool, const Entity entity)

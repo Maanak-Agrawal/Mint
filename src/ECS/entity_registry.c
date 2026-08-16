@@ -52,6 +52,9 @@ void mint_ECS_init()
 
     // 500 million
     MINT_ECS_REGISTER_COMPONENT_POOL(Body_Type, 500000000);
+
+    // 250k
+    MINT_ECS_REGISTER_COMPONENT_POOL(Collision, 250000000);
 }
 
 void mint_ECS_shutdown()

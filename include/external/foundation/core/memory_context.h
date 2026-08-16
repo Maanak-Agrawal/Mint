@@ -11,6 +11,7 @@
 typedef struct {
     Arena* persistent_arena;
     Arena* scratch_arena;
+    Arena* frame_arena;
     Freelist* persistent_heap;
 
     /* Generic views of the two persistent allocators (wired in mint_memory_context_init). */
