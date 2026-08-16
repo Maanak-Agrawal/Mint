@@ -551,3 +551,31 @@ b8 hashmap_empty(Hashmap* hashmap)
     }
     return hashmap->length == 0;
 }
+
+Hashmap_Iterator hashmap_iterator(Hashmap* hashmap)
+{
+    if (hashmap == NULL)
+    {
+        DATASTRUCTURE_WARNING("hashmap_iterator called with NULL hashmap");
+        return (Hashmap_Iterator){0};
+    }
+
+    return (Hashmap_Iterator){ .hashmap = hashmap, .cur = 0 };
+}
+
+void* hashmap_next(Hashmap_Iterator* iterator, void* out)
+{
+    out = NULL;
+    if (iterator == NULL)
+    {
+        DATASTRUCTURE_WARNING("hashmap_next called with NULL iterator");
+    }
+    
+    Hashmap* hashmap = iterator->hashmap;
+    while (out == NULL && iterator->cur != hashmap->capacity)
+    {
+        out = hashmap->entries[iterator->cur++].value;
+    }
+
+    return out;
+}
