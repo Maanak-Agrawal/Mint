@@ -86,6 +86,7 @@ void mint_entity_add_component(Entity entity, Mint_Components component_type, u8
 void mint_entity_destroy_component(Entity entity, Mint_Components component_type);
 
 #define MINT_COMPONENT(entity, name) ((MINT_COMPONENT_TYPE(name)*)(mint_get_component(entity, MINT_COMPONENT_ID(name))))
+#define MINT_HAS_COMPONENT(entity, name) ((mint_get_component(entity, MINT_COMPONENT_ID(name)) != NULL))
 u8* mint_get_component(Entity entity, Mint_Components component);
 
 Mint_View mint_ECS_view(Mint_Components components[], u64 component_count);
