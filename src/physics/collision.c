@@ -3,7 +3,7 @@
 #include "math/geometry/rectangle.h"
 #include "math/vec2.h"
 
-Collision_Result collision_rect_rect(Rectangle r1, Rectangle r2)
+Collision_Result collision_rect_rect(Rectangle_Geometry r1, Rectangle_Geometry r2)
 {
     Collision_Result result = (Collision_Result){0};
     Vec2 r1_br = rect_bottomright(r1);
@@ -37,7 +37,7 @@ Collision_Result collision_rect_rect(Rectangle r1, Rectangle r2)
     return result;
 }
 
-Collision_Result collision_rect_circle(Rectangle r, Circle c)
+Collision_Result collision_rect_circle(Rectangle_Geometry r, Circle_Geometry c)
 {
     Collision_Result result = (Collision_Result){0};
     Vec2 r_br = rect_bottomright(r);
@@ -60,7 +60,7 @@ Collision_Result collision_rect_circle(Rectangle r, Circle c)
     }
     else
     {
-        // Circle center lies inside the rectangle.
+        // Circle center lies inside the Rectangle_Geometry.
         f32 left   = c.center.x - r.pos.x;
         f32 right  = r_br.x - c.center.x;
         f32 top    = c.center.y - r.pos.y;
@@ -89,7 +89,7 @@ Collision_Result collision_rect_circle(Rectangle r, Circle c)
     return result;
 }
 
-Collision_Result collision_circle_circle(Circle c1, Circle c2)
+Collision_Result collision_circle_circle(Circle_Geometry c1, Circle_Geometry c2)
 {
     Collision_Result result = (Collision_Result){0};
     Vec2 delta = vec2_sub(c2.center, c1.center);
@@ -116,12 +116,12 @@ Collision_Result collision_circle_circle(Circle c1, Circle c2)
     return result;
 }
 
-void collision_resolve_rect(Collision_Result result, Rectangle* r)
+void collision_resolve_rect(Collision_Result result, Rectangle_Geometry* r)
 {
     r->pos = vec2_add(r->pos, vec2_scale(result.normal, result.depth));
 }
 
-void collision_resolve_circle(Collision_Result result, Circle* c)
+void collision_resolve_circle(Collision_Result result, Circle_Geometry* c)
 {
     c->center = vec2_add(c->center, vec2_scale(result.normal, result.depth));
 }

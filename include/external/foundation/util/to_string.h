@@ -321,7 +321,7 @@ static inline String_View vec3_str(char* memory, Vec3 v)
     };
 }
 
-static inline String_View rect_str(char* memory, Rectangle r)
+static inline String_View rect_str(char* memory, Rectangle_Geometry r)
 {
     char* ptr = memory;
 
@@ -345,7 +345,7 @@ static inline String_View rect_str(char* memory, Rectangle r)
     };
 }
 
-static inline String_View circle_str(char* memory, Circle c)
+static inline String_View circle_str(char* memory, Circle_Geometry c)
 {
     char* ptr = memory;
 

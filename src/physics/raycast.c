@@ -1,7 +1,7 @@
 #include"physics/raycast.h"
 #include "math/constants.h"
 
-Raycast_Result raycast_rect(Ray ray, Rectangle rect)
+Raycast_Result raycast_rect(Ray_Geometry ray, Rectangle_Geometry rect)
 {
     Raycast_Result result = (Raycast_Result){0};
 
@@ -89,7 +89,7 @@ Raycast_Result raycast_rect(Ray ray, Rectangle rect)
 
     result.hit = true;
 
-    // If ray starts inside the rectangle, tmin will be negative.
+    // If ray starts inside the Rectangle_Geometry, tmin will be negative.
     result.distance = (tmin >= 0) ? tmin : tmax;
 
     result.point = vec2_add(ray.origin, vec2_scale(ray.direction, result.distance));

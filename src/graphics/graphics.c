@@ -170,7 +170,7 @@ void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
 
 void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform)
 {
-    Rectangle r = *(Rectangle*)(rect.rect);
+    Rectangle_Geometry r = *(Rectangle_Geometry*)(rect.rect);
     Vec2 center = rect_center(r);
     Vec2 half = vec2(r.size.x * 0.5f, r.size.y * 0.5f);
 
@@ -201,7 +201,7 @@ void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_U
 
 void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform)
 {
-    Circle c = *(Circle*)(circle.circle);
+    Circle_Geometry c = *(Circle_Geometry*)(circle.circle);
     const f32 radius = c.radius * 0.5f;
 
     u32 segments = (u32)(TWO_PI * radius / 6.0f);

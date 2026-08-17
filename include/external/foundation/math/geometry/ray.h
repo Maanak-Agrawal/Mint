@@ -5,17 +5,17 @@ typedef struct
 {
     Vec2 origin;
     Vec2 direction;
-} Ray;
+} Ray_Geometry;
 
-static inline Ray ray_create(Vec2 origin, Vec2 direction)
+static inline Ray_Geometry ray_create(Vec2 origin, Vec2 direction)
 {
-    return (Ray){
+    return (Ray_Geometry){
         .origin = origin,
         .direction = vec2_norm(direction)
     };
 }
 
-static inline Vec2 ray_point(Ray ray, f32 distance)
+static inline Vec2 ray_point(Ray_Geometry ray, f32 distance)
 {
     return vec2_add(
         ray.origin,

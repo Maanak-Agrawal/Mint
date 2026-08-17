@@ -15,12 +15,12 @@ Shape2D_Render shape2D_render_create(i32 depth, Shape2D_Type shape_type, void* s
     {
         case SHAPE2D_RECTANGLE:
         {
-            s.rect = (Rectangle*)(shape);
+            s.rect = (Rectangle_Geometry*)(shape);
             break;
         }
         case SHAPE2D_CIRCLE:
         {
-            s.circle = (Circle*)(shape);
+            s.circle = (Circle_Geometry*)(shape);
             break;
         }
     }

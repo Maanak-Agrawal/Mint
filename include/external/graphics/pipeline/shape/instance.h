@@ -16,8 +16,8 @@ typedef struct
     Shape2D_Type type;
     union
     {
-        Rectangle* rect;
-        Circle* circle;
+        Rectangle_Geometry* rect;
+        Circle_Geometry* circle;
     };
 
     i32 depth;
@@ -26,19 +26,18 @@ typedef struct
 } Shape2D_Render;
 
 #define SHAPE2D_RENDER_WRAPPER(name) \
-    static inline Shape2D_Render name##_render_create(i32 depth, Rectangle* rect, Vec3 color, f32 rotation) \
-    { \
-        return shape2D_render_create(depth, SHAPE2D_RECTANGLE, rect, color, rotation); \
-    }
 
 Shape2D_Render shape2D_render_create(i32 depth, Shape2D_Type shape_type, void* shape, Vec3 color, f32 rotation);
 void shape2D_serialize(void* instance, Array* bytes);
 
 typedef Shape2D_Render Rectangle_Render;
-SHAPE2D_RENDER_WRAPPER(rectangle);
+static inline Shape2D_Render rectangle_render_create(i32 depth, Rectangle_Geometry* rect, Vec3 color, f32 rotation) \
+{ \
+    return shape2D_render_create(depth, SHAPE2D_RECTANGLE, rect, color, rotation); \
+}
 
 typedef Shape2D_Render Circle_Render;
-static inline Shape2D_Render circle_render_create(i32 depth, Circle* circle, Vec3 color, f32 rotation)
+static inline Shape2D_Render circle_render_create(i32 depth, Circle_Geometry* circle, Vec3 color, f32 rotation)
 {
-    return shape2D_render_create(depth, SHAPE2D_CIRCLE, circle,  color, rotation);
+    return shape2D_render_create(depth, SHAPE2D_CIRCLE, circle, color, rotation);
 }
