@@ -38,7 +38,7 @@ void rectangle_system_render(Rectangle_Graphics_System* system)
         Rectangle_Drawable_Component* drawable = MINT_COMPONENT(e, Rectangle_Drawable);
 
         // Squash data into backend geometry + graphics:
-        Rectangle rect = RECT(transform->pos, rectangle->size);
+        Rectangle_Geometry rect = RECT(transform->pos, rectangle->size);
         Shape2D_Render instance = shape2D_render_create(drawable->depth, SHAPE2D_RECTANGLE, &rect, drawable->color, transform->rotation);
         mint_draw_rectangle(instance);
         e = mint_view_next(cur);

@@ -55,15 +55,15 @@ int main()
     mint_physics_init();
 
     f32 gray = 125.0f / 255.0f;
-    Rectangle r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 100.0f));
+    Rectangle_Geometry r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 100.0f));
     Rectangle_Render rect1 = rectangle_render_create(0, &r1, vec3(gray, gray, gray), 0.0f);
 
-    Rectangle r2 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.25), vec2(200.0f, 200.0f));
+    Rectangle_Geometry r2 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.25), vec2(200.0f, 200.0f));
     Rectangle_Render rect2 = rectangle_render_create(0, &r2, vec3(gray, gray, gray), 0.0f);
 
 
     Camera* cam = mint_get_camera();
-    Rectangle* cur = &r1;
+    Rectangle_Geometry* cur = &r1;
 
     // Proof of concept for ECS:
     Entity player = mint_entity();
