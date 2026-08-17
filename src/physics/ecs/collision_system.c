@@ -157,7 +157,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
         {
             case MINT_RECTANGLE:
                 size = MINT_COMPONENT(cur_body->entity, Rectangle)->size;
-                Rectangle* r = (Rectangle*)arallocate(memory_context.scratch_arena, Rectangle, MINT_ALLOCATION_ZERO);
+                Rectangle_Geometry* r = (Rectangle_Geometry*)arallocate(memory_context.scratch_arena, Rectangle_Geometry, MINT_ALLOCATION_ZERO);
                 *r = RECT(cur_transform->pos, size);
                 cur_shape_primitive = r;
                 break;
@@ -219,7 +219,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
             switch (other_shape)
             {
                 case MINT_RECTANGLE:
-                    Rectangle* r = arallocate(memory_context.scratch_arena, Rectangle, MINT_ALLOCATION_NONE);
+                    Rectangle_Geometry* r = arallocate(memory_context.scratch_arena, Rectangle_Geometry, MINT_ALLOCATION_NONE);
                     *r = RECT(other_transform->pos, MINT_COMPONENT(other_body->entity, Rectangle)->size);
                     other_shape_primitive = r;
                     break;

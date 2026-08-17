@@ -461,10 +461,10 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
                 switch (*fmt)
                 {
                     case 'r':
-                        temp_string = rect_str(parse_memory, va_arg(args, Rectangle));
+                        temp_string = rect_str(parse_memory, va_arg(args, Rectangle_Geometry));
                         break;
                     case 'c':
-                        temp_string = circle_str(parse_memory, va_arg(args, Circle));
+                        temp_string = circle_str(parse_memory, va_arg(args, Circle_Geometry));
                         break;
                     default:
                         fmt--;
