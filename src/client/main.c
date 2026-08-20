@@ -26,6 +26,8 @@
 #include"math/vec2.h"
 #include<glad/glad.h>
 #include"physics/collision.h"
+#include"physics/ecs/collision_system.h"
+#include"physics/components/collision.h"
 
 // Main function meant for testing. Main should be client defined.
 int main()
@@ -74,14 +76,47 @@ int main()
     MINT_ADD_COMPONENT(player, Velocity);
     MINT_ADD_COMPONENT(player, Acceleration);
     MINT_ADD_COMPONENT(player, Gravity, 0.0);
-    MINT_ADD_COMPONENT(player, Collision);
+    MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
 
     b8 running = true;
 
     while (running)
     {
+        ENGINE_DEBUG("Frame started.");
         mint_frame_start();
         input_update();
+        
+        if (input_button_down(MB_LEFT))
+        {
+            Entity e = mint_entity();
+
+            MINT_ADD_COMPONENT(
+                e,
+                Transform,
+                .pos = cur->pos,
+                .rotation = 0.0f
+            );
+
+            MINT_ADD_COMPONENT(
+                e,
+                Rectangle,
+                .size = vec2(200.0f, 200.0f)
+            );
+
+            MINT_ADD_COMPONENT(
+                e,
+                Rectangle_Drawable,
+                .color = vec3(1.0f, 0.0f, 0.0f),
+                .depth = 0
+            );
+
+            MINT_ADD_COMPONENT(
+                e,
+                Collision,
+                .source = MINT_COLLISION_WORLD
+            );
+        }
+
         f32 dt = mint_dt();
 
         Velocity_Component* v = MINT_COMPONENT(player, Velocity);

@@ -1,47 +1,72 @@
-#include"physics/ecs/collision_system.h"
-#include "ECS/entity.h"
+#include "physics/ecs/collision_system.h"
 #include "ECS/entity_registry.h"
-#include "ECS/view.h"
 #include "ECS/components/transform.h"
 #include "ECS/components/rectangle.h"
-#include "data_structures/array.h"
-#include "data_structures/hashmap.h"
-#include "platform/virtual_memory.h"
-#include "physics/components/body_type.h"
+#include "data_structures/buffer.h"
 #include "physics/components/collision.h"
+#include "platform/virtual_memory.h"
+#include "math/constants.h"
+#include "core/logger.h"
 
 typedef enum
 {
-    MINT_RECTANGLE,
-    MINT_CIRCLE,
-    MINT_COLLISION_GEOMETRY_COUNT
+    MINT_RECTANGLE_COLLISION_GEO,
+    MINT_CIRCLE_COLLISION_GEO,
+    MINT_COLLISION_GEO_COUNT
 } Mint_Collision_Geometry;
 
-typedef struct
-{
-    Transform_Component* transform;
-    Collision_Component* collision;
-    Collision_Cell cell;
-    Entity entity;
-} Component_Body;
-
-static Mint_Components required_components[] = {
-    Mint_Transform, Mint_Collision
+static Mint_Components required_components_rect[] = {
+    Mint_Transform, Mint_Collision, Mint_Rectangle
 };
 
-static Collision_Function collision_queries[MINT_COLLISION_GEOMETRY_COUNT][MINT_COLLISION_GEOMETRY_COUNT] = {
+// Theoretical circle, whenever i add that in as well.
+// static Mint_Components required_components_circle[] = {
+    // Mint_Transform, Mint_Collision, Mint_Circle
+// };
+
+static Collision_Function collision_query_funcs[MINT_COLLISION_GEO_COUNT][MINT_COLLISION_GEO_COUNT] = {
     { collision_rect_rect_generic, collision_rect_circle_generic },
     { collision_circle_circle_generic, collision_circle_rect_generic }
 };
 
-#define E_ARR(arr) ((Entity*)(arr->data))
-#define C_ARR(arr) ((Collision_Result_Queryable*)(arr->data))
+// We can derive the geometry incredibly easily with this information.
+typedef struct
+{
+    Mint_Collision_Geometry geometry_type;
+    Vec2 pos;
+    Vec2 half_size;
+} Internal_Geometry;
+
+typedef struct
+{
+    Collision_Component* collision;
+    Entity entity;
+    Internal_Geometry geometry;
+} Component_Set;
+
+struct Mint_Collision_System 
+{
+    Mint_View rectangle_view;
+    // Future circle
+    // Mint_View circle_view;
+
+    Freelist* freelist;
+
+    // collision cell -> index into buffer right below
+    Hashmap spatial_hash;
+    // array of buffers -> array of components
+    Component_Set** bodies;
+
+    u64* sparse;
+    Collision_Result_Queryable** dense;
+    Entity* entities;
+};
 
 u64 collision_cell_hash(void* key)
 {
     Collision_Cell* c = key;
 
-    u64 hash = 14695981039346656037ULL;
+    u64 hash = 14695981039346656037ULL; 
 
     hash ^= (u32)c->x;
     hash *= 1099511628211ULL;
@@ -61,212 +86,206 @@ b8 collision_cell_equals(void* key1, void* key2)
            lhs->y == rhs->y;
 }
 
-Mint_Collision_Geometry determine_geometry(Entity e)
+Internal_Geometry get_geometry(Entity e, Transform_Component* transform)
 {
     if (MINT_HAS_COMPONENT(e, Rectangle))
     {
-        return MINT_RECTANGLE;
+        Rectangle_Component* rect = MINT_COMPONENT(e, Rectangle);
+        return (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .half_size = vec2_scale(rect->size, 0.5), .pos = transform->pos };
     }
-    // in future when i stop being lazy
+
+    // Future circle
     // if (MINT_HAS_COMPONENT(e, Circle))
     // {
-        // return MINT_RECTANGLE;
+        // return (Internal_Geometry){ .geometry=MINT_RECTANGLE_COLLISION_GEO, MINT_COMPONENT(e, Circle) };
     // }
 }
 
-Mint_Collision_System mint_collision_system_create()
+// Here so we can allocate once and derive into that; as opposed to repeated allocations (per derivation).
+u64 get_max_size()
 {
-    Mint_Collision_System system = (Mint_Collision_System){
-        .view = mint_ECS_view(required_components, 2),
-        .freelist = freelist_create(GB(1) / 2, vm_page_size()),
+    return MINT_MAX(sizeof(Rectangle_Geometry), sizeof(Circle_Geometry));
+}
+
+void derive_geometry(Internal_Geometry g, void* out)
+{
+    switch (g.geometry_type)
+    {
+        case MINT_RECTANGLE_COLLISION_GEO:
+            *(Rectangle_Geometry*)out = RECT(g.pos, vec2_scale(g.half_size, 2));
+            break;
+        default:
+            break;
+    }
+}
+
+Vec2 compress_position(f32 x, f32 y)
+{
+    return (Vec2){.x = x / MINT_COLLISION_SPATIAL_GRID_SIZE, .y = y / MINT_COLLISION_SPATIAL_GRID_SIZE};
+}
+
+Collision_Cell get_cell(Vec2 pos)
+{
+    Vec2 compressed = compress_position(pos.x, pos.y);
+    return (Collision_Cell){ .x = compressed.x, .y = compressed.y };
+}
+
+Mint_Collision_System* mint_collision_system_create(void)
+{
+    Mint_Collision_System* system = arallocate(memory_context.persistent_arena, Mint_Collision_System, MINT_ALLOCATION_NONE);
+    *system = (Mint_Collision_System){
+        .rectangle_view = mint_ECS_view(required_components_rect, 3),
+        .freelist = freelist_create(MB(64), vm_page_size())
     };
+    system->spatial_hash = hashmap_create(memory_context.persistent_heap, Hashmap_Owned, sizeof(Collision_Cell), alignof(Collision_Cell), sizeof(u64), alignof(u64), collision_cell_hash, collision_cell_equals);
+    buffer_create(system->bodies, memory_context.persistent_heap);
+    buffer_create(system->sparse, system->freelist);
+    buffer_create(system->dense, system->freelist);
+    buffer_create(system->entities, system->freelist);
+}
 
-    system.spatial_hash = hmap_create_heap(Collision_Cell, Array*, Hashmap_Referenced, system.freelist, collision_cell_hash, collision_cell_equals);
-    system.sparse = arr_create_reserve(Entity, Array_Value, 1024);
-
-    system.dense = arr_create_custom(system.freelist, Collision_Result_Queryable_Array, Array_Value, 128);
-    system.entities = arr_create_custom(system.freelist, Entity, Array_Value, 128);
-    return system;
+void mint_collision_system_destroy(Mint_Collision_System* system)
+{
+    hashmap_destroy(&system->spatial_hash);
+    buffer2d_destroy(system->bodies);
+    buffer2d_destroy(system->dense);
+    buffer_destroy(system->sparse);
+    buffer_destroy(system->entities);
+    freelist_destroy(system->freelist);
 }
 
 void mint_collision_system_process(Mint_Collision_System* system)
 {
-    // clear out the dense and entities:
-    array_clear(system->dense);    
-    array_clear(system->entities);
-
-
-    Mint_View* view = &system->view;
-    mint_view_index(view);
-    Entity e = mint_view_next(view);
-
     u64 mark = memory_context.scratch_arena->pos;
-    Component_Body* bodies = (Component_Body*)(arena_alloc(memory_context.scratch_arena, sizeof(Component_Body) * 1024, alignof(Component_Body), MINT_ALLOCATION_ZERO));
-    u64 body_count = 0;
-    u64 body_capacity = 1024;
 
-    // Pre-broad; group transforms into spatial hash and grabs/constructs data.
+    // start by clearing out existing data:
     hashmap_clear(&system->spatial_hash);
+    buffer2d_clear(system->bodies);
+    buffer2d_clear(system->dense);
+    buffer_clear(system->sparse);
+    buffer_clear(system->entities);
+
+    // work through the rectangle queries, put into generics:
+    Mint_View* cur_view = &system->rectangle_view;
+    mint_view_index(cur_view);
+    Entity e = mint_view_next(cur_view);
     while (e != (u64)(-1))
     {
+        // pull in components:
         Transform_Component* transform = MINT_COMPONENT(e, Transform);
-        Body_Type_Component* body_type = MINT_COMPONENT(e, Body_Type);
         Collision_Component* collision = MINT_COMPONENT(e, Collision);
-        Collision_Cell cell = (Collision_Cell){ .x = transform->pos.x / MINT_COLLISION_SPATIAL_GRID_SIZE, .y = transform->pos.y / MINT_COLLISION_SPATIAL_GRID_SIZE };
-        Mint_Collision_Geometry g; 
-        Component_Body body = (Component_Body) { .transform = transform, .collision = collision, .cell = cell, .entity = e};
-
-        // THIS SHOULD ALSO REALLY BE A MANUALLY MANAGED THING. I really dont want to embed memory in a pointer here though, ill take the performance hit, once i abstract (which is BADLY needed here), ill fix this as well. Its literally just using a bare macroing system as opposed to my heavy generic Array abstraction.
-        Array* entities = hashmap_get(&system->spatial_hash, &cell);
-        if (entities == NULL)
+        Rectangle_Component* rectangle = MINT_COMPONENT(e, Rectangle);
+        Collision_Cell cell = get_cell(transform->pos);
+        u64* p_body_index = hashmap_get(&system->spatial_hash, &cell);
+        u64 body_index;
+        Component_Set* components;
+        if (p_body_index == NULL)
         {
-            Array* new = arr_create_custom(system->freelist, u64, Array_Value, 16);
-            hashmap_put(&system->spatial_hash, &cell, new, NULL);
-            entities = new;
+            buffer_create(components, memory_context.persistent_heap);
+            buffer_push(system->bodies, components);
+            u64 new_index = buffer_length(system->bodies) - 1;
+            p_body_index = &new_index;
+            body_index = new_index;
+            hashmap_put(&system->spatial_hash, &cell, p_body_index, NULL);
         }
-
-        array_push(entities, &body_count);
-
-        // Abuse single threaded nature; advance stack pointer for temporary allocations. **NOT SAFE WITH THREADING**
-        if (body_count >= body_capacity)
+        else
         {
-            u64 new_capacity = body_capacity * 2;
-            arena_alloc(memory_context.scratch_arena, sizeof(Component_Body) * (new_capacity - body_capacity), alignof(Component_Body), MINT_ALLOCATION_ZERO);
-            body_capacity = new_capacity;
+            body_index = *p_body_index;
         }
-        bodies[body_count++] = body;
-        e = mint_view_next(view);
+        components = system->bodies[body_index];
+        Component_Set entity_set = (Component_Set){
+            .collision = collision,
+            .entity = e,
+            .geometry = (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .pos = transform->pos, .half_size = vec2_scale(rectangle->size, 0.5) }
+        };
+        buffer_push(components, entity_set);
+    
+        e = mint_view_next(cur_view);
     }
 
-    u64 cur = 0;
-    Hashmap* cells = &system->spatial_hash;
-    u64* others = (u64*)(arena_alloc(memory_context.scratch_arena, sizeof(u64) * 128, alignof(u64), MINT_ALLOCATION_ZERO));
-    u64 others_count = 0;
-    u64 others_capacity = 128;
+    // collect the rest of the collisions into the spatial hash + bodies buffer.
 
-    while (cur < body_count)
+    // query collisions:
+    Hashmap_Iterator iterator = hashmap_iterator(&system->spatial_hash);
+    u64* index = hashmap_next(&iterator);
+    void* cur_geo = arena_alloc(memory_context.scratch_arena, get_max_size(), alignof(void*), MINT_ALLOCATION_NONE);
+    void* other_geo = arena_alloc(memory_context.scratch_arena, get_max_size(), alignof(void*), MINT_ALLOCATION_NONE);
+    do
     {
-        Component_Body* cur_body = &bodies[cur];
-        Transform_Component* cur_transform = cur_body->transform;
-        Mint_Collision_Geometry cur_shape = determine_geometry(cur_body->entity);
-        Vec2 size;
-        void* cur_shape_primitive;
-
-        // In future, wed also grab the actual uh. wed also convert circles -> this (radius, radius)
-        switch (cur_shape)
+        // grab the component array:
+        Component_Set* component_array = system->bodies[*index];
+        for (u64 i = 0; i < buffer_length(component_array); i++)
         {
-            case MINT_RECTANGLE:
-                size = MINT_COMPONENT(cur_body->entity, Rectangle)->size;
-                Rectangle_Geometry* r = (Rectangle_Geometry*)arallocate(memory_context.scratch_arena, Rectangle_Geometry, MINT_ALLOCATION_ZERO);
-                *r = RECT(cur_transform->pos, size);
-                cur_shape_primitive = r;
-                break;
-        }
-        size = vec2_scale(size, 0.5);
+            Component_Set cur = component_array[i];
+            derive_geometry(cur.geometry, cur_geo);
 
-        // find out which cells are occupied and grab all the indices in those.
-        i64 min_x = (i64)(cur_transform->pos.x - size.x) / MINT_COLLISION_SPATIAL_GRID_SIZE;
-        i64 max_x = (i64)(cur_transform->pos.x + size.x) / MINT_COLLISION_SPATIAL_GRID_SIZE;
-        i64 min_y = (i64)(cur_transform->pos.y - size.y) / MINT_COLLISION_SPATIAL_GRID_SIZE;
-        i64 max_y = (i64)(cur_transform->pos.y + size.y) / MINT_COLLISION_SPATIAL_GRID_SIZE;
-        for (i64 x = min_x; x <= max_x; x++)
-        {
-            for (i64 y = min_y; y <= max_y; y++)
+            Internal_Geometry cur_geometry = cur.geometry;
+            i64 min_x = compress_position(cur_geometry.pos.x - cur_geometry.half_size.x, cur_geometry.pos.y).x;
+            i64 max_x = compress_position(cur_geometry.pos.x + cur_geometry.half_size.x, cur_geometry.pos.y).x;
+            i64 min_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y - cur_geometry.half_size.y).y;
+            i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geometry.half_size.y).y;
+
+            u64 dense_index;
+            Collision_Result_Queryable* cur_query;
+            if (! (cur.entity < buffer_capacity(system->sparse) &&
+                    system->sparse[cur.entity] < buffer_length(system->dense) &&
+                    system->entities[system->sparse[cur.entity]] == cur.entity))
             {
-                Collision_Cell cell = (Collision_Cell){ .x = x, .y = y };
-                Array* indices = hashmap_get(cells, &cell);
-                if (indices == NULL)
+                dense_index = buffer_length(system->dense);
+                Collision_Result_Queryable* cur_query;
+                buffer_create(cur_query, memory_context.persistent_heap);
+                buffer_push(system->dense, cur_query);
+                buffer_push(system->entities, cur.entity);
+                buffer_reserve(system->sparse, cur.entity + 1);
+                system->sparse[cur.entity] = dense_index;
+            }
+            else
+            {
+                dense_index = system->sparse[cur.entity];
+            }
+            cur_query = system->dense[dense_index];
+
+            for (i64 x = min_x; x <= max_x; x++)
+            {
+                for (i64 y = min_y; y <= max_y; y++)
                 {
-                    continue;
-                }
-                for (u64 i = 0; i < indices->length; i++)
-                {
-                    if (others_count >= others_capacity)
+                    Collision_Cell other_cell = get_cell(vec2(x, y));
+                    u64* other_index = hashmap_get(&system->spatial_hash, &other_cell);
+                    if (other_index == NULL) { continue; }
+                    Component_Set* other_array = system->bodies[*other_index];
+                    for (u64 v = 0; v < buffer_length(other_array); v++)
                     {
-                        u64 new_capacity = others_capacity * 2;
-                        arena_alloc(memory_context.scratch_arena, sizeof(u64) * (new_capacity - others_capacity), alignof(u64), MINT_ALLOCATION_ZERO);
-                        others_capacity = new_capacity;
+                        // now actually query collisions between the two components:
+                        Component_Set other = other_array[v];
+                        if (other.entity == cur.entity) { continue; }
+                        if (!(other.collision->source & cur.collision->filter)) { continue; }
+                        derive_geometry(other.geometry, other_geo);
+                        Collision_Result result = collision_query_funcs[cur.geometry.geometry_type][other.geometry.geometry_type](cur_geo, other_geo);
+                        if (result.hit)
+                        {
+                            ENGINE_INFO("Found collision");
+                            Collision_Result_Queryable queryable = (Collision_Result_Queryable){ .a = cur.entity, .b = other.entity, .result = result };
+                            buffer_push(cur_query, queryable);
+                        }
                     }
-                
-                    others[others_count++] = *(u64*)(array_get(indices, i));
                 }
             }
         }
+    
+        index = hashmap_next(&iterator);
+    } while (index != NULL);
 
-
-        // just assume that it collides, if it doesnt its literally like... 8 bytes wasted... its really whatever man.
-        if (system->sparse->capacity <= cur_body->entity)
-        {
-            u64 capacity = (u64)(cur_body->entity * 1.5) + 1;
-            array_reserve(system->sparse, capacity);
-            system->sparse->length = cur_body->entity + 1;
-        }
-        E_ARR(system->sparse)[cur_body->entity] = system->dense->length;
-
-        Collision_Component* cur_collision = cur_body->collision;
-        for (u64 i = 0; i < others_count; i++)
-        {
-            Component_Body* other_body = &bodies[others[i]];
-            Collision_Component* other_collision = other_body->collision;
-            Transform_Component* other_transform = other_body->transform;
-
-            // grab each index... and run a collision test.
-            if (others[i] == cur) { continue; }
-            if (!(other_collision->source & cur_collision->filter)) { continue; }
-
-            Mint_Collision_Geometry other_shape = determine_geometry(other_body->entity);
-            void* other_shape_primitive;
-            switch (other_shape)
-            {
-                case MINT_RECTANGLE:
-                    Rectangle_Geometry* r = arallocate(memory_context.scratch_arena, Rectangle_Geometry, MINT_ALLOCATION_NONE);
-                    *r = RECT(other_transform->pos, MINT_COMPONENT(other_body->entity, Rectangle)->size);
-                    other_shape_primitive = r;
-                    break;
-            }
-            
-            Collision_Result_Queryable queryable = (Collision_Result_Queryable){.result = (collision_queries[cur_shape][other_shape](cur_shape_primitive, other_shape_primitive)), .a = cur_body->entity, .b = other_body->entity};
-            if (!queryable.result.hit) { continue; }
-
-
-            Collision_Result_Queryable_Array* collisions = array_get(system->dense, E_ARR(system->sparse)[cur_body->entity]);
-            if (collisions == NULL)
-            {
-                Collision_Result_Queryable_Array* new = (Collision_Result_Queryable_Array*)arena_alloc(memory_context.frame_arena, sizeof(Collision_Result_Queryable_Array), alignof(Collision_Result_Queryable_Array), MINT_ALLOCATION_ZERO);
-                new->array = (Collision_Result_Queryable*)arallocate_n(memory_context.frame_arena, Collision_Result_Queryable, 4, MINT_ALLOCATION_ZERO);
-                new->current = 0;
-                new->count = 4;
-                array_push(system->dense, new);
-                collisions = array_get(system->dense, E_ARR(system->sparse)[cur_body->entity]);
-            }
-
-            // now we gotta actually handle the collisions array push...
-            if (collisions->count <= collisions->current)
-            {
-                u64 new_count = collisions->count * 2;
-                arallocate_n(memory_context.frame_arena, Collision_Result_Queryable, (new_count - collisions->count), MINT_ALLOCATION_ZERO);
-                collisions->count = new_count;
-            }
-            collisions->array[collisions->current++] = queryable;
-            array_push(system->entities, &cur_body->entity);
-
-            E_ARR(system->sparse)[cur_body->entity] = system->dense->length - 1;
-        }
-
-        others_count = 0;
-    }
-        
+    
     arena_popto(memory_context.scratch_arena, mark);
 }
 
-Collision_Result_Queryable_Array* mint_collision_system_query(Mint_Collision_System* system, Entity e);
-
-/*
-(A) Figure out the geometry of the entity.
-(B) Grab all the cells necessary
-(C) Flatten entity arrays into 1 contiguous array, then, for each entity
-    (A) Figure out if the two entities even need a collision check (filtering),
-    (B) Figure out the second entities geometry, 
-    (C) Actually query the collision,
-    (D) Store the collision data inside of both entities, (and in the future, id have to increment whatever counts i have for the heuristic).
-*/
+Collision_Result_Queryable* mint_collision_system_query(Mint_Collision_System* system, Entity e)
+{
+    if (e < buffer_capacity(system->sparse) &&
+            system->sparse[e] < buffer_length(system->dense) &&
+            system->entities[system->sparse[e]] == e)
+    {
+        return system->dense[system->sparse[e]];
+    }
+    return NULL;
+}

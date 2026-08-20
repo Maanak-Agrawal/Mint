@@ -117,4 +117,4 @@ b8 hashmap_contains_value(Hashmap* hashmap, void* value);
 b8 hashmap_empty(Hashmap* hashmap);
 
 Hashmap_Iterator hashmap_iterator(Hashmap* hashmap);
-void* hashmap_next(Hashmap_Iterator* iterator, void* out);
+void* hashmap_next(Hashmap_Iterator* iterator);

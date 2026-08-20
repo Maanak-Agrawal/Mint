@@ -15,11 +15,11 @@ typedef struct
 
 #define buffer_create(pointer, allocator) \
     do { \
-        Buffer_Meta* _buff = freelist_alloc((allocator), sizeof(Buffer_Meta) + sizeof(*(pointer)) * BUFFER_INITIAL_CAPACITY, alignof(Buffer_Meta), MINT_ALLOCATION_ZERO); \
+        Buffer_Meta* _buff = (Buffer_Meta*)freelist_alloc((allocator), sizeof(Buffer_Meta) + sizeof(*(pointer)) * BUFFER_INITIAL_CAPACITY, alignof(Buffer_Meta), MINT_ALLOCATION_ZERO); \
         _buff->length = 0; \
         _buff->capacity = BUFFER_INITIAL_CAPACITY; \
         _buff->heap = (allocator); \
-        *(pointer) = (void*)(_buff + 1); \
+        (pointer) = (void*)(_buff + 1); \
     } while (false)
 
 #define buffer_push(pointer, value) \
@@ -29,7 +29,7 @@ typedef struct
         { \
             u64 _old_cap = _buff->capacity; \
             u64 _new_cap = _old_cap * 2; \
-            _buff = freelist_realloc(_buff->heap, _buff, sizeof(Buffer_Meta) + _old_cap * sizeof(*(pointer)), sizeof(Buffer_Meta) + _new_cap * sizeof(*(pointer)), alignof(Buffer_Meta), MINT_ALLOCATION_NONE); \
+            _buff = (Buffer_Meta*)freelist_realloc(_buff->heap, (u8*)_buff, sizeof(Buffer_Meta) + _old_cap * sizeof(*(pointer)), sizeof(Buffer_Meta) + _new_cap * sizeof(*(pointer)), alignof(Buffer_Meta), MINT_ALLOCATION_NONE); \
             _buff->capacity = _new_cap; \
             (pointer) = (void*)(_buff + 1); \
         } \
@@ -47,13 +47,56 @@ typedef struct
         } \
     } while (false)
 
+#define buffer_reserve(pointer, new_capacity) \
+    do { \
+        Buffer_Meta* _buff = BUFFER_GET(pointer); \
+        if (_buff->capacity < (new_capacity)) \
+        { \
+            u64 _old_size = sizeof(Buffer_Meta) + sizeof(*(pointer)) * _buff->capacity; \
+            u64 _new_size = sizeof(Buffer_Meta) + sizeof(*(pointer)) * (new_capacity); \
+            _buff = (Buffer_Meta*)freelist_realloc(_buff->heap, (u8*)_buff, _old_size, _new_size, alignof(Buffer_Meta), MINT_ALLOCATION_NONE); \
+            _buff->capacity = (new_capacity); \
+            (pointer) = (void*)(_buff + 1); \
+        } \
+    } while (false)
+
+#define buffer_contains(pointer, value) \
+    ({ \
+        b8 _found = false; \
+        for (u64 _i = 0; _i < buffer_length(pointer); _i++) \
+        { \
+            if ((pointer)[_i] == (value)) \
+            { \
+                _found = true; \
+                break; \
+            } \
+        } \
+        _found; \
+    })
+
 #define buffer_length(pointer) (BUFFER_GET(pointer)->length)
 #define buffer_capacity(pointer) (BUFFER_GET(pointer)->capacity)
-#define buffer_clear(pointer) BUFFER_GET(pointer)->length = 0; \
+#define buffer_clear(pointer) BUFFER_GET(pointer)->length = 0
+#define buffer2d_clear(pointer) \
+    do { \
+        Buffer_Meta* _buff = BUFFER_GET(pointer); \
+        for (u64 _i = 0; _i < _buff->length; _i++) \
+            buffer_clear((pointer)[_i]); \
+        buffer_clear(pointer); \
+    } while (false) 
 
 #define buffer_destroy(pointer) \
     do { \
         Buffer_Meta* _buff = BUFFER_GET(pointer); \
-        freelist_free(_buff->heap, _buff); \
+        freelist_free(_buff->heap, (u8*)_buff); \
         (pointer) = NULL; \
     } while (false)
+
+#define buffer2d_destroy(buffer) \
+    do { \
+        Buffer_Meta* _meta = BUFFER_GET(buffer); \
+        for (u64 _i = 0; _i < _meta->length; _i++) \
+            buffer_destroy((buffer)[_i]); \
+        buffer_destroy(buffer); \
+    } while (false)
+
