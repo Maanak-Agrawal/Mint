@@ -461,7 +461,7 @@ void hashmap_clear(Hashmap* hashmap)
     hashmap->length = 0;
 
     DATASTRUCTURE_TRACE(
-        "Hashmap %p cleared %u entries (length now 0, capacity %u%s)",
+        "Hashmap %p cleared %u entries (length now 0, capacity %u%c)",
         hashmap, cleared_length, hashmap->capacity,
         hashmap->ownership == Hashmap_Owned ? ", owned arena retained" : ""
     );
@@ -563,12 +563,13 @@ Hashmap_Iterator hashmap_iterator(Hashmap* hashmap)
     return (Hashmap_Iterator){ .hashmap = hashmap, .cur = 0 };
 }
 
-void* hashmap_next(Hashmap_Iterator* iterator, void* out)
+void* hashmap_next(Hashmap_Iterator* iterator)
 {
-    out = NULL;
+    void* out = NULL;
     if (iterator == NULL)
     {
         DATASTRUCTURE_WARNING("hashmap_next called with NULL iterator");
+        return out;
     }
     
     Hashmap* hashmap = iterator->hashmap;
