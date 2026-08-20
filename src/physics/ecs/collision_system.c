@@ -249,7 +249,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
             {
                 for (i64 y = min_y; y <= max_y; y++)
                 {
-                    Collision_Cell other_cell = get_cell(vec2(x, y));
+                    Collision_Cell other_cell = (Collision_Cell){.x = x, .y = y};
                     u64* other_index = hashmap_get(&system->spatial_hash, &other_cell);
                     if (other_index == NULL) { continue; }
                     Component_Set* other_array = system->bodies[*other_index];

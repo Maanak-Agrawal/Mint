@@ -11,5 +11,5 @@
     "file_center_level": "info",
     "file_center": true,
 
-    "log_limit": 1000
+    "log_limit": 100000
 }

@@ -88,9 +88,9 @@ Entity mint_entity()
     {
         return e;
     }
-    array_pop(registry.entity_freelist, &e);
-    if (e != (u64)(-1))
+    if (registry.entity_freelist->length > 0)
     {
+        array_pop(registry.entity_freelist, &e);
         return e;
     }
 
