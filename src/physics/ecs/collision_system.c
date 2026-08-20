@@ -6,7 +6,6 @@
 #include "physics/components/collision.h"
 #include "platform/virtual_memory.h"
 #include "math/constants.h"
-#include "core/logger.h"
 
 typedef enum
 {
@@ -160,8 +159,15 @@ void mint_collision_system_process(Mint_Collision_System* system)
 
     // start by clearing out existing data:
     hashmap_clear(&system->spatial_hash);
-    buffer2d_clear(system->bodies);
-    buffer2d_clear(system->dense);
+    
+    for (u64 i = 0; i < buffer_length(system->dense); i++)
+    {
+        buffer_clear(system->dense[i]);
+    }
+    for (u64 i = 0; i < buffer_length(system->bodies); i++)
+    {
+        buffer_clear(system->bodies[i]);
+    }
     buffer_clear(system->sparse);
     buffer_clear(system->entities);
 
@@ -263,7 +269,6 @@ void mint_collision_system_process(Mint_Collision_System* system)
                         Collision_Result result = collision_query_funcs[cur.geometry.geometry_type][other.geometry.geometry_type](cur_geo, other_geo);
                         if (result.hit)
                         {
-                            ENGINE_INFO("Found collision");
                             Collision_Result_Queryable queryable = (Collision_Result_Queryable){ .a = cur.entity, .b = other.entity, .result = result };
                             buffer_push(cur_query, queryable);
                         }
