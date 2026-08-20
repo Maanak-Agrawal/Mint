@@ -82,7 +82,6 @@ int main()
 
     while (running)
     {
-        ENGINE_DEBUG("Frame started.");
         mint_frame_start();
         input_update();
         
