@@ -1,0 +1,548 @@
+[
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPlatform.dir\\src\\foundation\\platform\\windows\\windows_file.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\platform\\windows\\windows_file.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/platform/windows/windows_file.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPlatform.dir/src/foundation/platform/windows/windows_file.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPlatform.dir\\src\\foundation\\platform\\windows\\windows_time.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\platform\\windows\\windows_time.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/platform/windows/windows_time.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPlatform.dir/src/foundation/platform/windows/windows_time.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPlatform.dir\\src\\foundation\\platform\\windows\\windows_virtual_memory.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\platform\\windows\\windows_virtual_memory.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/platform/windows/windows_virtual_memory.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPlatform.dir/src/foundation/platform/windows/windows_virtual_memory.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\core\\time.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\core\\time.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/core/time.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/core/time.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\core\\memory_context.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\core\\memory_context.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/core/memory_context.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/core/memory_context.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\core\\hash.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\core\\hash.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/core/hash.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/core/hash.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\allocators\\arena.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\allocators\\arena.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/allocators/arena.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/allocators/arena.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\allocators\\arena_list.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\allocators\\arena_list.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/allocators/arena_list.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/allocators/arena_list.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\allocators\\freelist.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\allocators\\freelist.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/allocators/freelist.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/allocators/freelist.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\allocators\\generic_allocator.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\allocators\\generic_allocator.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/allocators/generic_allocator.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/allocators/generic_allocator.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\data_structures\\array.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\data_structures\\array.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/data_structures/array.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/data_structures/array.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\data_structures\\hashmap.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\data_structures\\hashmap.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/data_structures/hashmap.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/data_structures/hashmap.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\data_structures\\string.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\data_structures\\string.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/data_structures/string.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/data_structures/string.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\util\\path.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\util\\path.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/util/path.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/util/path.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\core\\logger.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\core\\logger.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/core/logger.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/core/logger.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\include\\internal\\yyjson.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\yyjson.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/yyjson.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/include/internal/yyjson.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\config.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\config.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/config.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/config.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\asset_storage.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\asset_storage.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/asset_storage.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/asset_storage.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\file_center.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\file_center.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/file_center.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/file_center.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\internal\\file_center_priv.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\internal\\file_center_priv.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/internal/file_center_priv.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/internal/file_center_priv.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\hotswap\\hotswap.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\hotswap\\hotswap.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/hotswap/hotswap.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/hotswap/hotswap.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\parsers\\fast_obj.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\parsers\\fast_obj.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/parsers/fast_obj.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/parsers/fast_obj.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\parsers\\image.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\parsers\\image.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/parsers/image.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/parsers/image.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\loaders\\file.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\loaders\\file.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/loaders/file.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/loaders/file.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\loaders\\config.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\loaders\\config.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/loaders/config.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/loaders/config.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\loaders\\image.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\loaders\\image.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/loaders/image.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/loaders/image.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\loaders\\shader.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\loaders\\shader.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/loaders/shader.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/loaders/shader.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\file_center\\loaders\\mesh.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\file_center\\loaders\\mesh.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/file_center/loaders/mesh.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/file_center/loaders/mesh.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintCore.dir\\src\\foundation\\core\\frame.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\foundation\\core\\frame.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/foundation/core/frame.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintCore.dir/src/foundation/core/frame.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintECS.dir\\src\\ECS\\entity_pool.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\ECS\\entity_pool.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/ECS/entity_pool.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintECS.dir/src/ECS/entity_pool.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintECS.dir\\src\\ECS\\entity_registry.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\ECS\\entity_registry.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/ECS/entity_registry.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintECS.dir/src/ECS/entity_registry.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintECS.dir\\src\\ECS\\view.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\ECS\\view.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/ECS/view.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintECS.dir/src/ECS/view.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\include\\internal\\glad\\glad.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glad\\glad.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glad/glad.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/include/internal/glad/glad.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\gpu\\vao.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\gpu\\vao.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/gpu/vao.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/gpu/vao.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\gpu\\vbo.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\gpu\\vbo.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/gpu/vbo.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/gpu/vbo.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\gpu\\ebo.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\gpu\\ebo.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/gpu/ebo.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/gpu/ebo.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\gpu\\fbo.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\gpu\\fbo.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/gpu/fbo.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/gpu/fbo.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\gpu\\texture.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\gpu\\texture.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/gpu/texture.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/gpu/texture.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\gpu\\graphics_program.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\gpu\\graphics_program.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/gpu/graphics_program.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/gpu/graphics_program.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\internal\\batch.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\internal\\batch.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/internal/batch.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/internal/batch.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\image\\instance.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\image\\instance.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/image/instance.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/image/instance.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\image\\pipeline.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\image\\pipeline.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/image/pipeline.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/image/pipeline.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\image\\uniform.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\image\\uniform.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/image/uniform.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/image/uniform.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\shape\\instance.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\shape\\instance.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/shape/instance.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/shape/instance.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\shape\\pipeline.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\shape\\pipeline.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/shape/pipeline.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/shape/pipeline.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\shape\\uniform.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\shape\\uniform.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/shape/uniform.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/shape/uniform.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\line\\instance.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\line\\instance.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/line/instance.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/line/instance.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\line\\pipeline.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\line\\pipeline.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/line/pipeline.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/line/pipeline.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\pipeline\\line\\uniform.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\pipeline\\line\\uniform.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/pipeline/line/uniform.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/pipeline/line/uniform.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\graphics.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\graphics.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/graphics.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/graphics.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\camera.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\camera.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/camera.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/camera.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintGraphics.dir\\src\\graphics\\ecs\\rectangle_system.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\graphics\\ecs\\rectangle_system.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/graphics/ecs/rectangle_system.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintGraphics.dir/src/graphics/ecs/rectangle_system.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintAPI.dir\\src\\window\\window.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\window\\window.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/window/window.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintAPI.dir/src/window/window.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintAPI.dir\\src\\input\\event.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\input\\event.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/input/event.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintAPI.dir/src/input/event.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintAPI.dir\\src\\input\\input.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\input\\input.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/input/input.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintAPI.dir/src/input/input.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPhysics.dir\\src\\physics\\ecs\\physics.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\physics\\ecs\\physics.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/physics/ecs/physics.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPhysics.dir/src/physics/ecs/physics.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPhysics.dir\\src\\physics\\ecs\\force_system.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\physics\\ecs\\force_system.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/physics/ecs/force_system.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPhysics.dir/src/physics/ecs/force_system.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPhysics.dir\\src\\physics\\ecs\\movement_system.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\physics\\ecs\\movement_system.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/physics/ecs/movement_system.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPhysics.dir/src/physics/ecs/movement_system.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPhysics.dir\\src\\physics\\ecs\\collision_system.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\physics\\ecs\\collision_system.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/physics/ecs/collision_system.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPhysics.dir/src/physics/ecs/collision_system.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPhysics.dir\\src\\physics\\ecs\\collision_resolution_system.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\physics\\ecs\\collision_resolution_system.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/physics/ecs/collision_resolution_system.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPhysics.dir/src/physics/ecs/collision_resolution_system.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPhysics.dir\\src\\physics\\collision.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\physics\\collision.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/physics/collision.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPhysics.dir/src/physics/collision.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -g -std=gnu17 -o CMakeFiles\\MintPhysics.dir\\src\\physics\\raycast.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\physics\\raycast.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/physics/raycast.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintPhysics.dir/src/physics/raycast.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -g -std=gnu17 -o CMakeFiles\\MintApp.dir\\src\\client\\main.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\src\\client\\main.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/src/client/main.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/CMakeFiles/MintApp.dir/src/client/main.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\context.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\context.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/context.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/context.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\init.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\init.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/init.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/init.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\input.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\input.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/input.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/input.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\monitor.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\monitor.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/monitor.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/monitor.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\platform.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\platform.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/platform.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/platform.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\vulkan.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\vulkan.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/vulkan.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/vulkan.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\window.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\window.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/window.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/window.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\egl_context.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\egl_context.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/egl_context.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/egl_context.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\osmesa_context.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\osmesa_context.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/osmesa_context.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/osmesa_context.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\null_init.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\null_init.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/null_init.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/null_init.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\null_monitor.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\null_monitor.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/null_monitor.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/null_monitor.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\null_window.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\null_window.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/null_window.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/null_window.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\null_joystick.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\null_joystick.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/null_joystick.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/null_joystick.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\win32_module.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\win32_module.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/win32_module.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/win32_module.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\win32_time.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\win32_time.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/win32_time.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/win32_time.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\win32_thread.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\win32_thread.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/win32_thread.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/win32_thread.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\win32_init.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\win32_init.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/win32_init.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/win32_init.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\win32_joystick.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\win32_joystick.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/win32_joystick.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/win32_joystick.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\win32_monitor.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\win32_monitor.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/win32_monitor.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/win32_monitor.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\win32_window.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\win32_window.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/win32_window.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/win32_window.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DUNICODE -D_GLFW_WIN32 -D_UNICODE -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/include -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src -g -std=c99 -Wall -o include\\internal\\glfw\\src\\CMakeFiles\\glfw.dir\\wgl_context.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\include\\internal\\glfw\\src\\wgl_context.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal/glfw/src/wgl_context.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/include/internal/glfw/src/CMakeFiles/glfw.dir/wgl_context.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/tests -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -g -std=gnu17 -o tests\\CMakeFiles\\test_allocators.dir\\memory\\test_allocators.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\tests\\memory\\test_allocators.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/tests/memory/test_allocators.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/tests/CMakeFiles/test_allocators.dir/memory/test_allocators.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/tests -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -g -std=gnu17 -o tests\\CMakeFiles\\test_containers.dir\\data_structures\\test_containers.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\tests\\data_structures\\test_containers.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/tests/data_structures/test_containers.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/tests/CMakeFiles/test_containers.dir/data_structures/test_containers.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/tests -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -g -std=gnu17 -o tests\\CMakeFiles\\test_math.dir\\math\\test_math.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\tests\\math\\test_math.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/tests/math/test_math.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/tests/CMakeFiles/test_math.dir/math/test_math.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/tests -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -g -std=gnu17 -o tests\\CMakeFiles\\test_platform.dir\\platform\\test_platform.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\tests\\platform\\test_platform.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/tests/platform/test_platform.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/tests/CMakeFiles/test_platform.dir/platform/test_platform.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/tests -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -g -std=gnu17 -o tests\\CMakeFiles\\test_path.dir\\util\\test_path.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\tests\\util\\test_path.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/tests/util/test_path.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/tests/CMakeFiles/test_path.dir/util/test_path.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/tests -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -g -std=gnu17 -o tests\\CMakeFiles\\test_core.dir\\core\\test_core.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\tests\\core\\test_core.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/tests/core/test_core.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/tests/CMakeFiles/test_core.dir/core/test_core.c.obj"
+},
+{
+  "directory": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug",
+  "command": "C:\\Users\\maana\\scoop\\apps\\gcc\\current\\bin\\gcc.exe -DDEBUG -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/tests -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/internal -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external/foundation -IC:/Users/maana/Documents/coding_projects/c_projects/Mint/include/external -g -std=gnu17 -o tests\\CMakeFiles\\test_file_center.dir\\file_center\\test_file_center.c.obj -c C:\\Users\\maana\\Documents\\coding_projects\\c_projects\\Mint\\tests\\file_center\\test_file_center.c",
+  "file": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/tests/file_center/test_file_center.c",
+  "output": "C:/Users/maana/Documents/coding_projects/c_projects/Mint/build/debug/tests/CMakeFiles/test_file_center.dir/file_center/test_file_center.c.obj"
+}
+]
