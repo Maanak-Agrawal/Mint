@@ -41,7 +41,6 @@ static Mint_Log_Level log_level_from_str(const char* str)
 // This is FOR NOW just going to be engine only. Wed have a second 'client' version using dynamic arrays
 // because mint cant determine the exact number of channels a file is using. This is safe for client
 // side because we can make the assumption that all subsystems have been initialized properly :)
-#define num_channels 5
 #define num_log_files 1
 #define default_log_f "data/logs/mint.log"
 #define max_log_entries 100000
@@ -49,8 +48,8 @@ static Mint_Log_Level log_level_from_str(const char* str)
 typedef struct
 {
     Mint_File_Handle*   file;
-    b8                  enabled_channels[num_channels];
-    Mint_Log_Level      channel_levels[num_channels];
+    b8                  enabled_channels[MINT_LOG_COUNT];
+    Mint_Log_Level      channel_levels[MINT_LOG_COUNT];
     b8                  enabled;
     u64                 logs_written;
     u64                 log_limit;
@@ -484,6 +483,7 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
                         temp_string = (String_View){0};
                         break;
                 }
+                break;
             default:
                 temp_string = (String_View){0};
                 break;

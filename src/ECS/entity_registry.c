@@ -16,45 +16,40 @@
 #include "physics/components/velocity.h"
 #include "physics/components/gravity.h"
 #include "physics/components/collision.h"
+#include "file_center/file_center.h"
 
 static ECS_Registry registry;
 static b8 initialized;
 
-void mint_ECS_init()
+void mint_ECS_init(const char* config_path)
 {
     initialized = true;
+    Config* config = fc_config_load(config_path);
+    if (config != NULL)
+    {
+        if (config_get_bool(config, "logging"))
+        {
+            mint_logger_register_channel(mint_log_default(), MINT_LOG_ECS, config_get_string(config, "log_level").chars);
+        }
+    }
+    else
+    {
+        mint_logger_register_channel(mint_log_default(), MINT_LOG_ECS, "info");
+    }
+
     registry = (ECS_Registry){
-        .component_pool = {0},
-        .max_components = {0},
         .cur_entity = 0,
         .entity_freelist = arr_create_reserve(Entity, Array_Value, 8192)
     };
-    // 1 bilion transforms
-    MINT_ECS_REGISTER_COMPONENT_POOL(Transform, 1000000000);
-
-    // 100 million rectangles
-    MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle, 1000000);
-
-    // 100 million drawable rectangles
-    MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Drawable, 1000000);
-
-    // These are not used currently.
+    MINT_ECS_REGISTER_COMPONENT_POOL(Transform, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Drawable, 10000);
     MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Uniform, 0);
-
-    // 250 million
-    MINT_ECS_REGISTER_COMPONENT_POOL(Velocity, 250000000);
-
-    // 250 million
-    MINT_ECS_REGISTER_COMPONENT_POOL(Acceleration, 250000000);
-
-    // 100k
-    MINT_ECS_REGISTER_COMPONENT_POOL(Gravity, 100000);
-
-    // 500 million
-    MINT_ECS_REGISTER_COMPONENT_POOL(Body_Type, 500000000);
-
-    // 250k
-    MINT_ECS_REGISTER_COMPONENT_POOL(Collision, 250000000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Velocity, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Acceleration, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Gravity, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Body_Type, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Collision, 10000);
 }
 
 void mint_ECS_shutdown()

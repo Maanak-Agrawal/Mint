@@ -1,3 +1,4 @@
+#include "ECS/log.h"
 #include "physics/ecs/collision_system.h"
 #include "ECS/entity_registry.h"
 #include "ECS/components/transform.h"
@@ -15,7 +16,7 @@ typedef enum
 } Mint_Collision_Geometry;
 
 static Mint_Components required_components_rect[] = {
-    Mint_Transform, Mint_Collision, Mint_Rectangle
+    Mint_Transform, Mint_Collision, Mint_Rectangle, Mint_Body_Type
 };
 
 // Theoretical circle, whenever i add that in as well.
@@ -138,7 +139,7 @@ Mint_Collision_System* mint_collision_system_create(void)
 {
     Mint_Collision_System* system = arallocate(memory_context.persistent_arena, Mint_Collision_System, MINT_ALLOCATION_NONE);
     *system = (Mint_Collision_System){
-        .rectangle_view = mint_ECS_view(required_components_rect, 3),
+        .rectangle_view = mint_ECS_view(required_components_rect, 4),
         .freelist = freelist_create(MB(64), vm_page_size())
     };
     system->spatial_hash = hashmap_create(memory_context.persistent_heap, Hashmap_Owned, sizeof(Collision_Cell), alignof(Collision_Cell), sizeof(u64), alignof(u64), collision_cell_hash, collision_cell_equals);
@@ -209,13 +210,12 @@ void mint_collision_system_process(Mint_Collision_System* system)
         };
         buffer_push(components, entity_set);
         system->bodies[body_index] = components;
-    
+
         e = mint_view_next(cur_view);
     }
 
-    // collect the rest of the collisions into the spatial hash + bodies buffer.
-
     // query collisions:
+    // collect the rest of the collisions into the spatial hash + bodies buffer.
     Hashmap_Iterator iterator = hashmap_iterator(&system->spatial_hash);
     u64* index = hashmap_next(&iterator);
     void* cur_geo = arena_alloc(memory_context.scratch_arena, get_max_size(), get_max_align(), MINT_ALLOCATION_NONE);
@@ -230,10 +230,14 @@ void mint_collision_system_process(Mint_Collision_System* system)
             derive_geometry(cur.geometry, cur_geo);
 
             Internal_Geometry cur_geometry = cur.geometry;
-            i64 min_x = compress_position(cur_geometry.pos.x - cur_geometry.half_size.x, cur_geometry.pos.y).x;
-            i64 max_x = compress_position(cur_geometry.pos.x + cur_geometry.half_size.x, cur_geometry.pos.y).x;
-            i64 min_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y - cur_geometry.half_size.y).y;
-            i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geometry.half_size.y).y;
+            //i64 min_x = compress_position(cur_geometry.pos.x - cur_geometry.half_size.x, cur_geometry.pos.y).x;
+            //i64 max_x = compress_position(cur_geometry.pos.x + cur_geometry.half_size.x, cur_geometry.pos.y).x;
+            //i64 min_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y - cur_geometry.half_size.y).y;
+            //i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geometry.half_size.y).y;
+i64 min_x = compress_position(cur_geometry.pos.x, cur_geometry.pos.y).x;
+i64 max_x = compress_position(cur_geometry.pos.x + cur_geometry.half_size.x * 2, cur_geometry.pos.y).x;
+i64 min_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y).y;
+i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geometry.half_size.y * 2).y;
 
             u64 dense_index;
             Collision_Result_Queryable* cur_query;
@@ -253,7 +257,6 @@ void mint_collision_system_process(Mint_Collision_System* system)
                 dense_index = system->sparse[cur.entity];
             }
             cur_query = system->dense[dense_index];
-
             for (i64 x = min_x; x <= max_x; x++)
             {
                 for (i64 y = min_y; y <= max_y; y++)

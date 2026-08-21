@@ -29,6 +29,8 @@
 #include"physics/ecs/collision_system.h"
 #include"physics/components/collision.h"
 
+
+#include "ECS/log.h"
 // Main function meant for testing. Main should be client defined.
 int main()
 {
@@ -40,8 +42,7 @@ int main()
 
     // Optional mint API.
     mint_logger_init("log.json");
-    mint_ECS_init();
-
+    mint_ECS_init("ecs.json");
     mint_window_init();
     Mint_Window main_window = mint_window_create((Window_Desc){
         .width = 800,
@@ -57,10 +58,10 @@ int main()
     mint_physics_init();
 
     f32 gray = 125.0f / 255.0f;
-    Rectangle_Geometry r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(200.0f, 100.0f));
+    Rectangle_Geometry r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(100.0f, 100.0f));
     Rectangle_Render rect1 = rectangle_render_create(0, &r1, vec3(gray, gray, gray), 0.0f);
 
-    Rectangle_Geometry r2 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.25), vec2(200.0f, 200.0f));
+    Rectangle_Geometry r2 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.25), vec2(50.0f, 50.0f));
     Rectangle_Render rect2 = rectangle_render_create(0, &r2, vec3(gray, gray, gray), 0.0f);
 
 
@@ -76,7 +77,7 @@ int main()
     MINT_ADD_COMPONENT(player, Velocity);
     MINT_ADD_COMPONENT(player, Acceleration);
     MINT_ADD_COMPONENT(player, Gravity, 0.0);
-    // MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
+    MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
 
     b8 running = true;
 
@@ -92,6 +93,7 @@ int main()
             MINT_ADD_COMPONENT(e, Rectangle, .size = vec2(200.0f, 200.0f));
             MINT_ADD_COMPONENT(e, Rectangle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
             MINT_ADD_COMPONENT(e, Collision, .source = MINT_COLLISION_WORLD);
+            MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
         }
 
         f32 dt = mint_dt();
@@ -137,19 +139,19 @@ int main()
         }
         if (input_key_down(MK_UP))
         {
-            cam->pos.y += 600 * dt;
+            cam->pos.y += 1800 * dt;
         }
         if (input_key_down(MK_DOWN))
         {
-            cam->pos.y -= 600 * dt;
+            cam->pos.y -= 1800 * dt;
         }
         if (input_key_down(MK_RIGHT))
         {
-            cam->pos.x += 600 * dt;
+            cam->pos.x += 1800 * dt;
         }
         if (input_key_down(MK_LEFT))
         {
-            cam->pos.x -= 600 * dt;
+            cam->pos.x -= 1800 * dt;
         }
         Vec2 scroll = input_mouse_scroll();
         if (scroll.y)

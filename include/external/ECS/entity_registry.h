@@ -66,7 +66,7 @@ typedef struct
     u64 cur_entity;
 } ECS_Registry;
 
-void mint_ECS_init();
+void mint_ECS_init(const char* config_path);
 void mint_ECS_shutdown();
 
 // Registers a Pool With space for 5000 components.

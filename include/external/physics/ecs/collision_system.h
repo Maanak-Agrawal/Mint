@@ -19,7 +19,7 @@ typedef struct
 } Collision_Cell;
 
 #ifndef MINT_COLLISION_SPATIAL_GRID_SIZE
-#define MINT_COLLISION_SPATIAL_GRID_SIZE 64
+#define MINT_COLLISION_SPATIAL_GRID_SIZE 2048
 #endif
 
 typedef struct Mint_Collision_System Mint_Collision_System;
