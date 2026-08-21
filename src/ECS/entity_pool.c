@@ -2,6 +2,7 @@
 #include"data_structures/array.h"
 #include"platform/virtual_memory.h"
 #include<string.h>
+#include "ECS/log.h"
 
 #define SPARSE_ARR_AT(pool, entity) (((u64*)(pool->sparse->data))[entity])
 #define COMPONENT_ARR(pool) ((u8*)(pool->components->data))
@@ -14,6 +15,7 @@
 Mint_Component_Pool mint_component_pool_create(const u64 component_size, const u64 component_alignment, const u64 max_components)
 {
     const u64 total_reserve = (component_size + component_alignment + sizeof(Entity) + alignof(Entity)) * max_components;
+    ECS_INFO("Creating pool with %u bytes allocated.", total_reserve);
     Mint_Component_Pool pool = (Mint_Component_Pool){
         .allocator = freelist_create(total_reserve, vm_page_size())
     };

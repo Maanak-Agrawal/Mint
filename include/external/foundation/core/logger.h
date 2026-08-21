@@ -45,13 +45,14 @@
  */
 typedef enum
 {
-    MINT_LOG_ENGINE         = 0,
-    MINT_LOG_GRAPHICS       = 1,
-    MINT_LOG_MEMORY         = 2,
-    MINT_LOG_DATASTRUCTURE  = 3,
-    MINT_LOG_FILE_CENTER    = 4,
-    MINT_LOG_INPUT          = 5,
-    MINT_LOG_ECS            = 6,
+    MINT_LOG_ENGINE,
+    MINT_LOG_GRAPHICS,
+    MINT_LOG_MEMORY,
+    MINT_LOG_DATASTRUCTURE,
+    MINT_LOG_FILE_CENTER,
+    MINT_LOG_INPUT,
+    MINT_LOG_ECS,
+    MINT_LOG_COUNT
 } Mint_Log_Channel;
 
 /*
