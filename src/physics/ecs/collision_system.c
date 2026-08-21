@@ -106,6 +106,11 @@ u64 get_max_size()
     return MINT_MAX(sizeof(Rectangle_Geometry), sizeof(Circle_Geometry));
 }
 
+u64 get_max_align()
+{
+    return MINT_MAX(alignof(Rectangle_Geometry), alignof(Circle_Geometry));
+}
+
 void derive_geometry(Internal_Geometry g, void* out)
 {
     switch (g.geometry_type)
@@ -141,6 +146,7 @@ Mint_Collision_System* mint_collision_system_create(void)
     buffer_create(system->sparse, system->freelist);
     buffer_create(system->dense, system->freelist);
     buffer_create(system->entities, system->freelist);
+    return system;
 }
 
 void mint_collision_system_destroy(Mint_Collision_System* system)
@@ -157,9 +163,6 @@ void mint_collision_system_process(Mint_Collision_System* system)
 {
     u64 mark = memory_context.scratch_arena->pos;
 
-    // start by clearing out existing data:
-    hashmap_clear(&system->spatial_hash);
-    
     for (u64 i = 0; i < buffer_length(system->dense); i++)
     {
         buffer_clear(system->dense[i]);
@@ -205,6 +208,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
             .geometry = (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .pos = transform->pos, .half_size = vec2_scale(rectangle->size, 0.5) }
         };
         buffer_push(components, entity_set);
+        system->bodies[body_index] = components;
     
         e = mint_view_next(cur_view);
     }
@@ -214,9 +218,9 @@ void mint_collision_system_process(Mint_Collision_System* system)
     // query collisions:
     Hashmap_Iterator iterator = hashmap_iterator(&system->spatial_hash);
     u64* index = hashmap_next(&iterator);
-    void* cur_geo = arena_alloc(memory_context.scratch_arena, get_max_size(), alignof(void*), MINT_ALLOCATION_NONE);
-    void* other_geo = arena_alloc(memory_context.scratch_arena, get_max_size(), alignof(void*), MINT_ALLOCATION_NONE);
-    do
+    void* cur_geo = arena_alloc(memory_context.scratch_arena, get_max_size(), get_max_align(), MINT_ALLOCATION_NONE);
+    void* other_geo = arena_alloc(memory_context.scratch_arena, get_max_size(), get_max_align(), MINT_ALLOCATION_NONE);
+    while (index != NULL)
     {
         // grab the component array:
         Component_Set* component_array = system->bodies[*index];
@@ -238,7 +242,6 @@ void mint_collision_system_process(Mint_Collision_System* system)
                     system->entities[system->sparse[cur.entity]] == cur.entity))
             {
                 dense_index = buffer_length(system->dense);
-                Collision_Result_Queryable* cur_query;
                 buffer_create(cur_query, memory_context.persistent_heap);
                 buffer_push(system->dense, cur_query);
                 buffer_push(system->entities, cur.entity);
@@ -271,6 +274,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
                         {
                             Collision_Result_Queryable queryable = (Collision_Result_Queryable){ .a = cur.entity, .b = other.entity, .result = result };
                             buffer_push(cur_query, queryable);
+                            system->dense[dense_index] = cur_query;
                         }
                     }
                 }
@@ -278,7 +282,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
         }
     
         index = hashmap_next(&iterator);
-    } while (index != NULL);
+    }
 
     
     arena_popto(memory_context.scratch_arena, mark);

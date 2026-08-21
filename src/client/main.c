@@ -76,7 +76,7 @@ int main()
     MINT_ADD_COMPONENT(player, Velocity);
     MINT_ADD_COMPONENT(player, Acceleration);
     MINT_ADD_COMPONENT(player, Gravity, 0.0);
-    MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
+    // MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
 
     b8 running = true;
 
@@ -85,7 +85,7 @@ int main()
         mint_frame_start();
         input_update();
         
-        if (input_button_down(MB_LEFT))
+        if (input_button_pressed(MB_LEFT) || input_key_pressed(MK_U))
         {
             Entity e = mint_entity();
             MINT_ADD_COMPONENT(e, Transform, .pos = cur->pos, .rotation = 0.0f);
