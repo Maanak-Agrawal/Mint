@@ -12,7 +12,7 @@ target_compile_definitions(MintConfig INTERFACE
     DEBUG
 )
 
-add_subdirectory(include/external/glfw)
+add_subdirectory(include/internal/glfw)
 
 # -------------------------
 # Platform
@@ -202,7 +202,6 @@ add_library(MintPhysics
     src/physics/ecs/collision_system.c
     src/physics/collision.c
     src/physics/raycast.c
-    src/physics/ecs/collision_system.c
 )
 
 target_include_directories(MintPhysics
