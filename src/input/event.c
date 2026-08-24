@@ -1,7 +1,7 @@
 #include"input/event.h"
 #include"input/log.h"
 #include"data_structures/array.h"
-#include"glfw/glfw3.h"
+#include"GLFW/glfw3.h"
 #include "window/window.h"
 
 
