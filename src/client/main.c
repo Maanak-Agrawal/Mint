@@ -205,9 +205,9 @@ int main()
 
     mint_physics_shutdown();
     mint_graphics_shutdown();
-    mint_ECS_shutdown();
     input_shutdown();
     mint_window_shutdown();
+    mint_ECS_shutdown();
     file_center_shutdown();
     mint_memory_context_shutdown();
     mint_logger_shutdown();
