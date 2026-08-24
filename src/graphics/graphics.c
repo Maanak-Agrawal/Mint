@@ -136,6 +136,8 @@ void mint_graphics_shutdown()
         return;
     }
     shape2D_pipeline_destroy(&graphics.rectangle_pipeline);
+    shape2D_pipeline_destroy(&graphics.circle_pipeline);
+    line_pipeline_destroy(&graphics.line_pipeline);
     graphics = (Graphics){0};
     ENGINE_INFO("Shutdown Mint Graphics");
 }

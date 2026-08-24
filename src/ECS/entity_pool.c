@@ -35,10 +35,11 @@ void mint_component_pool_destroy(Mint_Component_Pool* pool)
         return;
     }
     // free all memory:
-    freelist_destroy(pool->allocator);
     array_destroy(pool->sparse);
     array_destroy(pool->entities);
     array_destroy(pool->components);
+
+    freelist_destroy(pool->allocator);
 }
 
 void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, const u8* data)
