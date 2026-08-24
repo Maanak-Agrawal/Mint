@@ -129,3 +129,4 @@ htmlcov/
 .env
 .env.*
 !.env.example
+compile_commands.json
