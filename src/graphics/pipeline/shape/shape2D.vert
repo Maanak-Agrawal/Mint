@@ -3,7 +3,7 @@
 layout (location = 0) in vec2 vertex;
 
 layout (location = 1) in int instance_depth;
-layout (location = 2) in vec2 pos;
+layout (location = 2) in vec2 center;
 layout (location = 3) in vec2 size;
 layout (location = 4) in vec3 color;
 layout (location = 5) in float rotation;
@@ -24,7 +24,7 @@ void main()
         -rotation_sin, rotation_cos
     );
     vec2 local = rot_mat * (vertex * size);
-    vec2 world = local + pos;
+    vec2 world = local + center;
     vec2 camera = (world - cam_pos) * cam_zoom;
 
     vec3 clip = projection * vec3(camera, 1.0);

@@ -1,0 +1,13 @@
+Transform will have an origin, e.g. (0, 0).
+This means 'i am at (0, 0)'
+
+Geometric components, like rectangle or circle, will contain an offset. This offset will answer the question
+"How do I shift an origin into my geometric position"
+
+So, if we have a Transform at (0, 0), and we want a circle of radius 10 at (0, 0). Wed say something like:
+`Circle, .offset = vec2(0, 0), .radius=10.0f`
+
+If we want a rectangle, with its center at that position, with a size of (1, 1), wed say something like this:
+`Rectangle, .offset=vev2(-size.x/2, -size.y/2), .size=size
+
+But, the thing to note, is that they can both SHARE a Transform component. This introduces some interesting caching ideas, though they are all slow for an ECS due to pointer chase.

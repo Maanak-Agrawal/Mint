@@ -71,7 +71,7 @@ int main()
     // Proof of concept for ECS:
     Entity player = mint_entity();
     MINT_ADD_COMPONENT(player, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
-    MINT_ADD_COMPONENT(player, Rectangle, .size = vec2(100.0f, 100.0f));
+    MINT_ADD_COMPONENT(player, Rectangle, .offset=vec2(-50.0, -50.0), .size = vec2(100.0f, 100.0f));
     MINT_ADD_COMPONENT(player, Rectangle_Drawable, .color = vec3(gray, 1.0f, gray), .depth = 0);
     MINT_ADD_COMPONENT(player, Body_Type, .body_type = MINT_BODY_KINEMATICS);
     MINT_ADD_COMPONENT(player, Velocity);
@@ -90,7 +90,7 @@ int main()
         {
             Entity e = mint_entity();
             MINT_ADD_COMPONENT(e, Transform, .pos = cur->pos, .rotation = 0.0f);
-            MINT_ADD_COMPONENT(e, Rectangle, .size = vec2(200.0f, 200.0f));
+            MINT_ADD_COMPONENT(e, Rectangle, .offset = vec2(-100.0f, -100.0f), .size = vec2(200.0f, 200.0f));
             MINT_ADD_COMPONENT(e, Rectangle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
             MINT_ADD_COMPONENT(e, Collision, .source = MINT_COLLISION_WORLD);
             MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
