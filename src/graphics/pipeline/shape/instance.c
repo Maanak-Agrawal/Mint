@@ -31,24 +31,24 @@ void shape2D_serialize(void* instance, Array* bytes)
 {
     Shape2D_Render s = *(Shape2D_Render*)instance;
     array_push_bytes(bytes, &s.depth, sizeof(i32));
-    Vec2 pos;
+    Vec2 center;
     Vec2 size;
     switch (s.type)
     {
         case SHAPE2D_RECTANGLE:
         {
-            pos = rect_center(*s.rect);
+            center = rect_center(*s.rect);
             size = s.rect->size;
             break;
         }
         case SHAPE2D_CIRCLE:
         {
-            pos = s.circle->center;
+            center = s.circle->center;
             size = vec2(s.circle->radius, s.circle->radius);
             break;
         }
     }
-    array_push_bytes(bytes, &pos, sizeof(Vec2));
+    array_push_bytes(bytes, &center, sizeof(Vec2));
     array_push_bytes(bytes, &size, sizeof(Vec2));
     array_push_bytes(bytes, &s.color, sizeof(Vec3));
     array_push_bytes(bytes, &s.rotation, sizeof(f32));
