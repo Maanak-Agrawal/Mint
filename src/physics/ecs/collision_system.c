@@ -87,21 +87,6 @@ b8 collision_cell_equals(void* key1, void* key2)
            lhs->y == rhs->y;
 }
 
-Internal_Geometry get_geometry(Entity e, Transform_Component* transform)
-{
-    if (MINT_HAS_COMPONENT(e, Rectangle))
-    {
-        Rectangle_Component* rect = MINT_COMPONENT(e, Rectangle);
-        return (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .size = rect->size, .pos = transform->pos };
-    }
-
-    // Future circle
-    // if (MINT_HAS_COMPONENT(e, Circle))
-    // {
-        // return (Internal_Geometry){ .geometry=MINT_RECTANGLE_COLLISION_GEO, MINT_COMPONENT(e, Circle) };
-    // }
-}
-
 // Here so we can allocate once and derive into that; as opposed to repeated allocations (per derivation).
 u64 get_max_size()
 {
@@ -207,7 +192,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
         Component_Set entity_set = (Component_Set){
             .collision = collision,
             .entity = e,
-            .geometry = (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .pos = transform->pos, .size = rectangle->size }
+            .geometry = (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .pos = vec2_add(transform->pos, rectangle->offset), .size = rectangle->size }
         };
         buffer_push(components, entity_set);
         system->bodies[body_index] = components;
