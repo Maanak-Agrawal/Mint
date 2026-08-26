@@ -7,6 +7,7 @@
 #include "physics/components/collision.h"
 #include "platform/virtual_memory.h"
 #include "math/constants.h"
+#include "input/input.h"
 
 typedef enum
 {
@@ -34,7 +35,7 @@ typedef struct
 {
     Mint_Collision_Geometry geometry_type;
     Vec2 pos;
-    Vec2 half_size;
+    Vec2 size;
 } Internal_Geometry;
 
 typedef struct
@@ -91,7 +92,7 @@ Internal_Geometry get_geometry(Entity e, Transform_Component* transform)
     if (MINT_HAS_COMPONENT(e, Rectangle))
     {
         Rectangle_Component* rect = MINT_COMPONENT(e, Rectangle);
-        return (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .half_size = vec2_scale(rect->size, 0.5), .pos = transform->pos };
+        return (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .size = rect->size, .pos = transform->pos };
     }
 
     // Future circle
@@ -117,7 +118,7 @@ void derive_geometry(Internal_Geometry g, void* out)
     switch (g.geometry_type)
     {
         case MINT_RECTANGLE_COLLISION_GEO:
-            *(Rectangle_Geometry*)out = RECT(g.pos, vec2_scale(g.half_size, 2));
+            *(Rectangle_Geometry*)out = RECT(g.pos, g.size);
             break;
         default:
             break;
@@ -172,8 +173,8 @@ void mint_collision_system_process(Mint_Collision_System* system)
     {
         buffer_clear(system->bodies[i]);
     }
-    buffer_clear(system->sparse);
-    buffer_clear(system->entities);
+    // buffer_clear(system->sparse);
+    // buffer_clear(system->entities);
 
     // work through the rectangle queries, put into generics:
     Mint_View* cur_view = &system->rectangle_view;
@@ -206,7 +207,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
         Component_Set entity_set = (Component_Set){
             .collision = collision,
             .entity = e,
-            .geometry = (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .pos = transform->pos, .half_size = vec2_scale(rectangle->size, 0.5) }
+            .geometry = (Internal_Geometry){ .geometry_type = MINT_RECTANGLE_COLLISION_GEO, .pos = transform->pos, .size = rectangle->size }
         };
         buffer_push(components, entity_set);
         system->bodies[body_index] = components;
@@ -230,14 +231,15 @@ void mint_collision_system_process(Mint_Collision_System* system)
             derive_geometry(cur.geometry, cur_geo);
 
             Internal_Geometry cur_geometry = cur.geometry;
-            //i64 min_x = compress_position(cur_geometry.pos.x - cur_geometry.half_size.x, cur_geometry.pos.y).x;
-            //i64 max_x = compress_position(cur_geometry.pos.x + cur_geometry.half_size.x, cur_geometry.pos.y).x;
-            //i64 min_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y - cur_geometry.half_size.y).y;
-            //i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geometry.half_size.y).y;
-i64 min_x = compress_position(cur_geometry.pos.x, cur_geometry.pos.y).x;
-i64 max_x = compress_position(cur_geometry.pos.x + cur_geometry.half_size.x * 2, cur_geometry.pos.y).x;
-i64 min_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y).y;
-i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geometry.half_size.y * 2).y;
+            i64 min_x = compress_position(cur_geometry.pos.x, cur_geometry.pos.y).x;
+            i64 max_x = compress_position(cur_geometry.pos.x + cur_geometry.size.x, cur_geometry.pos.y).x;
+            i64 min_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y).y;
+            i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geometry.size.y).y;
+
+            if (input_key_pressed(MK_Z))
+            {
+                ENGINE_DEBUG("Cur=%u pos=%v2 size=%v2 minx=%i maxx=%i miny=%i maxy=%i", cur.entity, cur_geometry.pos, cur_geometry.size, min_x, max_x, min_y, max_y);
+            }
 
             u64 dense_index;
             Collision_Result_Queryable* cur_query;
@@ -269,12 +271,20 @@ i64 max_y = compress_position(cur_geometry.pos.x, cur_geometry.pos.y + cur_geome
                     {
                         // now actually query collisions between the two components:
                         Component_Set other = other_array[v];
+                        if (input_key_pressed(MK_Z))
+                        {
+                            ENGINE_DEBUG("    other=%u pos=%v2 cell=(%i, %i) size=%v2", other.entity, other.geometry.pos, other_cell.x, other_cell.y, other.geometry.size);
+                        }
                         if (other.entity == cur.entity) { continue; }
-                        if (!(other.collision->source & cur.collision->filter)) { continue; }
+                        if (!((other.collision->source & cur.collision->filter) || (cur.collision->source & other.collision->filter))) { if (input_key_pressed(MK_Z)) { ENGINE_DEBUG("        filter denied"); } continue; }
                         derive_geometry(other.geometry, other_geo);
                         Collision_Result result = collision_query_funcs[cur.geometry.geometry_type][other.geometry.geometry_type](cur_geo, other_geo);
                         if (result.hit)
                         {
+                            if (input_key_pressed(MK_Z))
+                            {
+                                ENGINE_DEBUG("        detected collision!");
+                            }
                             Collision_Result_Queryable queryable = (Collision_Result_Queryable){ .a = cur.entity, .b = other.entity, .result = result };
                             buffer_push(cur_query, queryable);
                             system->dense[dense_index] = cur_query;

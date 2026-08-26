@@ -30,7 +30,8 @@ void collision_resolution_system_resolve(Collision_Resolution_System* system)
         for (u64 i = 0; i < buffer_length(collisions); i++)
         {
             Entity b = collisions[i].b;
-            if (e > b) { continue; }            
+            // This kind of fixes the issue; not really though. Im just baffled. This kind of just needs a re-write at this point.
+            // if (e > b) { continue; }            
 
             Transform_Component* transform_b = MINT_COMPONENT(b, Transform);
             Body_Type_Component* body_b = MINT_COMPONENT(b, Body_Type);
