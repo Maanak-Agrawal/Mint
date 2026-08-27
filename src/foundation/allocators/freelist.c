@@ -26,6 +26,12 @@ struct Freelist
 
 Freelist* freelist_create(u64 reserve_size, u64 commit_size)
 {
+    if (reserve_size == 0|| commit_size == 0)
+    {
+        MEMORY_WARNING("Attempted to create freelist with reserve of 0 and commit of 0. Returning NULL freelist.");
+        return NULL;
+    }
+
     reserve_size = ALIGN_UP(reserve_size, FREELIST_ALIGN);
     commit_size = ALIGN_UP(commit_size, FREELIST_ALIGN);
     if (commit_size > reserve_size)
@@ -33,24 +39,14 @@ Freelist* freelist_create(u64 reserve_size, u64 commit_size)
         commit_size = reserve_size;
     }
     Freelist* freelist = vm_reserve(reserve_size).data;
-    if (freelist == NULL)
-    {
-        MEMORY_ERROR("Freelist failed to reserve %u bytes", reserve_size);
-        return NULL;
-    }
+    MEMORY_ASSERT(freelist != NULL, "Freelist failed to reserve %u bytes", reserve_size);
     MEMORY_TRACE(
         "Freelist %p\n"
         "\tReserved %u bytes\n"
         "\tCommitting %u bytes",
         freelist, reserve_size, commit_size
     );
-    if (!vm_commit(freelist, commit_size))
-    {
-        MEMORY_ERROR("Freelist %p failed to commit %u bytes", freelist, commit_size);
-        vm_release(freelist, reserve_size);
-        return NULL;
-    }
-
+    MEMORY_ASSERT(vm_commit(freelist, commit_size), "Freelist %p failed to commit %u bytes", freelist, commit_size);
     freelist->commit_size = commit_size;
     freelist->reserve_size = reserve_size;
     freelist->commit_pos = commit_size;
@@ -71,11 +67,7 @@ Freelist* freelist_create(u64 reserve_size, u64 commit_size)
 
 void freelist_destroy(Freelist* freelist)
 {
-    if (freelist == NULL)
-    {
-        return;
-    }
-
+    MEMORY_ASSERT(freelist != NULL, "Freelist destroy called with NULL freelist");
     MEMORY_TRACE(
         "Destroying freelist %p\n"
         "\tMemory from %p - %p are invalid.",
@@ -99,16 +91,7 @@ static Free_Block* freelist_commit_more(Freelist* freelist, Free_Block* prev_blo
 
     u64 to_commit = MIN(freelist->commit_size, freelist->reserve_size - freelist->commit_pos);
     u8* page = (u8*)(freelist) + freelist->commit_pos;
-    if (!vm_commit(page, to_commit))
-    {
-        MEMORY_ERROR(
-            "Freelist %p failed to commit a new page:\n"
-            "\tCommit size: %u\n"
-            "\tPage: %p",
-            freelist, to_commit, page
-        );
-        return NULL;
-    }
+    MEMORY_ASSERT(vm_commit(page, to_commit), "Freelist %p failed to comiit a new page: size=%u page=%p", freelist, to_commit, page);
     freelist->commit_pos += to_commit;
 
     MEMORY_TRACE(
@@ -172,11 +155,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
         if (block == NULL)
         {
             block = freelist_commit_more(freelist, prev_block, NULL);
-            if (block == NULL)
-            {
-                MEMORY_ERROR("Freelist %p failed to allocate %u bytes", freelist, size);
-                return NULL;
-            }
+            MEMORY_ASSERT(block != NULL, "Freelist %p failed to allocate %u bytes", freelist, size);
             prev_block = NULL;
             continue;
         }
@@ -249,11 +228,7 @@ u8* freelist_alloc(Freelist* freelist, u64 size, u64 alignment, Mint_Allocation_
         }
 
         Free_Block* grown = freelist_commit_more(freelist, prev_block, block);
-        if (grown == NULL)
-        {
-            MEMORY_ERROR("Freelist %p failed to allocate %u bytes", freelist, size);
-            return NULL;
-        }
+        MEMORY_ASSERT(grown != NULL, "Freelist %p failed to allocate %u bytes", freelist, size);
         if (grown == block)
         {
             continue;
@@ -275,15 +250,12 @@ u8* freelist_realloc(Freelist* freelist, u8* old, u64 old_size, u64 new_size, u6
         freelist, old, old_size, new_size, flags
     );
     u8* new = freelist_alloc(freelist, new_size, alignment, flags);
+    MEMORY_ASSERT(new != NULL, "Freelist %p failed to reallocate %u bytes at %p", freelist, new_size, old);
     if (new)
     {
         memcpy(new, old, MIN(old_size, new_size));
         freelist_free(freelist, old);
         MEMORY_TRACE("Freelist %p reallocated %p -> %p", freelist, old, new);
-    }
-    else
-    {
-        MEMORY_ERROR("Freelist %p failed to reallocate %p to %u bytes", freelist, old, new_size);
     }
 
     return new;

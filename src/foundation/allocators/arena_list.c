@@ -15,45 +15,23 @@ Arena_List arena_list_create(u64 initial_reserve, u64 commit_size)
     };
 
     Arena* head_arena = arena_create(initial_reserve, commit_size);
-    if (head_arena == NULL)
-    {
-        MEMORY_ERROR("Arena_List create failed: arena_create returned NULL");
-        return list;
-    }
-
+    MEMORY_ASSERT(head_arena != NULL, "arena_list_create failed; arena allocation failed.");
     list.cur = arallocate(head_arena, Node, MINT_ALLOCATION_NONE);
-    if (list.cur == NULL)
-    {
-        MEMORY_ERROR("Arena_List create failed: could not allocate head node");
-        arena_destroy(head_arena);
-        return (Arena_List){0};
-    }
-
+    MEMORY_ASSERT(list.cur != NULL, "arena_list_create failed; could not allocate head node");
     list.cur->arena = head_arena;
     list.cur->next = NULL;
     list.head = list.cur;
 
-    MEMORY_TRACE(
-        "Arena_List created\n"
-        "\tInitial reserve: %u bytes\n"
-        "\tCommit size: %u bytes\n"
-        "\tHead node: %p\n"
-        "\tHead arena: %p",
+    MEMORY_TRACE("Arena_List created: reserve=%u commit size=%u bytes head node=%p Head arena=%p",
         initial_reserve, commit_size, list.head, head_arena
     );
-
     return list;
 }
 
-void arena_list_destroy(Arena_List *arena_list)
+void arena_list_destroy(Arena_List* arena_list)
 {
-    if (arena_list == NULL)
-    {
-        return;
-    }
-
+    MEMORY_ASSERT(arena_list != NULL, "cannot destroy NULL arena list");
     MEMORY_TRACE("Destroying Arena_List with head node %p", arena_list->head);
-
     Node* cur = arena_list->head;
     while (cur)
     {
@@ -65,22 +43,10 @@ void arena_list_destroy(Arena_List *arena_list)
 
 u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Allocation_Flags flags)
 {
-    if (arena_list == NULL)
-    {
-        MEMORY_WARNING("Arena_List alloc called with NULL list");
-        return NULL;
-    }
-
-    if (arena_list->cur == NULL || arena_list->cur->arena == NULL)
-    {
-        MEMORY_ERROR("Arena_List alloc called with uninitialized list");
-        return NULL;
-    }
-
+    MEMORY_ASSERT(arena_list != NULL, "arena_list_alloc called with NULL arena list");
+    MEMORY_ASSERT((arena_list->cur != NULL || arena_list->cur->arena != NULL), "arena_list_alloc called with unitialized arena_list");
     MEMORY_TRACE(
-        "Arena_List alloc %u bytes with alignment %u and flags %u\n"
-        "\tCurrent node: %p\n"
-        "\tCurrent arena: %p",
+        "Arena_List alloc=%u alignment=%u flags=%u current node=%p current arena=%p",
         size, alignment, flags, arena_list->cur, arena_list->cur->arena
     );
 
@@ -107,19 +73,9 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
             );
 
             Arena* new = arena_create(cur->reserved * 2, arena_list->commit_size);
-            if (new == NULL)
-            {
-                MEMORY_ERROR("Arena_List grow failed: arena_create returned NULL");
-                return NULL;
-            }
-
+            MEMORY_ASSERT(new != NULL, "arena_list growth failure, arena_create returned NULL");
             Node* next = arallocate(new, Node, MINT_ALLOCATION_NONE);
-            if (next == NULL)
-            {
-                MEMORY_ERROR("Arena_List grow failed: could not allocate node");
-                arena_destroy(new);
-                return NULL;
-            }
+            MEMORY_ASSERT(next != NULL, "arena_lsist growth failure, could not allocate node.");
 
             next->arena = new;
             next->next = NULL;
@@ -129,23 +85,16 @@ u8* arena_list_alloc(Arena_List* arena_list, u64 size, u64 alignment, Mint_Alloc
             arena_list->cur = next;
             cur = new;
 
-            MEMORY_TRACE(
-                "Arena_List added node %p with arena %p",
-                next, new
-            );
+            MEMORY_TRACE("Arena_List added node %p with arena %p", next, new);
         }
     }
 
     return arena_alloc(cur, size, alignment, flags);
 }
 
-void arena_list_pop(Arena_List *arena_list, u8* ptr)
+void arena_list_pop(Arena_List* arena_list, u8* ptr)
 {
-    if (arena_list == NULL || ptr == NULL)
-    {
-        return;
-    }
-
+    MEMORY_ASSERT((arena_list != NULL || ptr != NULL), "arena_list_pop failed; passed in NULL poiner or arena_list");
     MEMORY_TRACE("Arena_List pop to pointer %p", ptr);
 
     Node* cur = arena_list->head;
@@ -167,15 +116,12 @@ void arena_list_pop(Arena_List *arena_list, u8* ptr)
         cur = cur->next;
     }
 
-    MEMORY_WARNING("Arena_List pop: pointer %p not found in any arena", ptr);
+    MEMORY_WARNING("arena_list_pop: pointer %p not found in any arena", ptr);
 }
 
 void arena_list_popto(Arena_List *arena_list, u8 *ptr)
 {
-    if (arena_list == NULL || ptr == NULL)
-    {
-        return;
-    }
+    MEMORY_ASSERT((arena_list != NULL || ptr != NULL), "arena_list_pop failed; passed in NULL poiner or arena_list");
 
     MEMORY_TRACE("Arena_List popto pointer %p", ptr);
 
