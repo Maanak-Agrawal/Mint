@@ -53,12 +53,28 @@ void file_center_shutdown()
 {
     FILE_CENTER_INFO("Shutting down File Center");
 
-    asset_storage_destroy(&file_center.meshes, fc_mesh_destroy);
-    asset_storage_destroy(&file_center.shaders, fc_shader_destroy);
-    asset_storage_destroy(&file_center.images, fc_image_destroy);
-    asset_storage_destroy(&file_center.configs, fc_config_destroy);
-    asset_storage_destroy(&file_center.resources, fc_file_destroy);
+    if (&file_center.meshes)
+    {
+        asset_storage_destroy(&file_center.meshes, fc_mesh_destroy);
+    }
+    if (&file_center.shaders)
+    {
+        asset_storage_destroy(&file_center.shaders, fc_shader_destroy);
+    }
+    if (&file_center.images)
+    {
+        asset_storage_destroy(&file_center.images, fc_image_destroy);
+    }
+    if (&file_center.configs)
+    {
+        asset_storage_destroy(&file_center.configs, fc_config_destroy);
+    }
+    if (&file_center.resources)
+    {
+        asset_storage_destroy(&file_center.resources, fc_file_destroy);
+    }
 
+    #ifdef DEBUG
     for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
     {
         if (file_center.swappable_files_info[i] != NULL)
@@ -66,6 +82,7 @@ void file_center_shutdown()
             array_destroy(file_center.swappable_files_info[i]);
         }
     }
+    #endif
 
     file_center = (File_Center){0};
 

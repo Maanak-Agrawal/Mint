@@ -31,15 +31,7 @@ static b8 array_grow_to(Array* array, u64 min_capacity)
         array->data_alignment,
         MINT_ALLOCATION_ZERO
     );
-    if (grown == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "Array %p failed to grow from capacity %u to %u",
-            array, old_capacity, new_capacity
-        );
-        return false;
-    }
-
+    DATASTRUCTURE_ASSERT((grown != NULL), "Array %p failed to grow; old=%u new=%u", array, old_capacity, new_capacity);
     array->data = grown;
     array->capacity = new_capacity;
     DATASTRUCTURE_TRACE(
@@ -72,11 +64,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
     );
 
     Array* arr = flallocate(heap, Array, MINT_ALLOCATION_NONE);
-    if (arr == NULL)
-    {
-        DATASTRUCTURE_ERROR("Failed to allocate Array header on heap %p", heap);
-        return NULL;
-    }
+    MEMORY_ASSERT(arr != NULL, "Failed to allcoate array heap=%p", heap);
 
     arr->data_alignment = data_alignment;
     arr->data_size = data_size;
@@ -86,21 +74,9 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
     arr->length = 0;
     u64 elem_size = element_size(arr);
     arr->data = freelist_alloc(heap, capacity * elem_size, data_alignment, MINT_ALLOCATION_ZERO);
-    if (arr->data == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "Array %p failed to allocate data buffer (%u elements, %u bytes each)",
-            arr, capacity, elem_size
-        );
-        freelist_free(heap, (u8*)arr);
-        return NULL;
-    }
-
+    MEMORY_ASSERT(arr->data != NULL, "Array=%p failed to allcoate data buffer elements=%u bytes_per=%u total_bytes=%u", arr, capacity, elem_size, elem_size * capacity);
     DATASTRUCTURE_TRACE(
-        "Array %p initialized\n"
-        "\tData buffer at %p\n"
-        "\tCapacity: %u\n"
-        "\tLength: %u",
+        "Array %p initialized data=%p capacity=%u length=%u",
         arr, arr->data, arr->capacity, arr->length
     );
 
@@ -109,17 +85,9 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
 
 void array_destroy(Array* array)
 {
-    if (array == NULL)
-    {
-        DATASTRUCTURE_WARNING("array_destroy called with NULL array");
-        return;
-    }
-
+    MEMORY_ASSERT(array != NULL, "array_destroy called with NULL array");
     DATASTRUCTURE_TRACE(
-        "Destroying array %p\n"
-        "\tData buffer at %p\n"
-        "\tLength: %u\n"
-        "\tCapacity: %u",
+        "Destroying array %p buffer=%p length=%u capacity=%u",
         array, array->data, array->length, array->capacity
     );
 
@@ -131,15 +99,7 @@ void array_destroy(Array* array)
 
 void array_push(Array* array, const void* data)
 {
-    if (array == NULL || data == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "array_push failed: array=%p data=%p",
-            array, data
-        );
-        return;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && data != NULL), "array_push failed: array=%p data=%p", array, data);
     if (array->length >= array->capacity)
     {
         if (!array_grow_to(array, array->length + 1))
@@ -181,15 +141,7 @@ void array_push_bytes(Array* array, const void* data, const u64 size)
 
 void array_insert(Array* array, const void* data, const u64 index)
 {
-    if (array == NULL || data == NULL || index > array->length)
-    {
-        DATASTRUCTURE_ERROR(
-            "array_insert failed: array=%p data=%p index=%u length=%u",
-            array, data, index, array != NULL ? array->length : 0
-        );
-        return;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && data != NULL && index <= array->length), "array_insert failed: array=%p data=%p index=%u length=%u", array, data, index, (array != NULL ? array->length : -1));
     if (array->length >= array->capacity)
     {
         if (!array_grow_to(array, array->length + 1))
@@ -219,15 +171,7 @@ void array_insert(Array* array, const void* data, const u64 index)
 
 void array_set(Array* array, const void* data, const u64 index)
 {
-    if (array == NULL || data == NULL || index >= array->length)
-    {
-        DATASTRUCTURE_ERROR(
-            "array_set failed: array=%p data=%p index=%u length=%u",
-            array, data, index, array != NULL ? array->length : 0
-        );
-        return;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && data != NULL && index < array->length), "array_set failed: array=%p data=%p index=%u length=%u", array, data, index, (array != NULL ? array->length : -1));
     if (array->mode == Array_Reference)
     {
         ((void**)(array->data))[index] = (void*)data;
@@ -259,15 +203,7 @@ void array_clear(Array *array)
 
 b8 array_pop(Array* array, void* out)
 {
-    if (array == NULL || array->length == 0)
-    {
-        DATASTRUCTURE_ERROR(
-            "array_pop failed: array=%p length=%u",
-            array, array != NULL ? array->length : 0
-        );
-        return false;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && array->length != 0), "array_pop failed: array=%p, length=%u", (array), (array != NULL ? array->length : -1));
     b8 popped = false;
     u64 elem_size = element_size(array);
     u8* location = (u8*)(array->data) + (array->length - 1) * elem_size;
@@ -291,15 +227,7 @@ b8 array_pop(Array* array, void* out)
 
 void array_remove(Array* array, const u64 index, void* out)
 {
-    if (array == NULL || index >= array->length)
-    {
-        DATASTRUCTURE_ERROR(
-            "array_remove failed: array=%p index=%u length=%u",
-            array, index, array != NULL ? array->length : 0
-        );
-        return;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && index < array->length), "array_remove failed: array=%p, index=%u length=%u", (array), index, (array != NULL ? array->length : -1));
     u64 elem_size = element_size(array);
     if (out != NULL)
     {
@@ -325,15 +253,7 @@ void array_remove(Array* array, const u64 index, void* out)
 
 void array_swap_remove(Array* array, const u64 index, void* out)
 {
-    if (array == NULL || index >= array->length)
-    {
-        DATASTRUCTURE_ERROR(
-            "array_swap_remove failed: array=%p index=%u length=%u",
-            array, index, array != NULL ? array->length : 0
-        );
-        return;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && index < array->length), "array_swap_remove failed: array=%p, index=%u length=%u", (array), index, (array != NULL ? array->length : -1));
     u64 elem_size = element_size(array);
     u8* location = (u8*)(array->data) + index * elem_size;
     if (out != NULL)
@@ -357,15 +277,7 @@ void array_swap_remove(Array* array, const u64 index, void* out)
 
 void* array_get(Array* array, const u64 index)
 {
-    if (array == NULL || index >= array->length)
-    {
-        DATASTRUCTURE_ERROR(
-            "array_get failed: array=%p index=%u length=%u",
-            array, index, array != NULL ? array->length : 0
-        );
-        return NULL;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && index < array->length), "array_get failed: array=%p, index=%u length=%u", (array), index, (array != NULL ? array->length : -1));
     if (array->mode == Array_Reference)
     {
         return ((void**)(array->data))[index];
@@ -396,12 +308,7 @@ b8 array_contains(Array* array, const void* data)
 
 u64 array_index_of(Array* array, const void* data)
 {
-    if (array == NULL || data == NULL)
-    {
-        DATASTRUCTURE_ERROR("array_index_of failed: array=%p data=%p", array, data);
-        return -1;
-    }
-
+    DATASTRUCTURE_ASSERT((array != NULL && data != NULL), "array_index_of failed: array=%p data=%p", array, data);
     if (array->mode == Array_Reference)
     {
         for (u64 i = 0; i < array->length; i++)
