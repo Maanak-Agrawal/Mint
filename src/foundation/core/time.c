@@ -1,10 +1,13 @@
 #include"platform/time.h"
 #include"core/logger.h"
+
 static Mint_Time g_start_time;
+static b8 initialized = false;
 
 void mint_time_init()
 {
     g_start_time = time_now();
+    initialized = true;
     ENGINE_INFO("Initialized Time");
 }
 
@@ -25,7 +28,6 @@ f64 time_to_ms(Mint_Time time)
 
 Mint_Time time_frequency()
 {
-    // Mint_Time is nanoseconds
     return 1000000000ull;
 }
 
