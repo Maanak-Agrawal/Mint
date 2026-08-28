@@ -47,7 +47,7 @@ void mint_memory_context_init()
 
 void mint_memory_context_shutdown()
 {
-    ENGINE_INFO("------------------------------------------------------\n\tDestroying memory context:");
+    ENGINE_INFO("Destroying memory context (view memory trace for more info)");
     arena_destroy(memory_context.persistent_arena);
     arena_destroy(memory_context.frame_arena);
     arena_destroy(memory_context.scratch_arena);
