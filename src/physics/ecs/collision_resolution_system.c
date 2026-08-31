@@ -5,6 +5,7 @@
 #include "physics/components/collision.h"
 #include "physics/components/body_type.h"
 #include "data_structures/buffer.h"
+#include "core/memory_context.h"
 
 Mint_Components required_components[] = {
     Mint_Transform, Mint_Collision, Mint_Body_Type
@@ -23,6 +24,7 @@ void collision_resolution_system_resolve(Collision_Resolution_System* system)
     while (e != (u64)(-1))
     {
         Collision_Result_Queryable* collisions = mint_query_collision(e);
+        
         if (collisions == NULL || buffer_length(collisions) == 0) { e = mint_view_next(view); continue; }
 
         Transform_Component* transform_a = MINT_COMPONENT(e, Transform);
@@ -53,6 +55,7 @@ void collision_resolution_system_resolve(Collision_Resolution_System* system)
             { transform_b->pos = vec2_sub(transform_b->pos, correction); }
         }
 
+        buffer_destroy(collisions);
         e = mint_view_next(view);
     }
 }
