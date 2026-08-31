@@ -40,7 +40,8 @@ void mint_physics_simulate()
     collision_resolution_system_resolve(&physics.collision_resolution_system);
 }
 
+// Returned pointer is allocated on the persistent heap. MUST BE FREED BY THE CALLER.
 Collision_Result_Queryable* mint_query_collision(Entity e)
 {
-    return mint_collision_system_query(physics.collision_system, e);
+    return mint_collision_query(physics.collision_system, e);
 }

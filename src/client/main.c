@@ -86,13 +86,13 @@ int main()
         mint_frame_start();
         input_update();
         
-        if (input_button_pressed(MB_LEFT) || input_key_pressed(MK_U))
+        if (input_button_pressed(MB_LEFT) || input_key_down(MK_U))
         {
             Entity e = mint_entity();
             MINT_ADD_COMPONENT(e, Transform, .pos = cur->pos, .rotation = 0.0f);
             MINT_ADD_COMPONENT(e, Rectangle, .offset = vec2(-100.0f, -100.0f), .size = vec2(200.0f, 200.0f));
             MINT_ADD_COMPONENT(e, Rectangle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
-            MINT_ADD_COMPONENT(e, Collision, .source = MINT_COLLISION_WORLD);
+            MINT_ADD_COMPONENT(e, Collision, .filter = MINT_COLLISION_WORLD, .source = MINT_COLLISION_WORLD);
             MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
         }
 
@@ -165,11 +165,11 @@ int main()
         Collision_Result colr;
         if (cur == &r1)
         {
-            colr = col_rr(r1, r2);
+            //colr = col_rr(r1, r2);
         }
         else
         {
-            colr = col_rr(r2, r1);
+            // colr = col_rr(r2, r1);
         }
         if (colr.hit)
         {
