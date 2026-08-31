@@ -24,34 +24,3 @@ void collision_resolve_rect(Collision_Result result, Rectangle_Geometry* r);
 
 #define colc_resolve(result, c) (collision_resolve_rect((result), (c)))
 void collision_resolve_circle(Collision_Result result, Circle_Geometry* c);
-
-typedef Collision_Result (*Collision_Function)(void*, void*);
-static Collision_Result collision_rect_rect_generic(void* a, void* b)
-{
-    Rectangle_Geometry* r1 = a;
-    Rectangle_Geometry* r2 = b;
-    return collision_rect_rect(*r1, *r2);
-}
-
-static Collision_Result collision_rect_circle_generic(void* a, void* b)
-{
-    Rectangle_Geometry* r = a;
-    Circle_Geometry* c = b;
-    return collision_rect_circle(*r, *c);
-}
-
-static Collision_Result collision_circle_rect_generic(void* a, void* b)
-{
-    Circle_Geometry* c = a;
-    Rectangle_Geometry* r = b;
-    Collision_Result result = collision_rect_circle(*r, *c);
-    result.normal = vec2_scale(result.normal, -1);
-    return result;
-}
-
-static Collision_Result collision_circle_circle_generic(void* a, void* b)
-{
-    Circle_Geometry* c1 = a;
-    Circle_Geometry* c2 = b;
-    return collision_circle_circle(*c1, *c2);
-}

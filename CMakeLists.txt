@@ -219,6 +219,8 @@ target_include_directories(MintPhysics
     PRIVATE include/internal
 )
 
+target_link_libraries(MintAPI PUBLIC MintConfig)
+
 # -------------------------
 # Engine meta target
 # -------------------------
