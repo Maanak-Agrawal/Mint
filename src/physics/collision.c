@@ -2,8 +2,6 @@
 #include"math/constants.h"
 #include "math/geometry/rectangle.h"
 #include "math/vec2.h"
-#include "core/logger.h"
-#include "input/input.h"
 
 Collision_Result collision_rect_rect(Rectangle_Geometry r1, Rectangle_Geometry r2)
 {
@@ -17,30 +15,6 @@ Collision_Result collision_rect_rect(Rectangle_Geometry r1, Rectangle_Geometry r
     f32 bottom = MINT_MIN(r1_br.y, r2_br.y);
 
     Vec2 overlap = vec2(right - left, bottom - top);
-
-if (input_key_down(MK_P))
-{
-ENGINE_DEBUG(
-    "RR: r1=(%v2) size=(%v2) br=(%v2)",
-    r1.pos,
-    r1.size,
-    r1_br
-);
-
-ENGINE_DEBUG(
-    "RR: r2=(%v2) size=(%v2) br=(%v2)",
-    r2.pos,
-    r2.size,
-    r2_br
-);
-
-ENGINE_DEBUG(
-    "RR: left=%f right=%f overlap.x=%f top=%f bottom=%f overlap.y=%f",
-    left, right, overlap.x,
-    top, bottom, overlap.y
-);
-}
-
     if (overlap.x <= 0 || overlap.y <= 0)
     {
         return result;

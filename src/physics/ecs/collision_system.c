@@ -6,8 +6,7 @@
 #include <string.h>
 #include "data_structures/buffer.h"
 #include "platform/virtual_memory.h"
-#include "core/logger.h"
-#include "input/input.h"
+#include "math/constants.h"
 
 #define MINT_COLLISION_HASH_TABLE_SIZE (1u << 19) // 524288 slots, power of two, never resized
 #define MINT_MAX_ENTITIES 350000 // sized to your target concurrent entity count
@@ -30,6 +29,7 @@ typedef struct
     Entity id;
     Shape_Type shape;
     Raw_Geometry geometry;
+    u16 reach;
 } Spatial_Entry;
 
 typedef struct
@@ -38,6 +38,7 @@ typedef struct
     u64 cell_index;
     Shape_Type shape;
     Raw_Geometry geometry;
+    u16 reach;
 } Pending_Entry;
 
 typedef struct
@@ -45,6 +46,7 @@ typedef struct
     Collision_Cell coord;
     u64 start;
     u64 count;
+    u16 max_reach;
 } Cell_Slot;
 
 typedef struct
@@ -105,6 +107,7 @@ u64 collision_cell_hash(void* key)
     hash *= 1099511628211ULL;
     return hash;
 }
+
 Vec2 compress_position(f32 x, f32 y)
 {
     return (Vec2){ .x = floorf(x / MINT_COLLISION_SPATIAL_GRID_SIZE), .y = floorf(y / MINT_COLLISION_SPATIAL_GRID_SIZE) };
@@ -169,16 +172,25 @@ void process_rectangles(Mint_Collision_System* system)
         Rectangle_Component* rectangle = MINT_COMPONENT(e, Rectangle);
         Vec2 pos = vec2_add(transform->pos, rectangle->offset);
 
-        Collision_Cell cell = get_cell(pos);
+        Vec2 half_reach = vec2_scale(rectangle->size, 0.5f);
+        Vec2 center = vec2_add(pos, half_reach);
+        Collision_Cell cell = get_cell(center);
         u64 index = collision_cell_hash(&cell) & (MINT_COLLISION_HASH_TABLE_SIZE - 1);
 
         system->spatial_hash.cells[index].count += 1;
         system->spatial_hash.cells[index].coord = cell;
+        f32 reach = vec2_len(half_reach);
+        u32 cell_reach = (u32)(ceilf(reach / MINT_COLLISION_SPATIAL_GRID_SIZE));
+        if (cell_reach > system->spatial_hash.cells[index].max_reach)
+        {
+            system->spatial_hash.cells[index].max_reach = cell_reach;
+        }
 
         buffer_push(system->pending_entries, ((Pending_Entry){
             .eid = e,
             .cell_index = index,
             .shape = SHAPE_RECT,
+            .reach = (u16)(cell_reach),
             .geometry = { .rect = (Rectangle_Geometry){ .pos = pos, .size = rectangle->size } }
         }));
 
@@ -196,23 +208,13 @@ static void mint_collision_try_pair(Mint_Collision_System* system, Spatial_Entry
     Collision_Component* cb = MINT_COMPONENT(b.id, Collision);
     if (!((ca->filter & cb->source) || (cb->filter & ca->source)))
     {
-        ENGINE_DEBUG("SKIPPING COLLISION!");
         return;
     }
 
     Collision_Result result = narrow_phase_table[a.shape][b.shape](a.geometry, b.geometry);
     if (!result.hit)
     {
-        if (input_key_down(MK_P))
-        {
-            ENGINE_DEBUG("NO COLLISION! r1=%gr r2=%gr", a.geometry.rect, b.geometry.rect);
-        }
         return;
-    }
-
-    if (input_key_down(MK_P))
-    {
-        ENGINE_DEBUG("FOUND COLLISION!");
     }
 
     Collision_Result_Queryable queryable = (Collision_Result_Queryable){ .a = a.id, .b = b.id, .result = result };
@@ -275,13 +277,29 @@ void mint_collision_system_process(Mint_Collision_System* system)
     {
         Pending_Entry entry = system->pending_entries[i];
         u64 slot = spatial_hash->cursor[entry.cell_index]++;
-        spatial_hash->entries[slot] = (Spatial_Entry){
+        Spatial_Entry new = (Spatial_Entry){
             .id = entry.eid,
             .shape = entry.shape,
             .geometry = entry.geometry,
+            .reach = entry.reach,
         };
+        spatial_hash->entries[slot] = new;
     }
 
+    /*
+        This is the trouble maker!
+        Say we have 2 entities, one is at 0, 0, (top left) and is 256x256.
+        So it covers (0, 0) -> (256, 256).
+        The cell size is 32, so it covers 8x8 cells.
+        HOWEVER, the entity will be put in the (0, 0) cell, and query onto (0, 0) and (1, 0), (0, 1), (1, 1) cells.
+
+        Lets say we put another entity at (64, 64) (top left) and is 32x32. It covers (64, 64) -> (96, 96). It will be put in the (2, 2) cell, and query onto (2, 2), (3, 2), (2, 3), (3, 3).
+        These entities are VERY clearly colliding, but it simply would not catch this.
+
+        The way I think this is solved is by storing some form of "cell coverage" for entities? Basically, we need to see what cells they are ACTUALLY on, and we need to make sure we query those.
+        Its difficult to do this, really difficult. A single vec2 in our data will add 8 bytes PER entry, which will lead to like. I with alignment were at 32 bytes rn, i think thatd save us actually.
+        It might still be at 32 bytes, but if it isnt... then were kinda screwed... wed be hitting like 48 bytes per entity. Which is a lot.
+    */
     static const i8 forward_neighbor_offsets[4][2] = {
         { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }
     };
@@ -296,20 +314,62 @@ void mint_collision_system_process(Mint_Collision_System* system)
             for (u64 b = a + 1; b < slot->start + slot->count; b++)
                 mint_collision_try_pair(system, spatial_hash->entries[a], spatial_hash->entries[b]);
 
-        for (u64 n = 0; n < 4; n++)
-        {
-            Collision_Cell neighbor_coord = {
-                .x = slot->coord.x + forward_neighbor_offsets[n][0],
-                .y = slot->coord.y + forward_neighbor_offsets[n][1],
-            };
-            u64 neighbor_index = collision_cell_hash(&neighbor_coord) & (MINT_COLLISION_HASH_TABLE_SIZE - 1);
-            Cell_Slot* neighbor = &spatial_hash->cells[neighbor_index];
-            if (neighbor->count == 0)
-                continue;
+        // for (u64 n = 0; n < 4; n++)
+        // {
+            // Collision_Cell neighbor_coord = {
+                // .x = slot->coord.x + forward_neighbor_offsets[n][0],
+                // .y = slot->coord.y + forward_neighbor_offsets[n][1],
+            // };
+            // u64 neighbor_index = collision_cell_hash(&neighbor_coord) & (MINT_COLLISION_HASH_TABLE_SIZE - 1);
+            // Cell_Slot* neighbor = &spatial_hash->cells[neighbor_index];
+            // if (neighbor->count == 0)
+                // continue;
 
-            for (u64 a = slot->start; a < slot->start + slot->count; a++)
-                for (u64 b = neighbor->start; b < neighbor->start + neighbor->count; b++)
-                    mint_collision_try_pair(system, spatial_hash->entries[a], spatial_hash->entries[b]);
+            // for (u64 a = slot->start; a < slot->start + slot->count; a++)
+                // for (u64 b = neighbor->start; b < neighbor->start + neighbor->count; b++)
+                    // mint_collision_try_pair(system, spatial_hash->entries[a], spatial_hash->entries[b]);
+        // }
+
+        // cross-cell: full ring sized by this cell's max_reach - the forward-4 template
+        // is gone, since it silently misses pairs once reach varies across entities
+        i64 r = (i64)slot->max_reach;
+        for (i64 dy = -r; dy <= r; dy++)
+        {
+            for (i64 dx = -r; dx <= r; dx++)
+            {
+                if (dx == 0 && dy == 0)
+                {
+                    continue;
+                }
+
+                Collision_Cell neighbor_coord = { .x = slot->coord.x + dx, .y = slot->coord.y + dy };
+                u64 neighbor_index = collision_cell_hash(&neighbor_coord) & (MINT_COLLISION_HASH_TABLE_SIZE - 1);
+                Cell_Slot* neighbor = &spatial_hash->cells[neighbor_index];
+                if (neighbor->count == 0)
+                {
+                    continue;
+                }
+
+                i64 offset_dist = MINT_ABS(dx) > MINT_ABS(dy) ? MINT_ABS(dx) : MINT_ABS(dy); // chebyshev distance to this neighbor
+                for (u64 a = slot->start; a < slot->start + slot->count; a++)
+                {
+                    // cheap per-entity skip: this specific entity doesn't reach this specific
+                    // neighbor cell, so don't pay for the nested loop against it at all
+                    if (spatial_hash->entries[a].reach < offset_dist)
+                    {
+                        continue;
+                    }
+
+                    for (u64 b = neighbor->start; b < neighbor->start + neighbor->count; b++)
+                    {
+                        if (a >= b && spatial_hash->entries[b].reach >= offset_dist)
+                        {
+                            continue;
+                        }
+                        mint_collision_try_pair(system, spatial_hash->entries[a], spatial_hash->entries[b]);
+                    }
+                }
+            }
         }
     }
 
