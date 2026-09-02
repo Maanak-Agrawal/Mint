@@ -52,7 +52,7 @@ int main()
         .minor = 3,
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
-    mint_set_fps(60);
+    mint_set_fps(240);
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init("graphics.json");
     mint_physics_init();
@@ -165,11 +165,11 @@ int main()
         Collision_Result colr;
         if (cur == &r1)
         {
-            //colr = col_rr(r1, r2);
+            colr = col_rr(r1, r2);
         }
         else
         {
-            // colr = col_rr(r2, r1);
+            colr = col_rr(r2, r1);
         }
         if (colr.hit)
         {
@@ -197,12 +197,39 @@ int main()
             mint_draw_rectangle(rect1);
             mint_draw_rectangle(rect2);
         }
+
+f32 grid = MINT_COLLISION_SPATIAL_GRID_SIZE;
+
+i64 start_x = (i64)floorf(cam->pos.x / grid) * grid;
+i64 start_y = (i64)floorf(cam->pos.y / grid) * grid;
+
+Vec2 fbsize = mint_window_get_fbsize(main_window);
+
+for (i64 x = start_x; x < cam->pos.x + fbsize.x; x += grid)
+{
+    for (i64 y = start_y; y < cam->pos.y + fbsize.y; y += grid)
+    {
+        Rectangle_Geometry grid_rect =
+            RECT(vec2((f32)x, (f32)y), vec2(grid, grid));
+
+        Rectangle_Render grid_render =
+            rectangle_render_create(
+                -1,
+                &grid_rect,
+                vec3(255.0f, 255.0f, 255.0f),
+                0.0f
+            );
+
+        mint_draw_outlined_rectangle(grid_render, 1);
+    }
+}
         mint_physics_simulate();
         mint_render();
         arena_clear(memory_context.frame_arena);
         mint_frame_end();
     }
 
+    ENGINE_INFO("%u entities total.", mint_entity());
     mint_physics_shutdown();
     mint_graphics_shutdown();
     input_shutdown();
