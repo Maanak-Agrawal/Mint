@@ -8,7 +8,8 @@ Shape2D_Render shape2D_render_create(i32 depth, Shape2D_Type shape_type, void* s
     Shape2D_Render s = (Shape2D_Render){
         .depth = depth,
         .color = color,
-        .rotation = rotation
+        .rotation = rotation,
+        .type = shape_type
     };
 
     switch(shape_type)

@@ -30,13 +30,14 @@
     X(Rectangle) \
     X(Rectangle_Drawable) \
     X(Rectangle_Uniform) \
+    X(Circle) \
+    X(Circle_Drawable) \
+    X(Circle_Uniform) \
     X(Velocity) \
     X(Acceleration) \
     X(Gravity) \
     X(Body_Type) \
     X(Collision)
-
-
 
 // Generate the Enum
 #define X(name) Mint_##name,

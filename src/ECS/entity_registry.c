@@ -1,6 +1,7 @@
 #include "ECS/log.h"
 #include "ECS/entity_registry.h"
 #include "ECS/components/rectangle.h"
+#include "ECS/components/circle.h"
 #include "ECS/entity.h"
 #include "ECS/view.h"
 #include "allocators/arena.h"
@@ -11,6 +12,8 @@
 #include "ECS/components/transform.h"
 #include "graphics/components/rectangle_drawable.h"
 #include "graphics/components/rectangle_uniform.h"
+#include "graphics/components/circle_drawable.h"
+#include "graphics/components/circle_uniform.h"
 #include "physics/components/body_type.h"
 #include "physics/components/acceleration.h"
 #include "physics/components/velocity.h"
@@ -45,6 +48,9 @@ void mint_ECS_init(const char* config_path)
     MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle, 10000);
     MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Drawable, 10000);
     MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Uniform, 0);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Circle, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Circle_Drawable, 10000);
+    MINT_ECS_REGISTER_COMPONENT_POOL(Circle_Uniform, 0);
     MINT_ECS_REGISTER_COMPONENT_POOL(Velocity, 10000);
     MINT_ECS_REGISTER_COMPONENT_POOL(Acceleration, 10000);
     MINT_ECS_REGISTER_COMPONENT_POOL(Gravity, 10000);
