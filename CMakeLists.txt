@@ -170,6 +170,7 @@ add_library(MintGraphics
 
     # ecs specifics
     src/graphics/ecs/rectangle_system.c
+    src/graphics/ecs/circle_system.c
 )
 
 target_include_directories(MintGraphics

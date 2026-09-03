@@ -5,14 +5,15 @@
 #include "physics/components/collision.h"
 #include "ECS/components/transform.h"
 #include "ECS/components/rectangle.h"
+#include "ECS/components/circle.h"
 #include "ECS/entity.h"
 #include"ECS/entity_registry.h"
 #include "core/frame.h"
 #include "graphics/camera.h"
 #include "graphics/components/rectangle_drawable.h"
+#include "graphics/components/circle_drawable.h"
 #include "graphics/pipeline/line/instance.h"
 #include "input/event.h"
-#include "math/geometry/rectangle.h"
 #include "math/constants.h"
 #include "physics/ecs/physics.h"
 #include"platform/time.h"
@@ -52,7 +53,7 @@ int main()
         .minor = 3,
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
-    mint_set_fps(240);
+    mint_set_fps(30);
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init("graphics.json");
     mint_physics_init();
@@ -60,17 +61,14 @@ int main()
     f32 gray = 125.0f / 255.0f;
     Rectangle_Geometry r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(100.0f, 100.0f));
     Rectangle_Render rect1 = rectangle_render_create(0, &r1, vec3(gray, gray, gray), 0.0f);
-
-    Rectangle_Geometry r2 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.25), vec2(50.0f, 50.0f));
-    Rectangle_Render rect2 = rectangle_render_create(0, &r2, vec3(gray, gray, gray), 0.0f);
-
-
+    Circle_Geometry c = create_circle(vec2(0, 0), 1000);
+    Circle_Render circ = circle_render_create(-1, &c, vec3(1,1,1), 0.0f);
     Camera* cam = mint_get_camera();
-    Rectangle_Geometry* cur = &r1;
 
-    // Proof of concept for ECS:
     Entity player = mint_entity();
     MINT_ADD_COMPONENT(player, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
+    // MINT_ADD_COMPONENT(player, Circle, .radius=5, .offset=vec2(0.0f, 0.0f));
+    // MINT_ADD_COMPONENT(player, Circle_Drawable, .depth=-1, .color=vec3(0.0f, 0.0f, 0.0f));
     MINT_ADD_COMPONENT(player, Rectangle, .offset=vec2(-50.0, -50.0), .size = vec2(100.0f, 100.0f));
     MINT_ADD_COMPONENT(player, Rectangle_Drawable, .color = vec3(gray, 1.0f, gray), .depth = 0);
     MINT_ADD_COMPONENT(player, Body_Type, .body_type = MINT_BODY_KINEMATICS);
@@ -89,9 +87,11 @@ int main()
         if (input_button_pressed(MB_LEFT) || input_key_down(MK_U))
         {
             Entity e = mint_entity();
-            MINT_ADD_COMPONENT(e, Transform, .pos = cur->pos, .rotation = 0.0f);
-            MINT_ADD_COMPONENT(e, Rectangle, .offset = vec2(-100.0f, -100.0f), .size = vec2(200.0f, 200.0f));
-            MINT_ADD_COMPONENT(e, Rectangle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
+            MINT_ADD_COMPONENT(e, Transform, .pos = r1.pos, .rotation = 0.0f);
+            // MINT_ADD_COMPONENT(e, Rectangle, .offset=vec2(-100, -100), .size=vec2(200, 200));
+            // MINT_ADD_COMPONENT(e, Rectangle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
+            MINT_ADD_COMPONENT(e, Circle, .offset=vec2(0.0f, 0.0f), .radius=100);
+            MINT_ADD_COMPONENT(e, Circle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
             MINT_ADD_COMPONENT(e, Collision, .filter = MINT_COLLISION_WORLD, .source = MINT_COLLISION_WORLD);
             MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
         }
@@ -107,36 +107,25 @@ int main()
         }
         if (input_key_down(MK_W))
         {
-            cur->pos.y += 600 * dt;
+            r1.pos.y += 600 * dt;
             MINT_APPLY_ACCELERATION(player, .y = 600 * dt);
         }
         if (input_key_down(MK_S))
         {
-            cur->pos.y -= 600 * dt;
+            r1.pos.y -= 600 * dt;
             MINT_APPLY_ACCELERATION(player, .y = -600 * dt);
         }
         if (input_key_down(MK_D))
         {
-            cur->pos.x += 600 * dt;
+            r1.pos.x += 600 * dt;
             MINT_APPLY_ACCELERATION(player, .x = 600 * dt);
         }
         if (input_key_down(MK_A))
         {
-            cur->pos.x -= 600 * dt;
+            r1.pos.x -= 600 * dt;
             MINT_APPLY_ACCELERATION(player, .x = -600 * dt);
         }
 
-        if (input_key_pressed(MK_C))
-        {
-            if (cur == &r1)
-            {
-                cur = &r2;
-            }
-            else
-            {
-                cur = &r1;
-            }
-        }
         if (input_key_down(MK_UP))
         {
             cam->pos.y += 1800 * dt;
@@ -163,66 +152,33 @@ int main()
         mint_logger_hotswap();
 
         Collision_Result colr;
-        if (cur == &r1)
-        {
-            colr = col_rr(r1, r2);
-        }
-        else
-        {
-            colr = col_rr(r2, r1);
-        }
+        colr = col_rc(r1, c);
         if (colr.hit)
         {
-            Vec2 start = rect_center(*cur);
-            colr_resolve(colr, cur);
+            Vec2 start = rect_center(r1);
+            colr.normal = vec2_scale(colr.normal, -1);
+            colr_resolve(colr, &r1);
             rect1.color = vec3(225, 0, 0);
-            rect2.color = vec3(225, 0, 0);
-            f32 arrow_length = MINT_MIN(cur->size.x, cur->size.y) * 0.5f;
+            circ.color = vec3(255, 0, 0);
+            f32 arrow_length = MINT_MIN(r1.size.x, r1.size.y) * 0.5f;
             Vec2 end = vec2_add(start, vec2_scale(colr.normal, arrow_length));
             mint_draw_arrow(line_render_create(-1, start, end, vec3(255, 255, 255), 5));
         }
         else
         {
             rect1.color = vec3(gray, gray, gray);
-            rect2.color = vec3(gray, gray, gray);
         }
 
         if (input_key_down(MK_SPACE))
         {
             mint_draw_outlined_rectangle(rect1, 5);
-            mint_draw_outlined_rectangle(rect2, 5);
+            mint_draw_outlined_circle(circ, 5);
         }
         else
         {
             mint_draw_rectangle(rect1);
-            mint_draw_rectangle(rect2);
+            mint_draw_circle(circ);
         }
-
-f32 grid = MINT_COLLISION_SPATIAL_GRID_SIZE;
-
-i64 start_x = (i64)floorf(cam->pos.x / grid) * grid;
-i64 start_y = (i64)floorf(cam->pos.y / grid) * grid;
-
-Vec2 fbsize = mint_window_get_fbsize(main_window);
-
-for (i64 x = start_x; x < cam->pos.x + fbsize.x; x += grid)
-{
-    for (i64 y = start_y; y < cam->pos.y + fbsize.y; y += grid)
-    {
-        Rectangle_Geometry grid_rect =
-            RECT(vec2((f32)x, (f32)y), vec2(grid, grid));
-
-        Rectangle_Render grid_render =
-            rectangle_render_create(
-                -1,
-                &grid_rect,
-                vec3(255.0f, 255.0f, 255.0f),
-                0.0f
-            );
-
-        mint_draw_outlined_rectangle(grid_render, 1);
-    }
-}
         mint_physics_simulate();
         mint_render();
         arena_clear(memory_context.frame_arena);

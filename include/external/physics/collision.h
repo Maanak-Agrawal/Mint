@@ -22,5 +22,5 @@ Collision_Result collision_circle_circle(Circle_Geometry cf, Circle_Geometry c2)
 #define colr_resolve(result, r) (collision_resolve_rect((result), (r)))
 void collision_resolve_rect(Collision_Result result, Rectangle_Geometry* r);
 
-#define colc_resolve(result, c) (collision_resolve_rect((result), (c)))
+#define colc_resolve(result, c) (collision_resolve_circle((result), (c)))
 void collision_resolve_circle(Collision_Result result, Circle_Geometry* c);
