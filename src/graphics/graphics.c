@@ -17,6 +17,7 @@
 #include"graphics/pipeline/shape/pipeline.h"
 #include<glad/glad.h>
 #include "graphics/ecs/rectangle_system.h"
+#include "graphics/ecs/circle_system.h"
 
 typedef struct 
 {
@@ -31,6 +32,7 @@ typedef struct
     Line_Pipeline line_pipeline;
 
     Rectangle_Graphics_System rectangle_ecs_system;
+    Circle_Graphics_System circle_ecs_system;
 } Graphics;
 
 static Graphics graphics;
@@ -125,6 +127,7 @@ void mint_graphics_init(const char* config_path)
 
     // ECS system creation:
     graphics.rectangle_ecs_system = rectangle_system_create();
+    graphics.circle_ecs_system = circle_system_create();
 
     graphics.valid = true;
 }
@@ -172,6 +175,11 @@ void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
 
 void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform)
 {
+    if (!graphics.valid)
+    {
+        return;
+    }
+
     Rectangle_Geometry r = *(Rectangle_Geometry*)(rect.rect);
     Vec2 center = rect_center(r);
     Vec2 half = vec2(r.size.x * 0.5f, r.size.y * 0.5f);
@@ -203,6 +211,11 @@ void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_U
 
 void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform)
 {
+    if (!graphics.valid)
+    {
+        return;
+    }
+
     Circle_Geometry c = *(Circle_Geometry*)(circle.circle);
     const f32 radius = c.radius * 0.5f;
 
@@ -216,7 +229,7 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
         segments = 128;
     }
 
-    const f32 step = (2.0f * M_PI) / (f32)segments;
+    const f32 step = (2.0f * MINT_PI) / (f32)segments;
 
     for (u32 i = 0; i < segments; i++)
     {
@@ -248,6 +261,11 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
 
 void mint_draw_arrow_u(Line_Render line, Line_Uniform uniform)
 {
+    if (!graphics.valid)
+    {
+        return;
+    }
+
     mint_draw_line_u(line, uniform);
 
     Vec2 dir = vec2_norm(vec2_sub(line.end, line.start));
@@ -276,7 +294,7 @@ void mint_draw_arrow_u(Line_Render line, Line_Uniform uniform)
 
 Camera* mint_get_camera()
 {
-    return &graphics.camera;
+    return graphics.valid ? &graphics.camera : NULL;
 }
 
 void mint_render()
@@ -315,8 +333,9 @@ void mint_render()
     rectangle_system_render(&graphics.rectangle_ecs_system);
 
     shape2D_pipeline_render(&graphics.circle_pipeline);
-    line_pipeline_render(&graphics.line_pipeline);
+    circle_system_render(&graphics.circle_ecs_system);
 
+    line_pipeline_render(&graphics.line_pipeline);
     mint_window_swap_buffers(mint_window_main());
     GRAPHICS_TRACE("Frame Rendered!");
 }

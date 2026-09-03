@@ -2,11 +2,13 @@
 #include "ECS/entity_registry.h"
 #include "ECS/components/transform.h"
 #include "ECS/components/rectangle.h"
+#include "ECS/components/circle.h"
 #include "physics/components/collision.h"
 #include <string.h>
 #include "data_structures/buffer.h"
 #include "platform/virtual_memory.h"
 #include "math/constants.h"
+#include "core/logger.h"
 
 #define MINT_COLLISION_HASH_TABLE_SIZE (1u << 19) // 524288 slots, power of two, never resized
 #define MINT_MAX_ENTITIES 350000 // sized to your target concurrent entity count
@@ -68,7 +70,7 @@ typedef struct
 struct Mint_Collision_System
 {
     Mint_View rectangle_view;
-    Freelist* freelist;
+    Mint_View circle_view;
     Spatial_Hash spatial_hash;
     Pending_Entry* pending_entries;      // reused every frame, cleared not freed
 
@@ -79,15 +81,19 @@ struct Mint_Collision_System
 };
 
 static Mint_Components required_components_rect[] = { Mint_Transform, Mint_Collision, Mint_Rectangle };
+static Mint_Components required_components_circle[] = { Mint_Transform, Mint_Collision, Mint_Circle };
 
 typedef Collision_Result (*Narrow_Phase_Fn)(Raw_Geometry a, Raw_Geometry b);
 static Collision_Result nf_rect_rect(Raw_Geometry a, Raw_Geometry b) { return col_rr(a.rect, b.rect); }
 static Collision_Result nf_circle_circle(Raw_Geometry a, Raw_Geometry b) { return col_cc(a.circle, b.circle); }
-static Collision_Result nf_rect_circle(Raw_Geometry a, Raw_Geometry b) { return col_rc(a.rect, b.circle); }
+static Collision_Result nf_rect_circle(Raw_Geometry a, Raw_Geometry b) {
+//        ENGINE_INFO("using rc");
+     return col_rc(a.rect, b.circle); }
 static Collision_Result nf_circle_rect(Raw_Geometry a, Raw_Geometry b)
 {
+ //   ENGINE_INFO("using cr");
     Collision_Result result = col_rc(b.rect, a.circle);
-    result.normal = vec2_scale(result.normal, -1.0f); // keep "a -> b" convention
+    result.normal = vec2_scale(result.normal, 1.0f); // keep "a -> b" convention
     return result;
 }
 static Narrow_Phase_Fn narrow_phase_table[2][2] = {
@@ -124,7 +130,7 @@ Mint_Collision_System* mint_collision_system_create(void)
     Mint_Collision_System* system = arallocate(memory_context.persistent_arena, Mint_Collision_System, MINT_ALLOCATION_NONE);
     *system = (Mint_Collision_System){
         .rectangle_view = mint_ECS_view(required_components_rect, 3),
-        .freelist = freelist_create(MB(64), vm_page_size()),
+        .circle_view = mint_ECS_view(required_components_circle, 3),
         .spatial_hash = (Spatial_Hash){ .entries = NULL, .cells = NULL, .cursor = NULL },
         .pending_entries = NULL,
         .results = NULL,
@@ -152,7 +158,6 @@ Mint_Collision_System* mint_collision_system_create(void)
 
 void mint_collision_system_destroy(Mint_Collision_System* system)
 {
-    freelist_destroy(system->freelist);
     buffer_destroy(system->spatial_hash.entries);
     buffer_destroy(system->pending_entries);
     buffer_destroy(system->results);
@@ -197,6 +202,42 @@ void process_rectangles(Mint_Collision_System* system)
         e = mint_view_next(&system->rectangle_view);
     }
     arena_popto(memory_context.scratch_arena, mark);
+}
+
+void process_circles(Mint_Collision_System* system)
+{
+    u64 mark = memory_context.scratch_arena->pos;
+    mint_view_index(&system->circle_view);
+
+    Entity e = mint_view_next(&system->circle_view);
+    while (e != (u64)(-1))
+    {
+        Transform_Component* transform = MINT_COMPONENT(e, Transform);
+        Circle_Component* circle = MINT_COMPONENT(e, Circle);
+        Vec2 pos = vec2_add(transform->pos, circle->offset);
+        Collision_Cell cell = get_cell(pos);
+        u64 index = collision_cell_hash(&cell) & (MINT_COLLISION_HASH_TABLE_SIZE - 1);
+
+        system->spatial_hash.cells[index].count += 1;
+        system->spatial_hash.cells[index].coord = cell;
+        u32 cell_reach = (u32)(ceilf(circle->radius / MINT_COLLISION_SPATIAL_GRID_SIZE));
+        if (cell_reach > system->spatial_hash.cells[index].max_reach)
+        {
+            system->spatial_hash.cells[index].max_reach = cell_reach;
+        }
+
+        buffer_push(system->pending_entries, ((Pending_Entry){
+            .eid = e,
+            .cell_index = index,
+            .shape = SHAPE_CIRCLE,
+            .reach = (u16)(cell_reach),
+            .geometry = { .circle = (Circle_Geometry){ .center=pos, .radius=circle->radius } }
+        }));
+
+        e = mint_view_next(&system->circle_view);
+    }
+    arena_popto(memory_context.scratch_arena, mark);
+
 }
 
 // Pushes into system->results only - the entity-indexed sparse/refs structure
@@ -262,7 +303,7 @@ void mint_collision_system_process(Mint_Collision_System* system)
     buffer_clear(system->results);
 
     process_rectangles(system);
-    // process_circles(system);
+    process_circles(system);
 
     u64 running = 0;
     for (u64 i = 0; i < MINT_COLLISION_HASH_TABLE_SIZE; i++)
@@ -286,20 +327,6 @@ void mint_collision_system_process(Mint_Collision_System* system)
         spatial_hash->entries[slot] = new;
     }
 
-    /*
-        This is the trouble maker!
-        Say we have 2 entities, one is at 0, 0, (top left) and is 256x256.
-        So it covers (0, 0) -> (256, 256).
-        The cell size is 32, so it covers 8x8 cells.
-        HOWEVER, the entity will be put in the (0, 0) cell, and query onto (0, 0) and (1, 0), (0, 1), (1, 1) cells.
-
-        Lets say we put another entity at (64, 64) (top left) and is 32x32. It covers (64, 64) -> (96, 96). It will be put in the (2, 2) cell, and query onto (2, 2), (3, 2), (2, 3), (3, 3).
-        These entities are VERY clearly colliding, but it simply would not catch this.
-
-        The way I think this is solved is by storing some form of "cell coverage" for entities? Basically, we need to see what cells they are ACTUALLY on, and we need to make sure we query those.
-        Its difficult to do this, really difficult. A single vec2 in our data will add 8 bytes PER entry, which will lead to like. I with alignment were at 32 bytes rn, i think thatd save us actually.
-        It might still be at 32 bytes, but if it isnt... then were kinda screwed... wed be hitting like 48 bytes per entity. Which is a lot.
-    */
     static const i8 forward_neighbor_offsets[4][2] = {
         { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }
     };

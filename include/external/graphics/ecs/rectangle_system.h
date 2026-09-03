@@ -9,4 +9,3 @@ typedef struct
 
 Rectangle_Graphics_System rectangle_system_create();
 void rectangle_system_render(Rectangle_Graphics_System* system);
-
