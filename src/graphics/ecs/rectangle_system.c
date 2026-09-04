@@ -40,7 +40,14 @@ void rectangle_system_render(Rectangle_Graphics_System* system)
         // Squash data into backend geometry + graphics:
         Rectangle_Geometry rect = RECT(vec2_add(transform->pos, rectangle->offset), rectangle->size);
         Shape2D_Render instance = shape2D_render_create(drawable->depth, SHAPE2D_RECTANGLE, &rect, drawable->color, transform->rotation);
-        mint_draw_rectangle(instance);
+        if (drawable->outline_thickness > 0.0f)
+        {
+            mint_draw_outlined_rectangle(instance, drawable->outline_thickness);
+        }
+        else
+        {
+            mint_draw_rectangle(instance);
+        }
         e = mint_view_next(cur);
     }
 
