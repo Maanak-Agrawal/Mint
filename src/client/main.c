@@ -53,7 +53,7 @@ int main()
         .minor = 3,
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
-    mint_set_fps(30);
+    mint_set_fps(60);
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init("graphics.json");
     mint_physics_init();
@@ -61,7 +61,7 @@ int main()
     f32 gray = 125.0f / 255.0f;
     Rectangle_Geometry r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(100.0f, 100.0f));
     Rectangle_Render rect1 = rectangle_render_create(0, &r1, vec3(gray, gray, gray), 0.0f);
-    Circle_Geometry c = create_circle(vec2(0, 0), 1000);
+    Circle_Geometry c = create_circle(vec2(0, 0), 10);
     Circle_Render circ = circle_render_create(-1, &c, vec3(1,1,1), 0.0f);
     Camera* cam = mint_get_camera();
 
@@ -88,10 +88,16 @@ int main()
         {
             Entity e = mint_entity();
             MINT_ADD_COMPONENT(e, Transform, .pos = r1.pos, .rotation = 0.0f);
-            // MINT_ADD_COMPONENT(e, Rectangle, .offset=vec2(-100, -100), .size=vec2(200, 200));
-            // MINT_ADD_COMPONENT(e, Rectangle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
-            MINT_ADD_COMPONENT(e, Circle, .offset=vec2(0.0f, 0.0f), .radius=100);
-            MINT_ADD_COMPONENT(e, Circle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
+            if (mint_frame_count() % 2 == 0)
+            {
+                MINT_ADD_COMPONENT(e, Rectangle, .offset=vec2(-100, -100), .size=vec2(200, 200));
+                MINT_ADD_COMPONENT(e, Rectangle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
+            }
+            else
+            {
+                MINT_ADD_COMPONENT(e, Circle, .offset=vec2(0.0f, 0.0f), .radius=100);
+                MINT_ADD_COMPONENT(e, Circle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
+            }
             MINT_ADD_COMPONENT(e, Collision, .filter = MINT_COLLISION_WORLD, .source = MINT_COLLISION_WORLD);
             MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
         }
