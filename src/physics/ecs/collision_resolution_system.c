@@ -6,6 +6,7 @@
 #include "physics/components/body_type.h"
 #include "data_structures/buffer.h"
 #include "core/memory_context.h"
+#include "core/logger.h"
 
 Mint_Components required_components[] = {
     Mint_Transform, Mint_Collision, Mint_Body_Type
@@ -32,17 +33,17 @@ void collision_resolution_system_resolve(Collision_Resolution_System* system)
 
         for (u64 i = 0; i < buffer_length(collisions); i++)
         {
-            Entity other = (collisions[i].a == e) ? collisions[i].b : collisions[i].a;
-            b8 e_is_a  = (collisions[i].a == e);
+            Entity b = collisions[i].b;
+            b8 flipped = false;
+            if (b == e) { b = collisions[i].a; flipped = true;} 
+            // b has already resolved the collision with A, so we dont need to resolve it again.
+            if (e >= b) { continue; }
 
-            Transform_Component* transform_b = MINT_COMPONENT(other, Transform);
-            Body_Type_Component* body_b = MINT_COMPONENT(other, Body_Type);
+            Transform_Component* transform_b = MINT_COMPONENT(b, Transform);
+            Body_Type_Component* body_b = MINT_COMPONENT(b, Body_Type);
 
-            // normal is defined a -> b. If e is actually b in this result, flip it so
-            // "correction" still means "push e in the direction away from other".
-            Vec2 normal = !e_is_a ? collisions[i].result.normal
-                                : vec2_scale(collisions[i].result.normal, -1.0f);
-            Vec2 correction = vec2_scale(normal, collisions[i].result.depth);
+            Vec2 correction = vec2_scale(collisions[i].result.normal, collisions[i].result.depth);
+            correction = flipped ? vec2_scale(correction, -1.0f) : correction;
 
             b8 move_a = body_a->body_type != MINT_BODY_STATIC;
             b8 move_b = body_b->body_type != MINT_BODY_STATIC;
@@ -58,30 +59,6 @@ void collision_resolution_system_resolve(Collision_Resolution_System* system)
             else if (move_b)
             { transform_b->pos = vec2_sub(transform_b->pos, correction); }
         }
-
-        // for (u64 i = 0; i < buffer_length(collisions); i++)
-        // {
-            // Entity b = collisions[i].b;
-
-            // Transform_Component* transform_b = MINT_COMPONENT(b, Transform);
-            // Body_Type_Component* body_b = MINT_COMPONENT(b, Body_Type);
-
-            // Vec2 correction = vec2_scale(collisions[i].result.normal, collisions[i].result.depth);
-
-            // b8 move_a = body_a->body_type != MINT_BODY_STATIC;
-            // b8 move_b = body_b->body_type != MINT_BODY_STATIC;
-
-            // if (move_a && move_b)
-            // {
-                // correction = vec2_scale(correction, 0.5f);
-                // transform_a->pos = vec2_add(transform_a->pos, correction);
-                // transform_b->pos = vec2_sub(transform_b->pos, correction);
-            // }
-            // else if (move_a)
-            // { transform_a->pos = vec2_add(transform_a->pos, correction); }
-            // else if (move_b)
-            // { transform_b->pos = vec2_sub(transform_b->pos, correction); }
-        // }
 
         buffer_destroy(collisions);
         e = mint_view_next(view);

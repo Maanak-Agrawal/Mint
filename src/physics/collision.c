@@ -86,6 +86,7 @@ Collision_Result collision_rect_circle(Rectangle_Geometry r, Circle_Geometry c)
         result.depth += c.radius;
     }
 
+    result.normal = vec2_scale(result.normal, -1.0f); // keep "a -> b" convention
     return result;
 }
 
@@ -113,6 +114,7 @@ Collision_Result collision_circle_circle(Circle_Geometry c1, Circle_Geometry c2)
         result.depth = radius_sum;
     }
 
+    result.normal = vec2_scale(result.normal, -1.0f);
     return result;
 }
 

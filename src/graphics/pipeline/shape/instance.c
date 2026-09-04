@@ -45,7 +45,7 @@ void shape2D_serialize(void* instance, Array* bytes)
         case SHAPE2D_CIRCLE:
         {
             center = s.circle->center;
-            size = vec2(s.circle->radius, s.circle->radius);
+            size = vec2(s.circle->radius * 2, s.circle->radius * 2);
             break;
         }
     }

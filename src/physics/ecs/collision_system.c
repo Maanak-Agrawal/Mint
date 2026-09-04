@@ -86,14 +86,11 @@ static Mint_Components required_components_circle[] = { Mint_Transform, Mint_Col
 typedef Collision_Result (*Narrow_Phase_Fn)(Raw_Geometry a, Raw_Geometry b);
 static Collision_Result nf_rect_rect(Raw_Geometry a, Raw_Geometry b) { return col_rr(a.rect, b.rect); }
 static Collision_Result nf_circle_circle(Raw_Geometry a, Raw_Geometry b) { return col_cc(a.circle, b.circle); }
-static Collision_Result nf_rect_circle(Raw_Geometry a, Raw_Geometry b) {
-//        ENGINE_INFO("using rc");
-     return col_rc(a.rect, b.circle); }
+static Collision_Result nf_rect_circle(Raw_Geometry a, Raw_Geometry b) {return col_rc(a.rect, b.circle); }
 static Collision_Result nf_circle_rect(Raw_Geometry a, Raw_Geometry b)
 {
- //   ENGINE_INFO("using cr");
     Collision_Result result = col_rc(b.rect, a.circle);
-    result.normal = vec2_scale(result.normal, 1.0f); // keep "a -> b" convention
+    result.normal = vec2_scale(result.normal, -1.0f); // keep "a -> b" convention
     return result;
 }
 static Narrow_Phase_Fn narrow_phase_table[2][2] = {
