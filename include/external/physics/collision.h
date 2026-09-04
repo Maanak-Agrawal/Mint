@@ -10,10 +10,13 @@ typedef struct
 } Collision_Result;
 
 
+// Normals will define how to move first shape out of second shape. (a -> b)
+
 #define col_rr(r1, r2) (collision_rect_rect((r1), (r2)))
 Collision_Result collision_rect_rect(Rectangle_Geometry r1, Rectangle_Geometry r2);
 
 #define col_rc(r, c) (collision_rect_circle((r), (c)))
+// The normal states how to move the rectangle out of the circle. (a -> b)
 Collision_Result collision_rect_circle(Rectangle_Geometry r, Circle_Geometry c);
 
 #define col_cc(c1, c2) (collision_circle_circle((c1), (c2)))
