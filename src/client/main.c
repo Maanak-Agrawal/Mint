@@ -48,7 +48,7 @@ int main()
         .minor = 4,
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
-    mint_set_fps(60);
+    mint_set_fps(240);
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init("graphics.json");
     mint_physics_init();
