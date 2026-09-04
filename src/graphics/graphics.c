@@ -197,16 +197,23 @@ void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_U
     for (u32 i = 0; i < 4; i++)
     {
         Vec2 p = corners[i];
+
         corners[i] = vec2(
             center.x + p.x * c - p.y * s,
             center.y + p.x * s + p.y * c
         );
     }
 
-    mint_draw_line_u(line_render_create(rect.depth, corners[0], corners[1], rect.color, thickness), uniform);
-    mint_draw_line_u(line_render_create(rect.depth, corners[1], corners[2], rect.color, thickness), uniform);
-    mint_draw_line_u(line_render_create(rect.depth, corners[2], corners[3], rect.color, thickness), uniform);
-    mint_draw_line_u(line_render_create(rect.depth, corners[3], corners[0], rect.color, thickness), uniform);
+    for (u32 i = 0; i < 4; i++)
+    {
+        Vec2 a = corners[i];
+        Vec2 b = corners[(i + 1) % 4];
+        Vec2 dir = vec2_norm(vec2_sub(b, a));
+        f32 extension = thickness * 0.5f;
+        a = vec2_sub(a, vec2_scale(dir, extension));
+        b = vec2_add(b, vec2_scale(dir, extension));
+        mint_draw_line_u(line_render_create(rect.depth, a, b, rect.color, thickness), uniform);
+    }
 }
 
 void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Uniform uniform)

@@ -67,10 +67,10 @@ int main()
 
     Entity player = mint_entity();
     MINT_ADD_COMPONENT(player, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
-    // MINT_ADD_COMPONENT(player, Circle, .radius=5, .offset=vec2(0.0f, 0.0f));
-    // MINT_ADD_COMPONENT(player, Circle_Drawable, .depth=-1, .color=vec3(0.0f, 0.0f, 0.0f));
+    MINT_ADD_COMPONENT(player, Circle, .radius=50, .offset=vec2(0.0f, 0.0f));
+    MINT_ADD_COMPONENT(player, Circle_Drawable, .depth=-1, .color=vec3(gray, 1.0f, gray), .outline_thickness=1.0f);
     MINT_ADD_COMPONENT(player, Rectangle, .offset=vec2(-50.0, -50.0), .size = vec2(100.0f, 100.0f));
-    MINT_ADD_COMPONENT(player, Rectangle_Drawable, .color = vec3(gray, 1.0f, gray), .depth = 0);
+    MINT_ADD_COMPONENT(player, Rectangle_Drawable, .color = vec3(gray, 1.0f, gray), .depth = 0, .outline_thickness = 1.0f);
     MINT_ADD_COMPONENT(player, Body_Type, .body_type = MINT_BODY_KINEMATICS);
     MINT_ADD_COMPONENT(player, Velocity);
     MINT_ADD_COMPONENT(player, Acceleration);
@@ -99,7 +99,7 @@ int main()
                 MINT_ADD_COMPONENT(e, Circle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
             }
             MINT_ADD_COMPONENT(e, Collision, .filter = MINT_COLLISION_WORLD, .source = MINT_COLLISION_WORLD);
-            MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
+            MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_STATIC);
         }
 
         f32 dt = mint_dt();

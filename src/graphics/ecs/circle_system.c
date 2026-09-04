@@ -40,7 +40,14 @@ void circle_system_render(Circle_Graphics_System* system)
         // Squash data into backend geometry + graphics:
         Circle_Geometry circ = create_circle(vec2_add(transform->pos, circle->offset), circle->radius);
         Shape2D_Render instance = shape2D_render_create(drawable->depth, SHAPE2D_CIRCLE, &circ, drawable->color, transform->rotation);
-        mint_draw_circle(instance);
+        if (drawable->outline_thickness > 0.0f)
+        {
+            mint_draw_outlined_circle(instance, drawable->outline_thickness);
+        }
+        else
+        {
+            mint_draw_circle(instance);
+        }
         e = mint_view_next(cur);
     }
 
