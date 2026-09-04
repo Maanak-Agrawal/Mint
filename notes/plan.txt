@@ -3,6 +3,7 @@ Implemented:
     - File
     - Time
     - Virtual Memory
+    - Threading (not used, but API is there for everything except windows... not tested, so it is likely awful)
 - Allocators
     - Arena
     - Freelist
@@ -42,13 +43,12 @@ Implemented:
         - Circle
 
 - Physics
-    - Collisions
+    - Collisions (ECS integrated)
         - Circle -> Circle
         - Circle -> Ray
         - Rect -> Rect
         - Rect -> Ray
         - Rect -> Circle
-- Threading API
 - ECS
     - Component Pool
     - Registry
@@ -57,20 +57,120 @@ Implemented:
         - Transform
         - Rectangle
         - RectangleDrawable/Uniform
+        - Circle
+        - CircleDrawable/Uniform
+        - Velocity
+        - Acceleration
+        - Gravity
+        - Body_Type
+        - Collision
 
 Todo:
-- Create proper physics systems. We want collision querying, and resolution to start.
+
+
+Id like to work my way through everything, and actually just 'complete' the code now.
+I think that the next stretch will basically just be adding features into the ECS that exist outside of the ECS. (outlines)
+Then, ill create the small, QoL wrappers that id like, things such as clocks/timers. Then, some of the nicer debugging things.
+This will include having a 'logged allocation' that will log everything that happens with it, and adding in nice debugging (visuals) for things such as physics.
 
 Roadmap:
-    - Networking
+    - Make engine fun to use. Add in the little things that you wouldnt think about too much,
+        - Frame Control  (pause, continue, step one frame)
+        - Time scale
+        - Built in debugger for C code (AKA build GDB and make it nice to use with my engine)
+        - Input Recording (macros)
+        - Screenshot/screen recording built in so that they dont gotta like use the OS one and then do allat
+        - Memory Leak Detection
+        - CPU/GPU Profiling built in
+        - Memory Usage Graphs
+        - Frame-Time Graph
+        - Per-Subsystem excecution times (find bottlenecks)
+        - On screen logging (basically just expand the python side of things like crazy so that they can watch properly)
+        - ECS Stuff
+            - Parent-Child relationship
+            - Entity Factories (prefab)
+            - Serialization of Entities
+            - Serialization of Entire WORLDS
+        - Add Threading in everywhere that would like it (logging, collisions, graphics, etc.)
+        - Physics
+            - Actual Solvers.
+            - Mass/Inverse Mass, Torque, Cetner of Mass
+            - Springs, joints, impulses, 
+            - One Way platforms
+            - Sleeping/Awake Entities
+            - Proper kinematic/dynamic/static seperation
+        - Physics visual debugger (display spatial grid, display hitboxes)
+        - Converting keyboard input -> text input automatically
+        - Sound
+            - Pitch manipulation
+            - Slow
+            - Reverb
+            - Directional
+            - Sampling
+            - Streaming music
+            - Playing music
+            - Looping
+            - Fading in/out
+        - Commom VFX (things like soft-body physics ropes/vines, particles, sparks, grass, water)
+        - Random Number generation
+        - Pathfinding algorithms
+            - A*
+            - Dijkstras
+            - GBFS
+        - Chunked Worlds
+        - Noise generation
+        - Save data
+        - Keymaps (map action -> key/list of keys)
+        - Input across all devices, controllers being the main example
+        - Having Mint compile to Android devices, as well as consoles (nintendo, playstation, xbox, etc.)
+        - 'Naming' things for logging, so we dont have to see array=*memory_adress*
+            - Filtering logging based on named things and raw memory addresses
+        - Having garbage collected memory (crazy feature... but i can do it.) This would mostly just be for people who want to work in a lower level language,
+             such as C++, but without manually managing memory.
+        - Timers
+        - Tilemap
+        - Procedural generation
+        - Bezier Curves and Splines
+        - Graphics features, think about pygame surfaces
+            - CRT Effects
+            - Pixalization
+            - Sprite rotation, flips, tints, etc.
+            - Sprites
+            - Camera Shake, Camera zoom (make it gooder)
+            - Lighting
+                - Directional
+                - UV maps
+                - Shadow Maps
+            - Compute Shaders
+                - Requires Metal on MacOS sadly...
+                - Particles
+                - sparks
+            - Built in Text Rendering
+            - Customizable Font
+            - Parallax
+            - Color Pallete swap
+            - Ignore 'x' color in this surface/image
+            - Rendering 2 seperate screens, and combining them.
+            - Rendering to a buffer, basically just have mint graphics work off of injectable components.
+            - Camera Focusing on an entity
+        - Pre-fixing everything with Mint, in some capacity. A lot of things are lacking in that department.
+        - 3D EVERYTHING
+        - More CLI
+            - mint create (creates a new mint project at some directory)
+            - mint build (builds mint release)
+            - mint debug (builds mint debug)
+            - mint run (runs most recent build)
+            - mint test (runs unit tests)
+            - mint package (packages the engine, and whatever dependencies are required for the engine to run, along with client code)
+            - mint profile (finds bottlenecks, just a profiler)
+
+    - Networking (TCP, UDP, Reliable UDP, bit packing, packet Serialization, replication, prediction, client/server sides, lag compensation, rollbacks, etc etc etc)
     - Decide on scripting language. Current choice is python/lua
 
 
 Improvements:
 - More pipelines
     - N-Gon Pipeline 
-- Improved Platform Layer
-    - Focus on Windows first (since I dont have a linux machine)
 - Compile Command (CLI)
     - Convert all external resources into engine usable resources. e.g png -> mimg then file center parses mimg faster than png. Hot reload can parse png into mimg at runtime.
 

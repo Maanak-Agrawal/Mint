@@ -1,15 +1,15 @@
 {
     "engine": true,
-    "engine_level": "debug",
+    "engine_level": "trace",
 
     "memory": true,
-    "memory_level": "info",
+    "memory_level": "trace",
 
     "datastructure": true,
-    "datastructure_level": "info",
+    "datastructure_level": "trace",
 
-    "file_center_level": "info",
+    "file_center_level": "trace",
     "file_center": true,
 
-    "log_limit": 100000
+    "log_limit": 0
 }
