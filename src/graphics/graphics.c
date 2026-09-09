@@ -224,7 +224,7 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
     }
 
     Circle_Geometry c = *(Circle_Geometry*)(circle.circle);
-    const f32 radius = c.radius * 0.5f;
+    const f32 radius = c.radius;
 
     u32 segments = (u32)(TWO_PI * radius / 6.0f);
     if (segments < 12)
