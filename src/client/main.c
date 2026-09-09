@@ -84,6 +84,11 @@ int main()
             running = false;
         }
 
+        if (input_key_pressed(MK_F))
+        {
+            mint_set_time_scale(mint_time_scale() == 1.0f ? 1.5f : 1.0f);
+        }
+
         if (input_key_pressed(MK_P))
         {
             mint_pause();
