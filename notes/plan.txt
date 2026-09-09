@@ -64,22 +64,21 @@ Implemented:
         - Gravity
         - Body_Type
         - Collision
-- Frame Control  (pause, continue, step one frame)
+- Frame Control  (precise fps control, pause, continue, step one frame, time control to artificially speed/slow the engine up)
+- Clocks
 
 Im creating a utils/ folder, and im gonna start putting things in there. I noticed that frame.c/.h are in foundation/core, which is nuts. Thats not foundational at all.
 That needs to move, but I have no idea where. I think timer.c/.h would go right there with it, since they are both related to time, but idk for now. Just gonna throw timer in utils/
 to start, and Ill figre that side of things out as I add more features.
 
 Todo:
+- Add Threading in everywhere that would like it (logging, collisions, graphics, etc.)
+    - rewrite
+- Rewrite lower level subsystems that use Array, and use Buffers where easy
 
-Id like to work my way through everything, and actually just 'complete' the code now.
-I think that the next stretch will basically just be adding features into the ECS that exist outside of the ECS. (outlines)
-Then, ill create the small, QoL wrappers that id like, things such as clocks/timers. Then, some of the nicer debugging things.
-This will include having a 'logged allocation' that will log everything that happens with it, and adding in nice debugging (visuals) for things such as physics.
 
 Roadmap:
     - Make engine fun to use. Add in the little things that you wouldnt think about too much,
-        - Time scale
         - Built in debugger for C code (AKA build GDB and make it nice to use with my engine)
         - Input Recording (macros)
         - Screenshot/screen recording built in so that they dont gotta like use the OS one and then do allat
@@ -94,7 +93,6 @@ Roadmap:
             - Entity Factories (prefab)
             - Serialization of Entities
             - Serialization of Entire WORLDS
-        - Add Threading in everywhere that would like it (logging, collisions, graphics, etc.)
         - Physics
             - Actual Solvers.
             - Mass/Inverse Mass, Torque, Cetner of Mass
@@ -130,7 +128,6 @@ Roadmap:
             - Filtering logging based on named things and raw memory addresses
         - Having garbage collected memory (crazy feature... but i can do it.) This would mostly just be for people who want to work in a lower level language,
              such as C++, but without manually managing memory.
-        - Timers
         - Tilemap
         - Procedural generation
         - Bezier Curves and Splines

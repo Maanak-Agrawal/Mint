@@ -68,8 +68,6 @@ int main()
     MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
 
     b8 running = true;
-
-    Mint_Timer timer = MINT_TIMER_CREATE(1.0f);
     while (running)
     {
         mint_frame_start();
@@ -103,12 +101,6 @@ int main()
         }
 
         // Non-frame related logic can now begin.
-        mint_timer_tick(&timer);
-        if (mint_timer_expired(&timer))
-        {
-            running = false;
-            break;
-        }
 
 
         if (input_button_pressed(MB_LEFT) || input_key_down(MK_U))
