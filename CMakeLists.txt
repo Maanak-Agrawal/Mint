@@ -112,7 +112,10 @@ add_library(MintCore
     src/foundation/file_center/loaders/image.c
     src/foundation/file_center/loaders/shader.c
     src/foundation/file_center/loaders/mesh.c
+    
+    # 0 clue why this is here, but it is. Ill put timers here as well, just so it is easy to clean up later and makes sense.
     src/foundation/core/frame.c
+    src/utils/timer.c
 )
 
 # Disk: include/external/foundation/{core,platform,...} and include/external/graphics/
