@@ -64,9 +64,9 @@ Implemented:
         - Gravity
         - Body_Type
         - Collision
+- Frame Control  (pause, continue, step one frame)
 
 Todo:
-
 
 Id like to work my way through everything, and actually just 'complete' the code now.
 I think that the next stretch will basically just be adding features into the ECS that exist outside of the ECS. (outlines)
@@ -75,7 +75,6 @@ This will include having a 'logged allocation' that will log everything that hap
 
 Roadmap:
     - Make engine fun to use. Add in the little things that you wouldnt think about too much,
-        - Frame Control  (pause, continue, step one frame)
         - Time scale
         - Built in debugger for C code (AKA build GDB and make it nice to use with my engine)
         - Input Recording (macros)

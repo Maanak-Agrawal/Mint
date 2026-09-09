@@ -2,13 +2,14 @@
 #include"platform/time.h"
 
 static u64 target_fps;
-static u64 frame_count;
+static u64 frame_count = 0;
 static u64 frame_start_ns;
 static u64 frame_previous_ns;
 static f32 frame_dt;
 static f32 frame_fps;
-static b8 paused;
-static b8 in_step;
+static b8 paused = false;
+static b8 in_step = false;
+static f32 time_scale = 1.0f;
 
 #define alpha_smooth 0.5
 #define sleep_buffer 2000000 
@@ -23,7 +24,7 @@ void mint_frame_start()
         return;
     }
     Mint_Time frame_time_ns = (frame_start_ns - frame_previous_ns);
-    frame_dt = time_to_s(frame_time_ns);
+    frame_dt = time_to_s(frame_time_ns) * time_scale;
 
     f32 instant = (1.0f / frame_dt);
 
@@ -92,6 +93,11 @@ b8 mint_in_step()
     return in_step;
 }
 
+f32 mint_time_scale()
+{
+    return time_scale;
+}
+
 void mint_pause()
 {
     paused = !paused;
@@ -100,4 +106,9 @@ void mint_pause()
 void mint_step()
 {
     in_step = true;
+}
+
+void mint_set_time_scale(f32 scale)
+{
+    time_scale = scale;
 }

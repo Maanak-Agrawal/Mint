@@ -9,5 +9,7 @@ f32 mint_fps();
 u64 mint_frame_count();
 u8 mint_paused();
 b8 mint_in_step();
+f32 mint_time_scale();
 void mint_pause();
 void mint_step();
+void mint_set_time_scale(f32 scale);
