@@ -7,19 +7,27 @@ static u64 frame_start_ns;
 static u64 frame_previous_ns;
 static f32 frame_dt;
 static f32 frame_fps;
+static b8 paused;
+static b8 in_step;
 
 #define alpha_smooth 0.5
 #define sleep_buffer 2000000 
 
 void mint_frame_start()
 {
-    frame_start_ns = mint_now();
+    Mint_Time now = mint_now();
+    frame_start_ns = now;
+    if (paused && !in_step)
+    {
+        frame_previous_ns = now - time_from_seconds(1.0f / target_fps);
+        return;
+    }
     Mint_Time frame_time_ns = (frame_start_ns - frame_previous_ns);
     frame_dt = time_to_s(frame_time_ns);
 
-    f32 instant = (1 / frame_dt);
+    f32 instant = (1.0f / frame_dt);
 
-    frame_fps = frame_fps * (1 - alpha_smooth) + instant * alpha_smooth;
+    frame_fps = frame_fps * (1.0f - alpha_smooth) + instant * alpha_smooth;
     frame_count++;
 }
 
@@ -49,9 +57,17 @@ void mint_frame_end()
     while (mint_now() - frame_start_ns < target)
     { ; }
 
-    frame_previous_ns = frame_start_ns;
+    b8 idle_pause = paused && !in_step;
+    if (in_step)
+    {
+        in_step = false;
+        paused = true;
+    }
+    if (!idle_pause)
+    {
+        frame_previous_ns = frame_start_ns;
+    }
 }
-
 
 f32 mint_fps()
 {
@@ -64,4 +80,24 @@ f32 mint_dt()
 u64 mint_frame_count()
 {
     return frame_count;
+}
+
+u8 mint_paused()
+{
+    return paused;
+}
+
+b8 mint_in_step()
+{
+    return in_step;
+}
+
+void mint_pause()
+{
+    paused = !paused;
+}
+
+void mint_step()
+{
+    in_step = true;
 }
