@@ -57,17 +57,12 @@ int main()
     input_init("pretend/this/is/a/config.json");
     mint_graphics_init("graphics.json");
     mint_physics_init();
-
-    f32 gray = 125.0f / 255.0f;
-    Rectangle_Geometry r1 = RECT(vec2_scale(mint_window_get_fbsize(main_window), 0.5), vec2(100.0f, 100.0f));
-    Rectangle_Render rect1 = rectangle_render_create(0, &r1, vec3(gray, gray, gray), 0.0f);
-    Circle_Geometry c = create_circle(vec2(0, 0), 10);
-    Circle_Render circ = circle_render_create(-1, &c, vec3(1,1,1), 0.0f);
     Camera* cam = mint_get_camera();
 
+    f32 gray = 125.0f / 255.0f;
     Entity player = mint_entity();
     MINT_ADD_COMPONENT(player, Transform, .pos = vec2(200, 400), .rotation = 0.0f);
-    MINT_ADD_COMPONENT(player, Circle, .radius=50, .offset=vec2(0.0f, 0.0f));
+    MINT_ADD_COMPONENT(player, Circle, .radius=25, .offset=vec2(0.0f, 0.0f));
     MINT_ADD_COMPONENT(player, Circle_Drawable, .depth=-1, .color=vec3(gray, 1.0f, gray), .outline_thickness=1.0f);
     MINT_ADD_COMPONENT(player, Rectangle, .offset=vec2(-50.0, -50.0), .size = vec2(100.0f, 100.0f));
     MINT_ADD_COMPONENT(player, Rectangle_Drawable, .color = vec3(gray, 1.0f, gray), .depth = 0, .outline_thickness = 1.0f);
@@ -83,11 +78,33 @@ int main()
     {
         mint_frame_start();
         input_update();
-        
+
+        if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
+        {
+            running = false;
+        }
+
+        if (input_key_pressed(MK_P))
+        {
+            mint_pause();
+        }
+
+        if (input_key_pressed(MK_O))
+        {
+            mint_step();
+        }
+
+        if (mint_paused() && !mint_in_step())
+        {
+            mint_frame_end();
+            continue;
+        }
+
+
         if (input_button_pressed(MB_LEFT) || input_key_down(MK_U))
         {
             Entity e = mint_entity();
-            MINT_ADD_COMPONENT(e, Transform, .pos = r1.pos, .rotation = 0.0f);
+            MINT_ADD_COMPONENT(e, Transform, .pos = MINT_COMPONENT(player, Transform)->pos, .rotation = 0.0f);
             if (mint_frame_count() % 2 == 0)
             {
                 MINT_ADD_COMPONENT(e, Rectangle, .offset=vec2(-100, -100), .size=vec2(200, 200));
@@ -99,36 +116,27 @@ int main()
                 MINT_ADD_COMPONENT(e, Circle_Drawable, .color = vec3(1.0f, 0.0f, 0.0f), .depth = 0);
             }
             MINT_ADD_COMPONENT(e, Collision, .filter = MINT_COLLISION_WORLD, .source = MINT_COLLISION_WORLD);
-            MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_STATIC);
+            MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
         }
 
         f32 dt = mint_dt();
 
         Velocity_Component* v = MINT_COMPONENT(player, Velocity);
         MINT_APPLY_ACCELERATION(player, .x = -v->velocity.x, .y = -v->velocity.y);
-
-        if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
-        {
-            running = false;
-        }
         if (input_key_down(MK_W))
         {
-            r1.pos.y += 600 * dt;
             MINT_APPLY_ACCELERATION(player, .y = 600 * dt);
         }
         if (input_key_down(MK_S))
         {
-            r1.pos.y -= 600 * dt;
             MINT_APPLY_ACCELERATION(player, .y = -600 * dt);
         }
         if (input_key_down(MK_D))
         {
-            r1.pos.x += 600 * dt;
             MINT_APPLY_ACCELERATION(player, .x = 600 * dt);
         }
         if (input_key_down(MK_A))
         {
-            r1.pos.x -= 600 * dt;
             MINT_APPLY_ACCELERATION(player, .x = -600 * dt);
         }
 
@@ -148,43 +156,13 @@ int main()
         {
             cam->pos.x -= 1800 * dt;
         }
+
         Vec2 scroll = input_mouse_scroll();
         if (scroll.y)
         {
-            cam->zoom += scroll.y / 100;
+            cam->zoom += scroll.y * dt;
         }
 
-        hotswap_check();
-        mint_logger_hotswap();
-
-        Collision_Result colr;
-        colr = col_rc(r1, c);
-        if (colr.hit)
-        {
-            Vec2 start = rect_center(r1);
-            colr.normal = vec2_scale(colr.normal, -1);
-            colr_resolve(colr, &r1);
-            rect1.color = vec3(225, 0, 0);
-            circ.color = vec3(255, 0, 0);
-            f32 arrow_length = MINT_MIN(r1.size.x, r1.size.y) * 0.5f;
-            Vec2 end = vec2_add(start, vec2_scale(colr.normal, arrow_length));
-            mint_draw_arrow(line_render_create(-1, start, end, vec3(255, 255, 255), 5));
-        }
-        else
-        {
-            rect1.color = vec3(gray, gray, gray);
-        }
-
-        if (input_key_down(MK_SPACE))
-        {
-            mint_draw_outlined_rectangle(rect1, 5);
-            mint_draw_outlined_circle(circ, 5);
-        }
-        else
-        {
-            mint_draw_rectangle(rect1);
-            mint_draw_circle(circ);
-        }
         mint_physics_simulate();
         mint_render();
         arena_clear(memory_context.frame_arena);
