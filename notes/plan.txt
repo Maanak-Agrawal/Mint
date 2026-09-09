@@ -66,6 +66,10 @@ Implemented:
         - Collision
 - Frame Control  (pause, continue, step one frame)
 
+Im creating a utils/ folder, and im gonna start putting things in there. I noticed that frame.c/.h are in foundation/core, which is nuts. Thats not foundational at all.
+That needs to move, but I have no idea where. I think timer.c/.h would go right there with it, since they are both related to time, but idk for now. Just gonna throw timer in utils/
+to start, and Ill figre that side of things out as I add more features.
+
 Todo:
 
 Id like to work my way through everything, and actually just 'complete' the code now.

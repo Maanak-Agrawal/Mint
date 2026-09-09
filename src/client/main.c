@@ -1,3 +1,22 @@
+#include "core/frame.h"
+#include "utils/timer.h"
+#include "math/constants.h"
+#include "platform/time.h"
+#include "core/logger.h"
+#include "core/memory_context.h"
+#include "file_center/file_center.h"
+#include "graphics/camera.h"
+#include "graphics/graphics.h"
+#include "window/window.h"
+#include "input/input.h"
+#include "physics/ecs/physics.h"
+#include <glad/glad.h>
+#include "math/vec2.h"
+#include "ECS/entity.h"
+#include "ECS/entity_registry.h"
+#include "graphics/components/rectangle_drawable.h"
+#include "graphics/components/circle_drawable.h"
+#include "physics/components/collision.h"
 #include "physics/components/body_type.h"
 #include "physics/components/acceleration.h"
 #include "physics/components/velocity.h"
@@ -6,30 +25,6 @@
 #include "ECS/components/transform.h"
 #include "ECS/components/rectangle.h"
 #include "ECS/components/circle.h"
-#include "ECS/entity.h"
-#include"ECS/entity_registry.h"
-#include "core/frame.h"
-#include "graphics/camera.h"
-#include "graphics/components/rectangle_drawable.h"
-#include "graphics/components/circle_drawable.h"
-#include "graphics/pipeline/line/instance.h"
-#include "input/event.h"
-#include "math/constants.h"
-#include "physics/ecs/physics.h"
-#include"platform/time.h"
-#include"core/logger.h"
-#include"core/memory_context.h"
-#include"file_center/file_center.h"
-#include"file_center/hotswap/hotswap.h"
-#include"graphics/graphics.h"
-#include"window/window.h"
-#include"input/input.h"
-#include"math/vec2.h"
-#include<glad/glad.h>
-#include"physics/collision.h"
-#include"physics/ecs/collision_system.h"
-#include"physics/components/collision.h"
-
 
 #include "ECS/log.h"
 // Main function meant for testing. Main should be client defined.
@@ -74,6 +69,7 @@ int main()
 
     b8 running = true;
 
+    Mint_Timer timer = MINT_TIMER_CREATE(1.0f);
     while (running)
     {
         mint_frame_start();
@@ -82,6 +78,7 @@ int main()
         if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
         {
             running = false;
+            break;
         }
 
         if (input_key_pressed(MK_F))
@@ -103,6 +100,14 @@ int main()
         {
             mint_frame_end();
             continue;
+        }
+
+        // Non-frame related logic can now begin.
+        mint_timer_tick(&timer);
+        if (mint_timer_expired(&timer))
+        {
+            running = false;
+            break;
         }
 
 

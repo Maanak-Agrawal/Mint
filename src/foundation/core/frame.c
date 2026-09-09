@@ -74,10 +74,12 @@ f32 mint_fps()
 {
     return frame_fps;
 }
+
 f32 mint_dt()
 {
     return frame_dt;
 }
+
 u64 mint_frame_count()
 {
     return frame_count;
