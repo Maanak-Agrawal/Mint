@@ -5,6 +5,7 @@
 #include "physics/components/gravity.h"
 #include "physics/components/velocity.h"
 #include "physics/constants.h"
+#include "ECS/log.h"
 
 static Mint_Components required_components[] = {
     Mint_Velocity, Mint_Acceleration
@@ -12,6 +13,7 @@ static Mint_Components required_components[] = {
 
 Mint_Force_System mint_force_system_create()
 {
+    ECS_TRACE("Creating force system!");
     return (Mint_Force_System){.view = mint_ECS_view(required_components, 2) };
 }
 

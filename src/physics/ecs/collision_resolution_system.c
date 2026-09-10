@@ -2,6 +2,7 @@
 #include "physics/ecs/physics.h"
 #include "ECS/entity_registry.h"
 #include "ECS/components/transform.h"
+#include "ECS/log.h"
 #include "physics/components/collision.h"
 #include "physics/components/body_type.h"
 #include "data_structures/buffer.h"
@@ -14,6 +15,7 @@ Mint_Components required_components[] = {
 
 Collision_Resolution_System collision_resolution_system_create()
 {
+    ECS_TRACE("Creating resolution system!");
     return (Collision_Resolution_System){ .view = mint_ECS_view(required_components, 3) };
 }
 

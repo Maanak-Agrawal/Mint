@@ -9,6 +9,7 @@
 #include "platform/virtual_memory.h"
 #include "math/constants.h"
 #include "core/logger.h"
+#include "ECS/log.h"
 
 #define MINT_COLLISION_HASH_TABLE_SIZE (1u << 19) // 524288 slots, power of two, never resized
 #define MINT_MAX_ENTITIES 350000 // sized to your target concurrent entity count
@@ -124,6 +125,7 @@ Collision_Cell get_cell(Vec2 pos)
 
 Mint_Collision_System* mint_collision_system_create(void)
 {
+    ECS_TRACE("Creating collision system!");
     Mint_Collision_System* system = arallocate(memory_context.persistent_arena, Mint_Collision_System, MINT_ALLOCATION_NONE);
     *system = (Mint_Collision_System){
         .rectangle_view = mint_ECS_view(required_components_rect, 3),
