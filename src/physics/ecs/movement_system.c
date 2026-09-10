@@ -4,6 +4,7 @@
 #include "ECS/entity_registry.h"
 #include "ECS/view.h"
 #include "physics/components/velocity.h"
+#include "ECS/log.h"
 
 static Mint_Components required_components[] = {
     Mint_Velocity, Mint_Transform
@@ -11,6 +12,7 @@ static Mint_Components required_components[] = {
 
 Mint_Movement_System mint_movement_system_create()
 {
+    ECS_TRACE("Creating movement system!");
     return (Mint_Movement_System){.view = mint_ECS_view(required_components, 2)};
 }
 
