@@ -8,6 +8,7 @@
 #include "graphics/pipeline/shape/instance.h"
 #include "math/geometry/rectangle.h"
 #include "core/logger.h"
+#include "ECS/log.h"
 
 static Mint_Components no_u_required_components[] = {
     Mint_Transform, Mint_Circle_Drawable, Mint_Circle
@@ -20,6 +21,7 @@ static Mint_Components required_components[] = {
 
 Circle_Graphics_System circle_system_create()
 {
+    ECS_TRACE("Creating circle graphics system!");
     return (Circle_Graphics_System){
         .circles = mint_ECS_view(no_u_required_components, 3),
         .u_circles = mint_ECS_view(required_components, 4)

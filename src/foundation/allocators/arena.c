@@ -79,7 +79,7 @@ u8* arena_alloc(Arena* arena, u64 size, u64 alignment, Mint_Allocation_Flags fla
         u64 commit_size = new_commit_pos - arena->commit_pos;
 
         // Commit failed
-        MEMORY_ASSERT((commit_size > 0 || vm_commit(page, commit_size)), "Arena %p failed to commit a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
+        MEMORY_ASSERT((commit_size == 0 || vm_commit(page, commit_size)), "Arena %p failed to commit a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
         MEMORY_TRACE("Arena %p committed a new page:\n\tCommit size: %u\n\tPage: %p", arena, commit_size, page);
         arena->commit_pos = new_commit_pos;
     }

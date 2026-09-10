@@ -7,6 +7,7 @@
 #include "graphics/components/rectangle_drawable.h"
 #include "graphics/pipeline/shape/instance.h"
 #include "math/geometry/rectangle.h"
+#include "ECS/log.h"
 
 static Mint_Components no_u_required_components[] = {
     Mint_Transform, Mint_Rectangle_Drawable, Mint_Rectangle
@@ -20,6 +21,7 @@ static Mint_Components required_components[] = {
 
 Rectangle_Graphics_System rectangle_system_create()
 {
+    ECS_TRACE("Creating rectangle graphics system!");
     return (Rectangle_Graphics_System){
         .rectangles = mint_ECS_view(no_u_required_components, 3),
         .u_rectangles = mint_ECS_view(required_components, 4)
