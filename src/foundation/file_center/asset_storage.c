@@ -237,11 +237,7 @@ void* asset_storage_get(Asset_Storage* storage, String_View* key)
 
 void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset)
 {
-    if (storage == NULL || key == NULL || asset == NULL)
-    {
-        FILE_CENTER_ERROR("asset_storage_put: bad args storage=%p key=%p asset=%p", storage, key, asset);
-        return;
-    }
+    FILE_CENTER_ASSERT(storage != NULL && key != NULL && asset != NULL, "asset_storage_put: bad args storage=%p key=%p asset=%p", storage, key, asset);
 
     void* existing = hashmap_get(&storage->by_key, key);
     hashmap_put(&storage->by_key, key, asset, NULL);
@@ -277,11 +273,7 @@ void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset)
 
 void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_Load_Fn load, void* user)
 {
-    if (storage == NULL || key == NULL || load == NULL)
-    {
-        FILE_CENTER_ERROR("asset_storage_get_or_load: bad args storage=%p key=%p load=%p", storage, key, load);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(storage != NULL && key != NULL && load != NULL, "asset_storage_get_or_load: bad args storage=%p key=%p load=%p", storage, key, load);
 
     void* existing = asset_storage_get(storage, key);
     if (existing != NULL)
