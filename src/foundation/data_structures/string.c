@@ -76,12 +76,7 @@ static b8 string_ensure_capacity(String* string, const u64 min_capacity)
         MINT_ALLOCATION_NONE
     );
 
-    if (new_chars == NULL)
-    {
-        DATASTRUCTURE_ERROR("string_ensure_capacity failed for string %p (need %u)", string, min_capacity);
-        return false;
-    }
-
+    DATASTRUCTURE_ASSERT(new_chars != NULL, "string_ensure_capacity failed for string %p (need %u)", string, min_capacity);
     string->chars = new_chars;
     string->capacity = new_capacity;
     return true;
@@ -117,12 +112,7 @@ String string_create(const char* str)
         MINT_ALLOCATION_NONE
     );
 
-    if (string.chars == NULL)
-    {
-        DATASTRUCTURE_ERROR("create_string failed to allocate %u bytes", string.capacity + 1);
-        return (String){0};
-    }
-
+    DATASTRUCTURE_ASSERT(string.chars != NULL, "create_string failed to allocate %u bytes", string.capacity + 1);
     memcpy(string.chars, str, length + 1);
     return string;
 }
@@ -145,12 +135,7 @@ String string_from_view(String_View view)
         MINT_ALLOCATION_NONE
     );
 
-    if (string.chars == NULL)
-    {
-        DATASTRUCTURE_ERROR("string_from_view failed to allocate %u bytes", string.capacity + 1);
-        return (String){0};
-    }
-
+    DATASTRUCTURE_ASSERT(string.chars != NULL, "string_from_view failed to allocate %u bytes", string.capacity + 1);
     if (view.length > 0)
     {
         memcpy(string.chars, view.chars, view.length);
@@ -207,20 +192,12 @@ String_View* string_intern(const char* str)
 
     u64 length = strlen(str);
     char* stored = (char*)arena_alloc(g_string_intern_arena, length + 1, alignof(char), MINT_ALLOCATION_NONE);
-    if (stored == NULL)
-    {
-        DATASTRUCTURE_ERROR("string_intern failed to allocate interned copy");
-        return NULL;
-    }
+    DATASTRUCTURE_ASSERT(stored != NULL, "string_intern failed to allocate interned copy");
 
     memcpy(stored, str, length + 1);
 
     String_View* view = flallocate(memory_context.persistent_heap, String_View, MINT_ALLOCATION_NONE);
-    if (view == NULL)
-    {
-        DATASTRUCTURE_ERROR("string_intern failed to allocate String_View wrapper");
-        return NULL;
-    }
+    DATASTRUCTURE_ASSERT(view != NULL, "string_intern failed to allocate String_View wrapper");
 
     *view = (String_View){ .chars = stored, .length = length };
     hashmap_put(&g_string_intern_map, stored, view, NULL);
