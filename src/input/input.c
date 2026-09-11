@@ -28,7 +28,8 @@ static Input_State input;
 
 void input_init(const char* config_path)
 {
-    Config* input_config = fc_config_load(config_path);
+    // set up configs within the subsystem and then this can be uncommented. Will currently crash the engine.
+    // Config* input_config = fc_config_load(config_path);
     event_init();
 }
 

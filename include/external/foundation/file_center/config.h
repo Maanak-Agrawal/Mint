@@ -17,7 +17,7 @@
  *      if (code != CONFIG_OK) { ... }
  *      config_destroy(config);
  *
- *  code must be non-NULL; if NULL, load/parse log FILE_CENTER_ERROR and return NULL.
+ *  code must be non-NULL; if NULL, load/parse log FILE_CENTER_ASSERT and crash.
  *  Root JSON value must be an object. Top-level keys only — nested objects
  *  are invisible to getters. Top-level string arrays are readable via
  *  config_get_string_array. No write-back API (dirty is unused for persistence).

@@ -54,25 +54,13 @@ void* fc_make_shader(String_View* key, void* user)
     Shader_Load_Ctx* ctx = (Shader_Load_Ctx*)user;
 
     Mint_File_Handle* vertex = fc_shader_open(ctx->search_directories, ctx->vertex_path);
-    if (vertex == NULL)
-    {
-        FILE_CENTER_ERROR("shader_load: failed to open vertex shader '%c'", ctx->vertex_path);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(vertex != NULL, "shader_load: failed to open vertex shader '%c'", ctx->vertex_path);
 
     Mint_File_Handle* fragment = fc_shader_open(ctx->search_directories, ctx->fragment_path);
-    if (fragment == NULL)
-    {
-        FILE_CENTER_ERROR("shader_load: failed to open fragment shader '%c'", ctx->fragment_path);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(fragment != NULL, "shader_load: failed to open fragment shader '%c'", ctx->fragment_path);
 
     Shader* shader = flallocate(memory_context.persistent_heap, Shader, MINT_ALLOCATION_ZERO);
-    if (shader == NULL)
-    {
-        FILE_CENTER_ERROR("shader_load: failed to allocate Shader");
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(shader != NULL, "shader_load: failed to allocate Shader");
 
     shader->dirty = false;
     shader->vertex = *vertex;
