@@ -11,19 +11,10 @@ void* fc_make_file(String_View* key, void* user)
     File_Mode mode = (File_Mode)(uintptr_t)user;
 
     Mint_File_Handle opened = file_open(key->chars, mode);
-    if (!opened.valid)
-    {
-        FILE_CENTER_ERROR("fc_file_load: failed to open '%c'", key->chars);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(opened.valid, "fc_file_load: failed to open '%c'", key->chars);
 
     Mint_File_Handle* handle = flallocate(memory_context.persistent_heap, Mint_File_Handle, MINT_ALLOCATION_NONE);
-    if (handle == NULL)
-    {
-        FILE_CENTER_ERROR("fc_file_load: failed to allocate Mint_File_Handle");
-        file_close(&opened);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(handle != NULL, "fc_file_load: failed to allocate Mint_File_Handle");
 
     *handle = opened;
     FILE_CENTER_TRACE("fc_make_file: opened '%c' mode=%i", key->chars, (i64)mode);

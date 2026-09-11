@@ -19,20 +19,11 @@ void file_center_init(const char* config_path)
     };
 
     Mint_File_Handle* boot_file = fc_file_load(config_path, FILE_READ);
-    if (boot_file == NULL)
-    {
-        FILE_CENTER_ERROR("Failed to open File Center config '%c'", config_path);
-        return;
-    }
-
+    FILE_CENTER_ASSERT(boot_file != NULL, "file_center_init: failed to open file center config '%c'", config_path);
     Config_Code code = (Config_Code){0};
     Config* config = config_load(*boot_file, &memory_context.persistent_heap_generic, &code);
-    if (config == NULL || code != CONFIG_OK)
-    {
-        FILE_CENTER_ERROR("Failed to load config from '%c'", config_path);
-        return;
-    }
 
+    FILE_CENTER_ASSERT(config != NULL && code == CONFIG_OK, "file_center_init: failed to load config from '%c'", config_path);
     Array* config_paths = fc_own_search_dirs(config_get_string_array(config, "config_paths"));
     Array* image_paths = fc_own_search_dirs(config_get_string_array(config, "image_paths"));
     Array* mesh_paths = fc_own_search_dirs(config_get_string_array(config, "mesh_paths"));
@@ -100,14 +91,7 @@ Mint_File_Handle* fc_file_load(const char* path, File_Mode mode)
     Mint_File_Handle* existing = (Mint_File_Handle*)asset_storage_get(&file_center.resources, key);
     if (existing != NULL)
     {
-        if (existing->mode != mode)
-        {
-            FILE_CENTER_ERROR(
-                "fc_file_load: '%c' already open with different mode",
-                key->chars
-            );
-            return NULL;
-        }
+        FILE_CENTER_ASSERT(existing->mode == mode, "fc_file_load: '%c' already open with different mode", key->chars);
         FILE_CENTER_TRACE("fc_file_load: cache hit '%c'", key->chars);
         return existing;
     }
@@ -145,12 +129,7 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path)
     }
 
     String_View* key = fc_shader_cache_key(vertex_path, fragment_path);
-    if (key == NULL)
-    {
-        FILE_CENTER_ERROR("shader_load: failed to build cache key");
-        return NULL;
-    }
-
+    FILE_CENTER_ASSERT(key != NULL, "shader_load: failed to build cahce key (key=%p)", key);
     Shader_Load_Ctx ctx = {
         .vertex_path = vertex_path,
         .fragment_path = fragment_path,

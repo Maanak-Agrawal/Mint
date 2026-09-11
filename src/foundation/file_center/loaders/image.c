@@ -13,34 +13,17 @@ void* fc_make_image(String_View* key, void* user)
     (void)user;
 
     Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
-    if (source == NULL)
-    {
-        FILE_CENTER_ERROR("image_load: failed to open source for '%c'", key->chars);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(source != NULL, "image_load: failed to open source for '%c'", key->chars);
 
     u64 size = file_size(*source);
-    if (!file_seek(*source, 0, FILE_SEEK_BEGIN))
-    {
-        FILE_CENTER_ERROR("image_load: failed to seek '%c' to begin", key->chars);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(file_seek(*source, 0, FILE_SEEK_BEGIN), "image_load: failed to seek '%c' to begin", key->chars);
 
     Generic_Allocator heap = memory_context.persistent_heap_generic;
     u8* buf = allocate_n(&heap, u8, size, MINT_ALLOCATION_NONE);
-    if (buf == NULL)
-    {
-        FILE_CENTER_ERROR("image_load: failed to allocate read buffer (%u bytes)", size);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(buf != NULL, "image_load: failed to allocate read buffer (%u bytes)", size);
 
     u64 read = file_read(*source, buf, size);
-    if (read != size)
-    {
-        generic_free(&heap, buf);
-        FILE_CENTER_ERROR("image_load: short read (%u / %u)", read, size);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(read == size, "image_load: short read (%u / %u)", read, size);
 
     int width = 0;
     int height = 0;
@@ -51,7 +34,7 @@ void* fc_make_image(String_View* key, void* user)
     if (pixels == NULL)
     {
         const char* reason = stbi_failure_reason();
-        FILE_CENTER_ERROR("image_load: decode failed: %c", reason != NULL ? reason : "unknown");
+        FILE_CENTER_ASSERT(false, "image_load: decode failed: %c", reason != NULL ? reason : "unknown");
         return NULL;
     }
 
@@ -66,17 +49,12 @@ void* fc_make_image(String_View* key, void* user)
             break;
         default:
             stbi_image_free(pixels);
-            FILE_CENTER_ERROR("image_load: unsupported channel count %i (need 3 or 4)", (i64)channels);
+            FILE_CENTER_ASSERT(false, "image_load: unsupported channel count %i (need 3 or 4)", (i64)channels);
             return NULL;
     }
 
     Image* image = flallocate(memory_context.persistent_heap, Image, MINT_ALLOCATION_ZERO);
-    if (image == NULL)
-    {
-        stbi_image_free(pixels);
-        FILE_CENTER_ERROR("image_load: failed to allocate Image");
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(image != NULL, "image_load: failed to allocate Image");
 
     image->source = *source;
     image->dirty = false;
