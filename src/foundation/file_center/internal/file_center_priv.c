@@ -4,11 +4,7 @@
 
 b8 fc_path_ok(const char* caller, const char* path, const char* label)
 {
-    if (path == NULL || path[0] == '\0')
-    {
-        FILE_CENTER_ERROR("%c: %c is NULL or empty", caller, label);
-        return false;
-    }
+    FILE_CENTER_ASSERT(path != NULL && path[0] != '\0', "%c: %c is NULL or empty", caller, label);
     return true;
 }
 
@@ -20,11 +16,7 @@ String_View* fc_path_key(const char* caller, const char* path)
     }
 
     String_View* key = path_intern_key(path_from_cstr(path));
-    if (key == NULL)
-    {
-        FILE_CENTER_ERROR("%c: failed to intern path key", caller);
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(key != NULL, "%c failed to intern path key, path=%c", caller, path);
     FILE_CENTER_TRACE("%c: path key '%c'", caller, key->chars);
     return key;
 }
@@ -56,11 +48,7 @@ Array* fc_own_search_dirs(Array* dirs)
             continue;
         }
         String_View* interned = path_intern_key(*sv);
-        if (interned == NULL)
-        {
-            FILE_CENTER_ERROR("file_center_init: failed to intern search directory");
-            continue;
-        }
+        FILE_CENTER_ASSERT(interned != NULL, "file_center_init: failed to intern search directory");
         array_push(owned, interned);
     }
 

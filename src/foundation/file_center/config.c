@@ -9,11 +9,7 @@
 
 static b8 config_require_code(Config_Code* code)
 {
-    if (code == NULL)
-    {
-        FILE_CENTER_ERROR("config: Config_Code* is NULL");
-        return false;
-    }
+    FILE_CENTER_ASSERT(code != NULL, "config_require_code failure: NULL code %p", code);
     return true;
 }
 
@@ -67,12 +63,7 @@ static yyjson_val* config_key(const Config* config, const char* key)
 static Config* config_alloc(Generic_Allocator* allocator, Config_Code* code)
 {
     Config* config = allocate(allocator, Config, MINT_ALLOCATION_ZERO);
-    if (config == NULL)
-    {
-        FILE_CENTER_ERROR("config: failed to allocate Config");
-        *code = CONFIG_ERROR_MEMORY;
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(config != NULL, "config_alloc failed to allocate Config on allocator=%p", allocator);
     config->allocator = *allocator;
     return config;
 }
@@ -96,20 +87,9 @@ static Config_Code config_parse_into(Config* config, const void* bytes, u64 leng
         &err
     );
 
-    if (doc == NULL)
-    {
-        FILE_CENTER_ERROR("config: parse failed at %u: %c", (u64)err.pos, err.msg != NULL ? err.msg : "unknown");
-        return CONFIG_ERROR_PARSE;
-    }
-
+    FILE_CENTER_ASSERT(doc != NULL, "config parse failed at %u: %c", (u64)(err.pos), err.msg != NULL ? err.msg : "unkown");
     yyjson_val* root = yyjson_doc_get_root(doc);
-    if (!yyjson_is_obj(root))
-    {
-        yyjson_doc_free(doc);
-        FILE_CENTER_ERROR("config: root value must be an object");
-        return CONFIG_ERROR_PARSE;
-    }
-
+    FILE_CENTER_ASSERT(yyjson_is_obj(root), "config_parse failed: root value must be an object");
     if (config->handle != NULL)
     {
         yyjson_doc_free(config_doc(config));
@@ -170,29 +150,13 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
 
     u64 size = file_size(source);
     FILE_CENTER_TRACE("config_load: reading %u bytes", size);
-    if (!file_seek(source, 0, FILE_SEEK_BEGIN))
-    {
-        FILE_CENTER_ERROR("config: failed to seek file to begin");
-        *code = CONFIG_ERROR_READ;
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(file_seek(source, 0, FILE_SEEK_BEGIN), "config load failed to seek file to begin");
 
     u8* buf = allocate_n(allocator, u8, size + 1, MINT_ALLOCATION_NONE);
-    if (buf == NULL)
-    {
-        FILE_CENTER_ERROR("config: failed to allocate read buffer (%u bytes)", size + 1);
-        *code = CONFIG_ERROR_MEMORY;
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(buf != NULL, "config: failed to allocate read buffer (%u bytes)", size + 1);
 
     u64 read = file_read(source, buf, size);
-    if (read != size)
-    {
-        generic_free(allocator, buf);
-        FILE_CENTER_ERROR("config: short read (%u / %u)", read, size);
-        *code = CONFIG_ERROR_READ;
-        return NULL;
-    }
+    FILE_CENTER_ASSERT(read == size, "config short read (%u read vs %u size)", read, size);
     buf[size] = 0;
 
     Config* config = config_alloc(allocator, code);
@@ -245,43 +209,21 @@ void config_destroy(Config* config)
 
 b8 config_reload(Config* config, Mint_File_Handle source)
 {
-    if (config == NULL || !source.valid || !config_allocator_ok(&config->allocator))
-    {
-        FILE_CENTER_ERROR("config_reload: invalid config or source");
-        return false;
-    }
+    FILE_CENTER_ASSERT(config != NULL && source.valid && config_allocator_ok(&config->allocator), "config reload; invalid config/source");
 
     u64 size = file_size(source);
     FILE_CENTER_TRACE("config_reload: reading %u bytes", size);
-    if (!file_seek(source, 0, FILE_SEEK_BEGIN))
-    {
-        FILE_CENTER_ERROR("config_reload: failed to seek file to begin");
-        return false;
-    }
+    FILE_CENTER_ASSERT(!file_seek(source, 0, FILE_SEEK_BEGIN), "config load failed to seek file to begin");
 
     u8* buf = allocate_n(&config->allocator, u8, size + 1, MINT_ALLOCATION_NONE);
-    if (buf == NULL)
-    {
-        FILE_CENTER_ERROR("config_reload: failed to allocate read buffer (%u bytes)", size + 1);
-        return false;
-    }
+    FILE_CENTER_ASSERT(buf != NULL, "config: failed to allocate read buffer (%u bytes)", size + 1);
 
     u64 read = file_read(source, buf, size);
-    if (read != size)
-    {
-        generic_free(&config->allocator, buf);
-        FILE_CENTER_ERROR("config_reload: short read (%u / %u)", read, size);
-        return false;
-    }
+    FILE_CENTER_ASSERT(read != size, "config short read (%u read vs %u size)", read, size);
     buf[size] = 0;
 
     Config_Code code = config_parse_into(config, buf, size);
     generic_free(&config->allocator, buf);
-    if (code != CONFIG_OK)
-    {
-        FILE_CENTER_ERROR("config_reload: parse failed (code %i)", (i64)code);
-        return false;
-    }
 
     config->source = source;
     config->dirty = true;
