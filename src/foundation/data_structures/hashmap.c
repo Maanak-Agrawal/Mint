@@ -38,15 +38,7 @@ static const char* hashmap_ownership_str(Hashmap_Ownership ownership)
 Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 key_size, const u64 key_alignment, const u64 value_size, const u64 value_alignment, hashfn hash, equalsfn equals)
 {
     DATASTRUCTURE_TRACE(
-        "Creating hashmap on heap %p\n"
-        "\tOwnership: %c\n"
-        "\tKey size: %u\n"
-        "\tKey alignment: %u\n"
-        "\tValue size: %u\n"
-        "\tValue alignment: %u\n"
-        "\tInitial capacity: %u\n"
-        "\tHash fn: %p\n"
-        "\tEquals fn: %p",
+        "Creating hashmap on heap=%p ownership=%c key_size=%u key_alignment=%u value_size=%u value_alignment: %u initial_capacity=%u hash_fn=%p equals_fn=%p",
         heap, hashmap_ownership_str(ownership), key_size, key_alignment, value_size, value_alignment, HASHMAP_BASE_CAPACITY, hash, equals
     );
 
@@ -74,8 +66,7 @@ Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 ke
         }
         hashmap.arena = arena_list_create(arena_reserve, page);
         DATASTRUCTURE_TRACE(
-            "Hashmap owned arena initialized\n"
-            "\tHead node: %p",
+            "Hashmap owned arena initialized head_node=%p",
             hashmap.arena.head
         );
     }
@@ -85,44 +76,20 @@ Hashmap hashmap_create(Freelist* heap, Hashmap_Ownership ownership, const u64 ke
     }
 
     hashmap.entries = (Entry*)(freelist_alloc(heap, entry_size * hashmap.capacity, entry_alignment, MINT_ALLOCATION_ZERO));
-    if (hashmap.entries == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "Hashmap failed to allocate entries buffer on heap %p (%u entries, %u bytes each)",
-            heap, hashmap.capacity, entry_size
-        );
-        if (ownership == Hashmap_Owned)
-        {
-            arena_list_destroy(&hashmap.arena);
-        }
-        return (Hashmap){0};
-    }
-
+    DATASTRUCTURE_ASSERT(hashmap.entries != NULL, "hashmap failed to allocate 'entries' buffer on heap=%p (%u entries * %u bytes)", heap, hashmap.capacity, entry_size);
     DATASTRUCTURE_TRACE(
-        "Hashmap initialized\n"
-        "\tEntries at %p\n"
-        "\tCapacity: %u\n"
-        "\tLength: %u",
+        "Hashmap initialized entries=%p capacity=%u length=%u",
         hashmap.entries, hashmap.capacity, hashmap.length
-    );
+        );
 
     return hashmap;
 }
 
-void hashmap_destroy(Hashmap *hashmap)
+void hashmap_destroy(Hashmap* hashmap)
 {
-    if (hashmap == NULL)
-    {
-        DATASTRUCTURE_WARNING("hashmap_destroy called with NULL hashmap");
-        return;
-    }
-
+    DATASTRUCTURE_ASSERT(hashmap != NULL, "hashmap_destroy called with NULL hashmap");
     DATASTRUCTURE_TRACE(
-        "Destroying hashmap %p\n"
-        "\tOwnership: %c\n"
-        "\tEntries at %p\n"
-        "\tLength: %u\n"
-        "\tCapacity: %u",
+        "Destroying hashmap=%p ownership=%c entries=%p length=%u capacity=%u",
         hashmap, hashmap_ownership_str(hashmap->ownership), hashmap->entries, hashmap->length, hashmap->capacity
     );
 
@@ -134,68 +101,53 @@ void hashmap_destroy(Hashmap *hashmap)
         );
         arena_list_destroy(&hashmap->arena);
     }
-    if (hashmap->entries != NULL)
-    {
-        freelist_free(hashmap->heap, (b8*)hashmap->entries);
-        hashmap->entries = NULL;
-    }
+
+    freelist_free(hashmap->heap, (b8*)hashmap->entries);
+    hashmap->entries = NULL;
     hashmap->length = 0;
     hashmap->capacity = 0;
 }
 
 static b8 create_entry(Hashmap* hashmap, void* key, void* value, Entry* out)
 {
-    if (hashmap->ownership == Hashmap_Owned)
+    switch(hashmap->ownership)
     {
-        void* copykey = arena_list_alloc(&hashmap->arena, hashmap->key_size, hashmap->key_alignment, MINT_ALLOCATION_ZERO);
-        if (copykey == NULL)
+        case Hashmap_Owned:
         {
-            DATASTRUCTURE_ERROR(
-                "Hashmap %p failed to copy key (%u bytes)",
-                hashmap, hashmap->key_size
-            );
-            return false;
+
+            void* copykey = arena_list_alloc(&hashmap->arena, hashmap->key_size, hashmap->key_alignment, MINT_ALLOCATION_ZERO);
+            DATASTRUCTURE_ASSERT(copykey != NULL, "Hashmap=%p failed to copy key (%u bytes)", hashmap->key_size);
+            void* copyvalue = arena_list_alloc(&hashmap->arena, hashmap->value_size, hashmap->value_alignment, MINT_ALLOCATION_ZERO);
+            DATASTRUCTURE_ASSERT(copykey != NULL, "Hashmap=%p failed to copy value (%u bytes)", hashmap->value_size);
+
+            memcpy(copykey, key, hashmap->key_size); 
+            memcpy(copyvalue, value, hashmap->value_size);
+
+            *out = (Entry){
+                .hash = hashmap->hash(key),
+                .key = copykey,
+                .value = copyvalue,
+                .probe = 0,
+                .occupied = true
+            };
+            break;
         }
-
-        void* copyvalue = arena_list_alloc(&hashmap->arena, hashmap->value_size, hashmap->value_alignment, MINT_ALLOCATION_ZERO);
-        if (copyvalue == NULL)
-        {
-            DATASTRUCTURE_ERROR(
-                "Hashmap %p failed to copy value (%u bytes)",
-                hashmap, hashmap->value_size
-            );
-            return false;
-        }
-
-        memcpy(copykey, key, hashmap->key_size); 
-        memcpy(copyvalue, value, hashmap->value_size);
-
-        *out = (Entry){
-            .hash = hashmap->hash(key),
-            .key = copykey,
-            .value = copyvalue,
-            .probe = 0,
-            .occupied = true
-        };
+        case Hashmap_Referenced:
+            *out = (Entry){
+                .hash = hashmap->hash(key),
+                .key = key,
+                .value = value,
+                .probe = 0,
+                .occupied = true
+            };
+            break;
     }
-    else if (hashmap->ownership == Hashmap_Referenced)
-    {
-        *out = (Entry){
-            .hash = hashmap->hash(key),
-            .key = key,
-            .value = value,
-            .probe = 0,
-            .occupied = true
-        };
-    }
-
     return true;
 }
 
 // internal function containing algorithm
 void hashmap_insert(Hashmap* hashmap, Entry entry, void* out)
 {
-
     u64 idx = entry.hash & (hashmap->capacity - 1);
 
     while (true)
@@ -246,15 +198,7 @@ void hashmap_insert(Hashmap* hashmap, Entry entry, void* out)
 
 void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
 {
-    if (hashmap == NULL || key == NULL || value == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "hashmap_put failed: hashmap=%p key=%p value=%p",
-            hashmap, key, value
-        );
-        return;
-    }
-
+    DATASTRUCTURE_ASSERT(hashmap != NULL && key != NULL && value != NULL, "hashmap_put failed hashmap=%p key=%p value=%p", hashmap, key, value);
     if (hashmap->length >= hashmap->capacity * HASHMAP_LOAD)
     {
         u64 old_capacity = hashmap->capacity;
@@ -262,14 +206,7 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
 
         Entry* old_entries = hashmap->entries;
         Entry* new_entries = (Entry*)(freelist_alloc(hashmap->heap, entry_size * new_capacity, entry_alignment, MINT_ALLOCATION_ZERO));
-        if (new_entries == NULL)
-        {
-            DATASTRUCTURE_ERROR(
-                "Hashmap %p failed to grow from capacity %u to %u during put",
-                hashmap, old_capacity, new_capacity
-            );
-            return;
-        }
+        DATASTRUCTURE_ASSERT(new_entries != NULL, "hashmap=%p failed to grow old_capacity=%u new_capacity=%u", hashmap, old_capacity, new_capacity);
 
         hashmap->capacity = new_capacity;
         hashmap->entries = new_entries;
@@ -286,8 +223,7 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
 
         freelist_free(hashmap->heap, (b8*)old_entries);
         DATASTRUCTURE_TRACE(
-            "Hashmap %p grew from capacity %u to %u during put\n"
-            "\tEntries reallocated %p -> %p",
+            "hashmap=%p grew old_capacity=%u new_capacity=%u during put entries reallocated %p -> %p",
             hashmap, old_capacity, hashmap->capacity, old_entries, hashmap->entries
         );
     }
@@ -303,14 +239,7 @@ void hashmap_put(Hashmap *hashmap, void *key, void *value, void *out)
 
 void* hashmap_get(Hashmap* hashmap, void* key)
 {
-    if (hashmap == NULL || key == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "hashmap_get failed: hashmap=%p key=%p",
-            hashmap, key
-        );
-        return NULL;
-    }
+    DATASTRUCTURE_ASSERT(hashmap != NULL && key != NULL, "hashmap_get failed (NULL parameter): hashmap=%p key=%p", hashmap, key);
 
     u64 hash = hashmap->hash(key);
     u64 idx = hash & (hashmap->capacity - 1);
@@ -356,18 +285,7 @@ void* hashmap_get(Hashmap* hashmap, void* key)
 
 void hashmap_remove(Hashmap* hashmap, void *key, void *out)
 {
-    if (hashmap == NULL || key == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "hashmap_remove failed: hashmap=%p key=%p",
-            hashmap, key
-        );
-        if (out != NULL)
-        {
-            *((void**)out) = NULL;
-        }
-        return;
-    }
+    DATASTRUCTURE_ASSERT(hashmap != NULL && key != NULL, "hashmap_remove failed (NULL parameter): hashmap=%p key=%p", hashmap, key);
 
     u64 hash = hashmap->hash(key);
     u64 idx = hash & (hashmap->capacity - 1);
@@ -461,7 +379,7 @@ void hashmap_clear(Hashmap* hashmap)
     hashmap->length = 0;
 
     DATASTRUCTURE_TRACE(
-        "Hashmap %p cleared %u entries (length now 0, capacity %u%c)",
+        "hashmap=%p cleared %u entries (length now 0, capacity %u%c)",
         hashmap, cleared_length, hashmap->capacity,
         hashmap->ownership == Hashmap_Owned ? ", owned arena retained" : ""
     );
@@ -469,14 +387,7 @@ void hashmap_clear(Hashmap* hashmap)
 
 b8 hashmap_contains_key(Hashmap* hashmap, void* key)
 {
-    if (hashmap == NULL || key == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "hashmap_contains_key failed: hashmap=%p key=%p",
-            hashmap, key
-        );
-        return false;
-    }
+    DATASTRUCTURE_ASSERT(hashmap != NULL && key != NULL, "hashmap_contains_key failed (NULL parameter): hashmap=%p key=%p", hashmap, key);
 
     u64 hash = hashmap->hash(key);
     u64 idx = hash & (hashmap->capacity - 1);
@@ -522,14 +433,7 @@ b8 hashmap_contains_key(Hashmap* hashmap, void* key)
 
 b8 hashmap_contains_value(Hashmap* hashmap, void* value)
 {
-    if (hashmap == NULL || value == NULL)
-    {
-        DATASTRUCTURE_ERROR(
-            "hashmap_contains_value failed: hashmap=%p value=%p",
-            hashmap, value
-        );
-        return false;
-    }
+    DATASTRUCTURE_ASSERT(hashmap != NULL && value != NULL, "hashmap_contains_key failed (NULL parameter): hashmap=%p value=%p", hashmap, value);
 
     for (u64 i = 0; i < hashmap->capacity; i++)
     {

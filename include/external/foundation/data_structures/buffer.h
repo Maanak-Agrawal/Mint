@@ -4,6 +4,14 @@
 #include <string.h>
 #define BUFFER_INITIAL_CAPACITY 8
 
+/*
+    Buffers add pointer metadata so that a pointer can be used as a dynamic array.
+    Buffers are allocated from a freelist, and can be resized as needed.
+    These are intentionally 'unsafe' in the sense that they don't guard against NULL, and dont log.
+    Buffers should be used in a context where the user is responsible for safety.
+*/
+
+
 typedef struct
 {
     u64 length;
