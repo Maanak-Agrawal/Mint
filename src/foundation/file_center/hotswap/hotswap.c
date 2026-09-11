@@ -1,3 +1,19 @@
+#include"file_center/log.h"
+#include"file_center/hotswap/hotswap.h"
+#ifndef DEBUG
+
+#define ERROR_MSG \
+    FILE_CENTER_WARNING("hotswap_register: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG."); \
+    return;
+void hotswap_register(String_View* path, Asset_Type type) { ERROR_MSG }
+
+void hotswap_register_shader(String_View *vertex_path, String_View *fragment_path) { ERROR_MSG }
+
+void hotswap_check() { ERROR_MSG };
+
+#endif
+#ifdef DEBUG
+
 #include"file_center/hotswap/hotswap.h"
 #include"file_center/file_center.h"
 #include"file_center/internal/file_center_priv.h"
@@ -6,7 +22,6 @@
 #include"file_center/loaders/mesh.h"
 #include"file_center/loaders/image.h"
 #include"file_center/config.h"
-#include"file_center/log.h"
 #include"util/path.h"
 
 
@@ -69,11 +84,7 @@ void hotswap_check_shader()
     Arena* scratch = memory_context.scratch_arena;
     u64 mark = scratch->pos;
     File_Info* current = arallocate_n(scratch, File_Info, n, MINT_ALLOCATION_NONE);
-    if (current == NULL)
-    {
-        FILE_CENTER_ERROR("hotswap_check_shader: failed to allocate current file infos");
-        return;
-    }
+    FILE_CENTER_ASSERT(current != NULL, "hotswap_check_shader: failed to allocate current file infos");
 
     // One OS stat per registered path — resolve under shader_paths, then reuse below.
     for (u64 i = 0; i < n; i++)
@@ -137,19 +148,8 @@ static b8 reload_config(const char* fs_path, Config* asset)
     /* Fresh open so atomic editor saves (unlink+create) are visible. */
     Mint_File_Handle owned_source = asset->source;
     Mint_File_Handle source = file_open(fs_path, FILE_READ);
-    if (!source.valid)
-    {
-        FILE_CENTER_ERROR("Hot reload config at %c failed (open)", fs_path);
-        return false;
-    }
-
-    if (!config_reload(asset, source))
-    {
-        file_close(&source);
-        FILE_CENTER_ERROR("Hot reload config at %c failed", fs_path);
-        return false;
-    }
-
+    FILE_CENTER_ASSERT(source.valid, "Hot reload config at %c failed (open)", fs_path);
+    FILE_CENTER_ASSERT(config_reload(asset, source), "Hot reload config at %c failed", fs_path);
     file_close(&source);
     asset->source = owned_source;
     return true;
@@ -164,11 +164,7 @@ static b8 reload_image(const char* fs_path, Image* asset)
 
     String_View path = string_view_from_cstr(fs_path);
     Image* fresh = (Image*)fc_make_image(&path, NULL);
-    if (fresh == NULL)
-    {
-        FILE_CENTER_ERROR("Hot reload image at %c failed", fs_path);
-        return false;
-    }
+    FILE_CENTER_ASSERT(fresh != NULL, "Hot reload image at %c failed", fs_path);
 
     u8* old_bytes = asset->bytes;
     *asset = *fresh;
@@ -187,11 +183,7 @@ static b8 reload_mesh(const char* fs_path, Mesh* asset)
 
     String_View path = string_view_from_cstr(fs_path);
     Mesh* fresh = (Mesh*)fc_make_mesh(&path, NULL);
-    if (fresh == NULL)
-    {
-        FILE_CENTER_ERROR("Hot reload mesh at %c failed", fs_path);
-        return false;
-    }
+    FILE_CENTER_ASSERT(fresh != NULL, "Hot reload image at %c failed", fs_path);
 
     const f32* old_vertices = asset->vertices;
     const u32* old_indices = asset->vertex_indices;
@@ -264,7 +256,7 @@ void hotswap_check_generic(const Asset_Type type)
                 ok = reload_mesh(resolved.resolved->chars, (Mesh*)asset);
                 break;
             default:
-                FILE_CENTER_ERROR("hotswap_check: invalid asset type");
+                FILE_CENTER_ASSERT(false, "hotswap_check: invalid asset type");
                 break;
         }
 
@@ -278,36 +270,16 @@ void hotswap_check_generic(const Asset_Type type)
 
 void hotswap_register(String_View* path, Asset_Type type)
 {
-    #ifndef DEBUG
-        FILE_CENTER_WARNING("hotswap_register: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG.");
-        return;
-    #endif
-    #ifdef DEBUG
-
-    if (type < 0 || type >= ASSET_TYPE_COUNT)
-    {
-        FILE_CENTER_ERROR("hotswap_register: invalid asset type");
-        return;
-    }
-
+    FILE_CENTER_ASSERT(type >= 0 && type < ASSET_TYPE_COUNT, "hotswap_register: invalid asset type");
     if (path == NULL || path->chars == NULL || path->length == 0)
     {
         FILE_CENTER_WARNING("hotswap_register: path is NULL or empty");
         return;
     }
 
-    if (type == ASSET_TYPE_SHADER)
-    {
-        FILE_CENTER_ERROR("hotswap_register: shaders are not supported by hotswap_register. Use hotswap_register_shader instead.");
-        return;
-    }
-
+    FILE_CENTER_ASSERT(type != ASSET_TYPE_SHADER, "hotswap_register: shaders are not supported by hotswap_register. Use hotswap_register_shader instead.");
     Asset_Storage* storage = hotswap_storage_for_type(type);
-    if (storage == NULL)
-    {
-        FILE_CENTER_ERROR("hotswap_register: invalid asset type");
-        return;
-    }
+    FILE_CENTER_ASSERT(storage != NULL, "hotswap_register: invalid asset type");
 
     Array* asset_files_info = file_center.swappable_files_info[type];
     if (asset_files_info == NULL)
@@ -317,11 +289,7 @@ void hotswap_register(String_View* path, Asset_Type type)
     }
 
     File_Info info = {0};
-    if (!hotswap_file_info_resolved(storage, path, &info))
-    {
-        FILE_CENTER_ERROR("hotswap_register: failed to resolve path '%sv'", *path);
-        return;
-    }
+    FILE_CENTER_ASSERT(hotswap_file_info_resolved(storage, path, &info), "hotswap_register: failed to resolve path '%sv'", *path);
 
     if (!array_contains(asset_files_info, &info))
     {
@@ -345,20 +313,13 @@ void hotswap_register(String_View* path, Asset_Type type)
             mesh_load(path->chars)->dirty = false;
             break;
         default:
-            FILE_CENTER_ERROR("hotswap_register: invalid asset type");
+            FILE_CENTER_ASSERT(false, "hotswap_register: invalid asset type");
             return;
     }
-
-    #endif
 }
 
 void hotswap_register_shader(String_View *vertex_path, String_View *fragment_path)
 {
-    #ifndef DEBUG
-        FILE_CENTER_WARNING("hotswap_register_shader: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG.");
-        return;
-    #endif
-
     if (vertex_path == NULL || vertex_path->chars == NULL || vertex_path->length == 0 || fragment_path == NULL || fragment_path->chars == NULL || fragment_path->length == 0)
     {
         FILE_CENTER_WARNING("hotswap_register_shader:_shader vertex_path or fragment_path is NULL or empty");
@@ -373,11 +334,7 @@ void hotswap_register_shader(String_View *vertex_path, String_View *fragment_pat
     }
 
     File_Info info = {0};
-    if (!hotswap_file_info_resolved(&file_center.shaders, vertex_path, &info))
-    {
-        FILE_CENTER_ERROR("hotswap_register_shader: failed to resolve vertex path '%sv'", *vertex_path);
-        return;
-    }
+    FILE_CENTER_ASSERT(hotswap_file_info_resolved(&file_center.shaders, vertex_path, &info), "hotswap_register_shader: failed to resolve vertex path '%sv'", *vertex_path);
     if (!array_contains(shader_files_info, &info))
     {
         array_push(shader_files_info, &info);
@@ -387,11 +344,7 @@ void hotswap_register_shader(String_View *vertex_path, String_View *fragment_pat
         FILE_CENTER_WARNING("hotswap_register_shader: vertex_file is already registered");
     }
 
-    if (!hotswap_file_info_resolved(&file_center.shaders, fragment_path, &info))
-    {
-        FILE_CENTER_ERROR("hotswap_register_shader: failed to resolve fragment path '%sv'", *fragment_path);
-        return;
-    }
+    FILE_CENTER_ASSERT(hotswap_file_info_resolved(&file_center.shaders, fragment_path, &info), "hotswap_register_shader: failed to resolve fragment path '%sv'", *fragment_path);
     if (!array_contains(shader_files_info, &info))
     {
         array_push(shader_files_info, &info);
@@ -406,11 +359,6 @@ void hotswap_register_shader(String_View *vertex_path, String_View *fragment_pat
 
 void hotswap_check()
 {
-    #ifndef DEBUG
-        FILE_CENTER_WARNING("hotswap_check: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG.");
-        return;
-    #endif
-
     for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
     {
         if (i == ASSET_TYPE_SHADER)
@@ -423,3 +371,4 @@ void hotswap_check()
         }
     }
 }
+#endif
