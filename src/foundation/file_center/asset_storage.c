@@ -340,7 +340,10 @@ void asset_storage_destroy(Asset_Storage* storage, Asset_Destroy_Fn destroy_fn)
     u64 count = storage->all != NULL ? storage->all->length : 0;
     FILE_CENTER_TRACE("asset_storage_destroy: '%c' (%u assets)", name, count);
 
-    array_destroy(storage->search_directories);
+    if (storage->search_directories)
+    {
+        array_destroy(storage->search_directories);
+    }
 
     for (u64 i = 0; i < count; i++)
     {
