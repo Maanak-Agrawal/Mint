@@ -28,9 +28,9 @@ void fbo_destroy(FBO* fbo);
 void fbo_bind(FBO* fbo);
 
 /*
- *  Bind default framebuffer (0). Parameter unused.
+ *  Bind default framebuffer (0).
  */
-void fbo_unbind(FBO* fbo);
+void fbo_unbind();
 
 /*
  *  Attach texture as GL_COLOR_ATTACHMENT0 and set draw buffers.

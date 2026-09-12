@@ -11,11 +11,7 @@ EBO ebo_create(const void* data, u32 size, u32 usage)
 
     ebo.count = (size / sizeof(u32));
 
-    GRAPHICS_TRACE(
-        "Created EBO %u\n\tCount: %u",
-        (u64)ebo.id,
-        ebo.count
-    );
+    GRAPHICS_TRACE("Created EBO (%p) %u count=%u", ebo, (u64)ebo.id, ebo.count);
     return ebo;
 }
 
@@ -23,21 +19,18 @@ void ebo_destroy(EBO* ebo)
 {
     if (ebo == NULL)
     {
+        GRAPHICS_WARNING("attempted to destroy a NULL EBO");
         return;
     }
 
-    GRAPHICS_TRACE("Deleting EBO %u", (u64)ebo->id);
+    GRAPHICS_TRACE("Deleting EBO (%p) %u", ebo, (u64)ebo->id);
     glDeleteBuffers(1, &ebo->id);
 }
 
 void ebo_bind(EBO* ebo)
 {
-    if (ebo == NULL)
-    {
-        return;
-    }
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo->id);
-    GRAPHICS_TRACE("Bound EBO %u", (u64)ebo->id);
+    GRAPHICS_TRACE("Bound EBO (%p) %u", ebo, (u64)ebo->id);
 }
 
 void ebo_unbind()
