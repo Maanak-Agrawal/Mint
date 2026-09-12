@@ -39,7 +39,7 @@ static void line_batch_link(VAO* vao, VBO* vbo)
     vao_attrib_divisor(vao, 5, 1);
 
     vao_unbind();
-    vbo_unbind(vbo);
+    vbo_unbind();
 }
 
 static void line_pipeline_link_mesh(Line_Pipeline* pipeline, VAO* vao)
@@ -49,15 +49,13 @@ static void line_pipeline_link_mesh(Line_Pipeline* pipeline, VAO* vao)
     vao_link_attrib(vao, 0, 2, GL_FLOAT, sizeof(f32) * 2, (void*)0);
     vao_attrib_divisor(vao, 0, 0);
     vao_unbind();
-    vbo_unbind(&pipeline->mesh_vbo);
+    vbo_unbind();
 }
 
 Line_Pipeline line_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap)
 {
-    if (heap == NULL || shader == NULL)
-    {
-        return (Line_Pipeline){0};
-    }
+    GRAPHICS_ASSERT(shader != NULL, "cannot create line pipeline with a NULL shader");
+    GRAPHICS_ASSERT(heap != NULL, "cannot create line pipeline with a NULL heap");
 
     Line_Pipeline pipeline = (Line_Pipeline){
         .heap = heap,
@@ -85,6 +83,7 @@ Line_Pipeline line_pipeline_create(Mat3 projection, Shader* shader, Freelist* he
         ),
         .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
     };
+
     GRAPHICS_ASSERT(graphics_program_compile(&pipeline.program), "Line Pipeline shader compile/link Failed");
     return pipeline;
 }
@@ -93,6 +92,7 @@ void line_pipeline_destroy(Line_Pipeline* pipeline)
 {
     if (pipeline == NULL)
     {
+        GRAPHICS_WARNING("attempted to destroy a NULL line pipeline");
         return;
     }
 
@@ -126,10 +126,7 @@ void line_pipeline_destroy(Line_Pipeline* pipeline)
 
 void line_pipeline_add(Line_Pipeline* pipeline, Line_Render instance, Line_Uniform uniform)
 {
-    if (pipeline == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(pipeline != NULL, "cannot add line instance to a NULL pipeline");
 
     Batch* batch = (Batch*)(hashmap_get(&pipeline->batches, &uniform));
     if (batch == NULL)
@@ -163,10 +160,7 @@ void line_pipeline_add(Line_Pipeline* pipeline, Line_Render instance, Line_Unifo
 
 void line_pipeline_render(Line_Pipeline* pipeline)
 {
-    if (pipeline == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(pipeline != NULL, "cannot render a NULL line pipeline");
 
     Graphics_Program* program = &pipeline->program;
     graphics_program_bind(program);

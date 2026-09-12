@@ -36,7 +36,7 @@ static void shape2D_batch_link(VAO* vao, VBO* vbo)
     vao_attrib_divisor(vao, 5, 1);
 
     vao_unbind();
-    vbo_unbind(vbo);
+    vbo_unbind();
 }
 
 static void shape2D_pipeline_link_mesh(Shape2D_Pipeline* pipeline, VAO* vao)
@@ -46,7 +46,7 @@ static void shape2D_pipeline_link_mesh(Shape2D_Pipeline* pipeline, VAO* vao)
     vao_link_attrib(vao, 0, 2, GL_FLOAT, sizeof(f32) * 2, (void*)0);
     vao_attrib_divisor(vao, 0, 0);
     vao_unbind();
-    vbo_unbind(&pipeline->mesh_vbo);
+    vbo_unbind();
 }
 
 Shape2D_Pipeline shape2D_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap)
@@ -55,6 +55,8 @@ Shape2D_Pipeline shape2D_pipeline_create(Mat3 projection, Shader* shader, Freeli
     {
         return (Shape2D_Pipeline){0};
     }
+    GRAPHICS_ASSERT(shader != NULL, "Shader is NULL");
+    GRAPHICS_ASSERT(heap != NULL, "Freelist heap is NULL");
 
     Shape2D_Pipeline pipeline = (Shape2D_Pipeline){
         .heap = heap,
@@ -91,6 +93,7 @@ void shape2D_pipeline_destroy(Shape2D_Pipeline* pipeline)
 {
     if (pipeline == NULL)
     {
+        GRAPHICS_WARNING("Attempted to destroy a NULL Shape2D_Pipeline");
         return;
     }
 
@@ -123,19 +126,13 @@ void shape2D_pipeline_destroy(Shape2D_Pipeline* pipeline)
 
 void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D_Render instance, Shape2D_Uniform uniform)
 {
-    if (pipeline == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(pipeline != NULL, "Attempted to add instance to a NULL Shape2D_Pipeline");
 
     Batch* batch = (Batch*)hashmap_get(&pipeline->batches, &uniform);
     if (batch == NULL)
     {
         Shape2D_Uniform* uniform_storage = flallocate(pipeline->heap, Shape2D_Uniform, MINT_ALLOCATION_NONE);
-        if (uniform_storage == NULL)
-        {
-            return;
-        }
+        GRAPHICS_ASSERT(uniform_storage != NULL, "Failed to allocate memory for Shape2D_Uniform");
         *uniform_storage = uniform;
 
         Batch new_batch = batch_create(
@@ -161,10 +158,7 @@ void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D_Render instance, S
 
 void shape2D_pipeline_render(Shape2D_Pipeline* pipeline)
 {
-    if (pipeline == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(pipeline != NULL, "Attempted to render a NULL Shape2D_Pipeline");
 
     Graphics_Program* program = &pipeline->program;
     graphics_program_bind(program);
@@ -180,7 +174,7 @@ void shape2D_pipeline_render(Shape2D_Pipeline* pipeline)
     for (u64 i = 0; i < pipeline->batch_list->length; i++)
     {
         Batch* batch = (Batch*)(array_get(pipeline->batch_list, i));
-        if (batch== NULL || batch->instance_count == 0)
+        if (batch == NULL || batch->instance_count == 0)
         {
             continue;
         }
