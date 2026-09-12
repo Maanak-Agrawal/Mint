@@ -83,13 +83,7 @@ Shape2D_Pipeline shape2D_pipeline_create(Mat3 projection, Shader* shader, Freeli
         .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
     };
 
-    if (!graphics_program_compile(&pipeline.program))
-    {
-        GRAPHICS_ERROR("Shape2D pipeline shader compile/link failed");
-        shape2D_pipeline_destroy(&pipeline);
-        return (Shape2D_Pipeline){0};
-    }
-
+    GRAPHICS_ASSERT(graphics_program_compile(&pipeline.program), "Shape2D Pipeline shader compile/link Failed");
     return pipeline;
 }
 
@@ -177,12 +171,7 @@ void shape2D_pipeline_render(Shape2D_Pipeline* pipeline)
     if (program->shader->dirty)
     {
         GRAPHICS_INFO("Hot-reloading shader");
-        if (!graphics_program_relink(program))
-        {
-            GRAPHICS_ERROR("Hot-reload shader compile failed");
-            graphics_program_unbind();
-            return;
-        }
+        GRAPHICS_ASSERT(graphics_program_relink(program), "Hot-reload shader compile failed");
     }
 
     graphics_program_set_uniform_mat3(program, "projection", pipeline->projection);
