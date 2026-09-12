@@ -41,11 +41,7 @@ void mint_graphics_init(const char* config_path)
 {
 
     graphics = (Graphics){0};
-    if (!gladLoadGL())
-    {
-        GRAPHICS_ERROR("Failed to load OpenGL via GLAD");
-        return;
-    }
+    GRAPHICS_ASSERT(gladLoadGL(), "Failed to load OpenGL via GLAD");
     glEnable(GL_DEPTH_TEST); 
 
     Config* config = fc_config_load(config_path);
@@ -67,11 +63,7 @@ void mint_graphics_init(const char* config_path)
     Vec2 window_size = mint_window_get_fbsize(mint_window_main());
     graphics.win_width = (u32)window_size.x;
     graphics.win_height = (u32)window_size.y;
-    if (graphics.win_width == 0 || graphics.win_height == 0)
-    {
-        GRAPHICS_ERROR("Invalid window size %ux%u", graphics.win_width, graphics.win_height);
-        return;
-    }
+    GRAPHICS_ASSERT(graphics.win_width != 0 && graphics.win_height != 0, "Invalid window size %ux%u", graphics.win_width, graphics.win_height);
 
     glViewport(0, 0, (GLsizei)graphics.win_width, (GLsizei)graphics.win_height);
     graphics.projection_mat = mat3_ortho((f32)graphics.win_width, (f32)graphics.win_height);
@@ -81,47 +73,23 @@ void mint_graphics_init(const char* config_path)
     String_View rectangle_fragment_path = string_view_from_cstr("shape/rectangle.frag");
 
     Shader* rectangle_shader = shader_load(shape2D_vertex_path.chars, rectangle_fragment_path.chars);
-
-    if (rectangle_shader == NULL)
-    {
-        GRAPHICS_ERROR("Failed to load rectangle shaders");
-        return;
-    }
+    GRAPHICS_ASSERT(rectangle_shader != NULL, "Failed to load rectangle shaders");
     hotswap_register_shader(&shape2D_vertex_path, &rectangle_fragment_path);
     graphics.rectangle_pipeline = shape2D_pipeline_create(graphics.projection_mat, rectangle_shader, memory_context.persistent_heap);
-
-    if (graphics.rectangle_pipeline.heap == NULL)
-    {
-        GRAPHICS_ERROR("Failed to create rectangle pipeline");
-        return;
-    }
+    GRAPHICS_ASSERT(graphics.rectangle_pipeline.heap != NULL, "Failed to create rectangle pipeline");
 
     String_View circle_fragment_path = string_view_from_cstr("shape/circle.frag");
 
     Shader* circle_shader = shader_load(shape2D_vertex_path.chars, circle_fragment_path.chars);
-
-    if (circle_shader == NULL)
-    {
-        GRAPHICS_ERROR("Failed to load rectangle shaders");
-        return;
-    }
+    GRAPHICS_ASSERT(circle_shader != NULL, "Failed to load circle shaders");
     hotswap_register_shader(&shape2D_vertex_path, &circle_fragment_path);
     graphics.circle_pipeline = shape2D_pipeline_create(graphics.projection_mat, circle_shader, memory_context.persistent_heap);
-
-    if (graphics.circle_pipeline.heap == NULL)
-    {
-        GRAPHICS_ERROR("Failed to create circle pipeline");
-        return;
-    }
+    GRAPHICS_ASSERT(graphics.circle_pipeline.heap != NULL, "Failed to create circle pipeline");
 
     String_View line_vertex_path = string_view_from_cstr("line/line.vert");
     String_View line_fragment_path = string_view_from_cstr("line/line.frag");
     Shader* line_shader = shader_load(line_vertex_path.chars, line_fragment_path.chars);
-    if (line_shader == NULL)
-    {
-        GRAPHICS_ERROR("Failed to load line shaders");
-        return;
-    }
+    GRAPHICS_ASSERT(line_shader != NULL, "Failed to load line shaders");
     hotswap_register_shader(&line_vertex_path, &line_fragment_path);
     graphics.line_pipeline = line_pipeline_create(graphics.projection_mat, line_shader, memory_context.persistent_heap);
 
