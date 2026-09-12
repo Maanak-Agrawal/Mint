@@ -30,9 +30,9 @@ void vbo_destroy(VBO* vbo);
 void vbo_bind(VBO* vbo);
 
 /*
- *  Unbind GL_ARRAY_BUFFER (id 0). Parameter unused.
+ *  Unbind GL_ARRAY_BUFFER (id 0).
  */
-void vbo_unbind(VBO* vbo);
+void vbo_unbind();
 
 /*
  *  Reallocate storage to size bytes with NULL data (orphan), update capacity.

@@ -54,6 +54,7 @@ void graphics_program_destroy(Graphics_Program* program)
 {
     if (program == NULL)
     {
+        GRAPHICS_WARNING("attempted to destroy a NULL graphics program");
         return;
     }
 
@@ -69,6 +70,9 @@ void graphics_program_destroy(Graphics_Program* program)
 
 b8 graphics_program_relink(Graphics_Program* program)
 {
+    GRAPHICS_ASSERT(program != NULL, "cannot relink a NULL graphics program.");
+    GRAPHICS_ASSERT(program->shader != NULL, "cannot relink a graphics program with a NULL shader.");
+
     // Hot-reload reuses the same program id. Detach (and delete) any prior
     // shaders first — glDeleteShader while still attached only flags for
     // deletion; leaving them attached causes "duplicate definition of main".
@@ -95,10 +99,9 @@ b8 graphics_program_relink(Graphics_Program* program)
 
 b8 graphics_program_compile(Graphics_Program* program)
 {
-    if (program == NULL || program->shader == NULL || program->allocator == NULL)
-    {
-        return false;
-    }
+    GRAPHICS_ASSERT(program != NULL, "cannot compile a NULL graphics program.");
+    GRAPHICS_ASSERT(program->shader != NULL, "cannot compile a graphics program with a NULL shader.");
+    GRAPHICS_ASSERT(program->allocator != NULL, "cannot compile a graphics program with a NULL allocator.");
 
     u64 mark = program->allocator->pos;
     glUseProgram(program->id);
@@ -157,16 +160,13 @@ b8 graphics_program_compile(Graphics_Program* program)
     arena_popto(program->allocator, mark);
 
     program->shader->dirty = false;
-    return vertex_ok == GL_TRUE && fragment_ok == GL_TRUE && link_ok == GL_TRUE;
+    GRAPHICS_TRACE("Graphics program %u compiled and linked successfully", (u64)program->id);
+    return vertex_ok && fragment_ok && link_ok;
 }
 
 void graphics_program_bind(Graphics_Program* program)
 {
-    if (program == NULL)
-    {
-        return;
-    }
-
+    GRAPHICS_ASSERT(program != NULL, "cannot bind a NULL graphics program");
     glUseProgram(program->id);
     GRAPHICS_TRACE("Bound graphics program %u", (u64)program->id);
 }
@@ -179,11 +179,6 @@ void graphics_program_unbind()
 
 GLuint graphics_program_find_uniform(Graphics_Program* program, char* uniform)
 {
-    if (program == NULL || uniform == NULL)
-    {
-        return -1;
-    }
-
     GLuint* value = (GLuint*)(hashmap_get(&program->uniforms, uniform));
     if (value != NULL)
     {
@@ -200,10 +195,8 @@ GLuint graphics_program_find_uniform(Graphics_Program* program, char* uniform)
 
 void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32 data)
 {
-    if (program == NULL || uniform == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
+    GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
@@ -220,10 +213,8 @@ void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32
 
 void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32 data)
 {
-    if (program == NULL || uniform == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
+    GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
@@ -240,17 +231,11 @@ void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32
 
 void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Vec2 data)
 {
-    if (program == NULL || uniform == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
+    GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
-    GRAPHICS_TRACE(
-        "Set uniform %c\n\tLocation: %i\n\tType: vec2\n\tValue: (%f, %f)",
-        uniform,
-        (i64)location, (f64)data.x, (f64)data.y
-    );
+    GRAPHICS_TRACE("Set uniform %c location=%i type=vec2 value=%v2", uniform, (i64)location, data);
     if (location == -1)
     {
         GRAPHICS_WARNING("Warning: uniform %c location is -1", uniform);
@@ -261,16 +246,12 @@ void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Ve
 
 void graphics_program_set_uniform_mat3(Graphics_Program* program, char* uniform, Mat3 data)
 {
-    if (program == NULL || uniform == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
+    GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
-        "Set uniform %c\n\tLocation: %i\n\tType: mat3\n\tValue: [%f, %f, %f, %f, %f, %f, %f, %f, %f]",
-        uniform,
-        (i64)location,
+        "Set uniform %c location=%i type=mat3 value=[%f, %f, %f, %f, %f, %f, %f, %f, %f]", uniform, (i64)location,
         (f64)data.data[0], (f64)data.data[1], (f64)data.data[2],
         (f64)data.data[3], (f64)data.data[4], (f64)data.data[5],
         (f64)data.data[6], (f64)data.data[7], (f64)data.data[8]

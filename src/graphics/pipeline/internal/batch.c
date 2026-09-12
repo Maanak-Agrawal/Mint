@@ -4,6 +4,12 @@
 
 Batch batch_create(Freelist* heap, void* uniform, Serialize serializer, Set_Uniforms uniform_setter, VAO_Link linker)
 {
+    GRAPHICS_ASSERT(heap != NULL, "cannot create batch with a NULL heap");
+    GRAPHICS_ASSERT(uniform != NULL, "cannot create batch with a NULL uniform");
+    GRAPHICS_ASSERT(serializer != NULL, "cannot create batch with a NULL serializer");
+    GRAPHICS_ASSERT(uniform_setter != NULL, "cannot create batch with a NULL uniform setter");
+    GRAPHICS_ASSERT(linker != NULL, "cannot create batch with a NULL linker");
+
     Batch b = (Batch){
         .bytes = arr_create_custom(heap, u8, Array_Value, 16),
         .vbo = vbo_create(NULL, 1, GL_DYNAMIC_READ),
@@ -18,7 +24,7 @@ Batch batch_create(Freelist* heap, void* uniform, Serialize serializer, Set_Unif
     };
 
     linker(&b.vao, &b.vbo);
-    GRAPHICS_TRACE("Created batch %p (VAO %u, VBO %u)", (void*)&b, (u64)b.vao.id, (u64)b.vbo.id);
+    GRAPHICS_TRACE("Created batch (VAO %u, VBO %u)", (u64)b.vao.id, (u64)b.vbo.id);
     return b;
 }
 
@@ -26,9 +32,11 @@ void batch_destroy(Batch* batch)
 {
     if (batch == NULL)
     {
+        GRAPHICS_WARNING("Attempted to destroy a NULL Batch");
         return;
     }
 
+    GRAPHICS_TRACE("Destroyed batch (VAO %u, VBO %u)", (u64)batch->vao.id, (u64)batch->vbo.id);
     vao_destroy(&batch->vao);
     vbo_destroy(&batch->vbo);
     array_destroy(batch->bytes);
@@ -38,6 +46,7 @@ void batch_reset(Batch* batch)
 {
     if (batch == NULL)
     {
+        GRAPHICS_WARNING("Attempted to reset a NULL Batch");
         return;
     }
 
@@ -47,10 +56,8 @@ void batch_reset(Batch* batch)
 
 void batch_add(Batch* batch, void* instance)
 {
-    if (batch == NULL || instance == NULL)
-    {
-        return;
-    }
+    GRAPHICS_ASSERT(batch != NULL, "Batch is NULL");
+    GRAPHICS_ASSERT(instance != NULL, "Instance is NULL");
 
     batch->serializer(instance, batch->bytes);
     batch->instance_count++;
@@ -66,10 +73,13 @@ void batch_add(Batch* batch, void* instance)
 
 void batch_upload(Batch* batch, Graphics_Program* program)
 {
-    if (batch == NULL || program == NULL || batch->instance_count == 0)
+    GRAPHICS_ASSERT(batch != NULL, "Batch is NULL");
+    GRAPHICS_ASSERT(program != NULL, "Graphics program is NULL");
+    if (batch->instance_count == 0)
     {
         return;
     }
+
 #ifdef DEBUG
     if (batch->instance_count > batch->highest_instance_count)
     {
