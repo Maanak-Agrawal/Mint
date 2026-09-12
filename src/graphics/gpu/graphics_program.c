@@ -14,49 +14,23 @@ void compile_errors(unsigned int id, char* type)
     {
         glGetProgramiv(id, GL_LINK_STATUS, &status);
         glGetProgramInfoLog(id, sizeof(info_log), NULL, info_log);
-
-        if (status == GL_FALSE)
-        {
-            GRAPHICS_ERROR("Program link failed\n\tProgram ID: %u\n\tLog:\n%c", (u64)id, info_log);
-        }
-        else
-        {
-            GRAPHICS_INFO("Program linked successfully\n\tProgram ID: %u", (u64)id);
-        }
-
+        GRAPHICS_ASSERT(status != GL_FALSE, "Program (%u) link failed\nLog: %c", (u64)id, info_log);
+        GRAPHICS_TRACE("Program (%u) linked successfully", (u64)id);
     }
     else if (strcmp(type, "VALIDATE") == 0)
     {
         glValidateProgram(id);
         glGetProgramiv(id, GL_VALIDATE_STATUS, &status);
         glGetProgramInfoLog(id, sizeof(info_log), NULL, info_log);
-
-        if (status == GL_FALSE)
-        {
-            GRAPHICS_ERROR("Program validation failed\n\tProgram ID: %u\n\tLog:\n%c", (u64)id, info_log);
-        }
-        else
-        {
-            GRAPHICS_INFO("Program validated successfully\n\tProgram ID: %u", (u64)id);
-        }
-
+        GRAPHICS_ASSERT(status != GL_FALSE, "Program (%u) validation failed\nLog:%c", (u64)id, info_log);
+        GRAPHICS_TRACE("Program (%u) validated successfully", (u64)id);
     }
     else
     {
         glGetShaderiv(id, GL_COMPILE_STATUS, &status);
         glGetShaderInfoLog(id, sizeof(info_log), NULL, info_log);
-
-        if (status == GL_FALSE)
-        {
-            GRAPHICS_ERROR(
-                "Shader compilation failed\n\tShader ID: %u\n\tType: %c\n\tLog:\n%c",
-                (u64)id, type, info_log
-            );
-        }
-        else
-        {
-            GRAPHICS_INFO("Shader compiled successfully\n\tShader ID: %u\n\tType: %c", (u64)id, type);
-        }
+        GRAPHICS_ASSERT(status != GL_FALSE, "%c Shader (%u) compilation failed\nLog:%c", type, (u64)id, info_log);
+        GRAPHICS_TRACE("%c Shader (%u) compiled successfully", type, (u64)id);
 
     }
 }
@@ -71,7 +45,7 @@ Graphics_Program graphics_program_create(Arena* allocator, Shader* shader)
 
     program.id = glCreateProgram();
 
-    GRAPHICS_INFO("Creating graphics program %u", (u64)program.id);
+    GRAPHICS_TRACE("Creating graphics program %u", (u64)program.id);
 
     return program;
 }
@@ -130,21 +104,12 @@ b8 graphics_program_compile(Graphics_Program* program)
     glUseProgram(program->id);
 
     Mint_File_Handle vertex_file = program->shader->vertex;
-    if (!file_seek(vertex_file, 0, FILE_SEEK_BEGIN))
-    {
-        GRAPHICS_ERROR("Failed to seek vertex shader to begin");
-        arena_popto(program->allocator, mark);
-        return false;
-    }
+    GRAPHICS_ASSERT(vertex_file.valid, "Invalid vertex shader file %u", vertex_file);
+    GRAPHICS_ASSERT(file_seek(vertex_file, 0, FILE_SEEK_BEGIN), "Failed to seek vertex shader (file %u) to beginning", vertex_file);
 
     u64 shader_file_size = file_size(vertex_file);
     char* vertex_code = arallocate_n(program->allocator, char, shader_file_size + 1, MINT_ALLOCATION_ZERO);
-    if (vertex_code == NULL)
-    {
-        GRAPHICS_ERROR("Failed to allocate vertex shader source");
-        arena_popto(program->allocator, mark);
-        return false;
-    }
+    GRAPHICS_ASSERT(vertex_code != NULL, "Failed to allocate memory for vertex shader source, arena=%p size=%u", program->allocator, shader_file_size + 1);
     file_read(vertex_file, vertex_code, shader_file_size);
     vertex_code[shader_file_size] = '\0';
 
@@ -159,23 +124,12 @@ b8 graphics_program_compile(Graphics_Program* program)
     glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &vertex_ok);
 
     Mint_File_Handle fragment_file = program->shader->fragment;
-    if (!file_seek(fragment_file, 0, FILE_SEEK_BEGIN))
-    {
-        GRAPHICS_ERROR("Failed to seek fragment shader to begin");
-        glDeleteShader(vertex_shader);
-        arena_popto(program->allocator, mark);
-        return false;
-    }
+    GRAPHICS_ASSERT(fragment_file.valid, "Invalid fragment shader file %u", fragment_file);
+    GRAPHICS_ASSERT(file_seek(fragment_file, 0, FILE_SEEK_BEGIN), "Failed to seek fragment shader (file %u) to beginning", fragment_file);
 
     shader_file_size = file_size(fragment_file);
     char* fragment_code = arallocate_n(program->allocator, char, shader_file_size + 1, MINT_ALLOCATION_ZERO);
-    if (fragment_code == NULL)
-    {
-        GRAPHICS_ERROR("Failed to allocate fragment shader source");
-        glDeleteShader(vertex_shader);
-        arena_popto(program->allocator, mark);
-        return false;
-    }
+    GRAPHICS_ASSERT(fragment_code != NULL, "Failed to allocate fragment shader source");
     file_read(fragment_file, fragment_code, shader_file_size);
     fragment_code[shader_file_size] = '\0';
 

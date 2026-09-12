@@ -85,13 +85,7 @@ Line_Pipeline line_pipeline_create(Mat3 projection, Shader* shader, Freelist* he
         ),
         .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
     };
-    if (!graphics_program_compile(&pipeline.program))
-    {
-        GRAPHICS_ERROR("Line Pipeline shader compile/link Failed");
-        line_pipeline_destroy(&pipeline);
-        return (Line_Pipeline){0};
-    }
-
+    GRAPHICS_ASSERT(graphics_program_compile(&pipeline.program), "Line Pipeline shader compile/link Failed");
     return pipeline;
 }
 
@@ -179,12 +173,7 @@ void line_pipeline_render(Line_Pipeline* pipeline)
     if (program->shader->dirty)
     {
         GRAPHICS_INFO("Hot-reloading shader");
-        if (!graphics_program_relink(program))
-        {
-            GRAPHICS_ERROR("Hot-reload shader compile failed");
-            graphics_program_unbind();
-            return;
-        }
+        GRAPHICS_ASSERT(graphics_program_relink(program), "Hot-reload shader compile failed");
     }
 
     graphics_program_set_uniform_mat3(program, "projection", pipeline->projection);
