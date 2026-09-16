@@ -28,7 +28,7 @@ typedef struct
 #define SHAPE2D_RENDER_WRAPPER(name) \
 
 Shape2D_Render shape2D_render_create(i32 depth, Shape2D_Type shape_type, void* shape, Vec3 color, f32 rotation);
-void shape2D_serialize(void* instance, Array* bytes);
+void shape2D_serialize(void* instance, u8** bytes);
 
 typedef Shape2D_Render Rectangle_Render;
 static inline Shape2D_Render rectangle_render_create(i32 depth, Rectangle_Geometry* rect, Vec3 color, f32 rotation) \

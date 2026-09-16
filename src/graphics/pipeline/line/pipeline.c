@@ -176,7 +176,7 @@ void line_pipeline_render(Line_Pipeline* pipeline)
     for (u64 i = 0; i < pipeline->batch_list->length; i++)
     {
         Batch* batch = (Batch*)(array_get(pipeline->batch_list, i));
-        if (batch== NULL || batch->instance_count == 0)
+        if (batch == NULL || batch->instance_count == 0)
         {
             continue;
         }

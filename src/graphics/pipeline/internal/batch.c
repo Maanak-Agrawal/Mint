@@ -1,4 +1,5 @@
 #include"graphics/pipeline/internal/batch.h"
+#include"data_structures/buffer.h"
 #include<glad/glad.h>
 #include"graphics/log.h"
 
@@ -11,7 +12,6 @@ Batch batch_create(Freelist* heap, void* uniform, Serialize serializer, Set_Unif
     GRAPHICS_ASSERT(linker != NULL, "cannot create batch with a NULL linker");
 
     Batch b = (Batch){
-        .bytes = arr_create_custom(heap, u8, Array_Value, 16),
         .vbo = vbo_create(NULL, 1, GL_DYNAMIC_READ),
         .vao = vao_create(),
         .serializer = serializer,
@@ -23,6 +23,7 @@ Batch batch_create(Freelist* heap, void* uniform, Serialize serializer, Set_Unif
 #endif
     };
 
+    buffer_create(b.bytes, heap);
     linker(&b.vao, &b.vbo);
     GRAPHICS_TRACE("Created batch (VAO %u, VBO %u)", (u64)b.vao.id, (u64)b.vbo.id);
     return b;
@@ -39,7 +40,7 @@ void batch_destroy(Batch* batch)
     GRAPHICS_TRACE("Destroyed batch (VAO %u, VBO %u)", (u64)batch->vao.id, (u64)batch->vbo.id);
     vao_destroy(&batch->vao);
     vbo_destroy(&batch->vbo);
-    array_destroy(batch->bytes);
+    buffer_destroy(batch->bytes);
 }
 
 void batch_reset(Batch* batch)
@@ -50,7 +51,7 @@ void batch_reset(Batch* batch)
         return;
     }
 
-    array_clear(batch->bytes);
+    buffer_clear(batch->bytes);
     batch->instance_count = 0;
 }
 
@@ -59,7 +60,7 @@ void batch_add(Batch* batch, void* instance)
     GRAPHICS_ASSERT(batch != NULL, "Batch is NULL");
     GRAPHICS_ASSERT(instance != NULL, "Instance is NULL");
 
-    batch->serializer(instance, batch->bytes);
+    batch->serializer(instance, &batch->bytes);
     batch->instance_count++;
 
 #ifdef DEBUG
@@ -87,16 +88,16 @@ void batch_upload(Batch* batch, Graphics_Program* program)
     }
 #endif
 
-    GRAPHICS_TRACE("Batch upload %p (instances: %u, bytes: %u)", (void*)batch, batch->instance_count, batch->bytes->length);
+    GRAPHICS_TRACE("Batch upload %p (instances: %u, bytes: %u)", (void*)batch, batch->instance_count, buffer_length(batch->bytes));
 
     vao_bind(&batch->vao);
     vbo_bind(&batch->vbo);
-    u64 size = batch->bytes->length;
+    u64 size = buffer_length(batch->bytes);
     if (!vbo_fits(&batch->vbo, size))
     {
         vbo_orphan(&batch->vbo, size);
     }
-    vbo_replace(&batch->vbo, batch->bytes->data, size);
+    vbo_replace(&batch->vbo, batch->bytes, size);
 
     batch->uniform_setter(batch->uniform, program);
 }
