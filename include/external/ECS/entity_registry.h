@@ -63,7 +63,8 @@ typedef struct
     // Set by config files (in future), for now we are just going to use macro that will register with a default.
     u64 max_components[Component_Count];
 
-    Array* entity_freelist;
+    // MAKE THIS A BUFFER
+    Entity* entity_freelist;
     u64 cur_entity;
 } ECS_Registry;
 
