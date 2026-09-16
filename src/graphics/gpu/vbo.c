@@ -48,7 +48,7 @@ void vbo_orphan(VBO* vbo, const u64 size)
     GRAPHICS_TRACE("VBO %u orphan old_size=%u bytes new_size=%u bytes method=glBufferData", (u64)vbo->id, old_size, size);
 }
 
-void vbo_replace(VBO* vbo, const b8* data, const u64 size)
+void vbo_replace(VBO* vbo, const u8* data, const u64 size)
 {
     u64 previous_capacity = (u64)vbo->size;
     glBindBuffer(GL_ARRAY_BUFFER, vbo->id);

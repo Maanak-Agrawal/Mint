@@ -1,5 +1,6 @@
 #pragma once
 #include "core/types.h"
+#include "core/logger.h"
 #include "allocators/freelist.h"
 #include <string.h>
 #define BUFFER_INITIAL_CAPACITY 8
@@ -42,6 +43,21 @@ typedef struct
             (pointer) = (void*)(_buff + 1); \
         } \
         (pointer)[_buff->length++] = (value); \
+    } while (false)
+
+#define buffer_push_bytes(pointer, bytes, size) \
+    do { \
+        Buffer_Meta* _buff = BUFFER_GET(pointer); \
+        while (_buff->capacity < _buff->length + (size)) \
+        { \
+            u64 _old_cap = _buff->capacity; \
+            u64 _new_cap = _old_cap * 2; \
+            _buff = (Buffer_Meta*)freelist_realloc(_buff->heap, (u8*)_buff, sizeof(Buffer_Meta) + _old_cap * sizeof(*(pointer)), sizeof(Buffer_Meta) + _new_cap * sizeof(*(pointer)), alignof(Buffer_Meta), MINT_ALLOCATION_NONE); \
+            _buff->capacity = _new_cap; \
+            (pointer) = (void*)(_buff + 1); \
+        } \
+        memcpy((u8*)(pointer) + _buff->length, (bytes), (size)); \
+        _buff->length += (size); \
     } while (false)
 
 #define buffer_remove(pointer, index) \
