@@ -2,6 +2,8 @@
 #include "math/geometry/circle.h"
 #include "math/geometry/rectangle.h"
 #include "math/vec3.h"
+#include"data_structures/buffer.h"
+#include "core/logger.h"
 
 Shape2D_Render shape2D_render_create(i32 depth, Shape2D_Type shape_type, void* shape, Vec3 color, f32 rotation)
 {
@@ -28,10 +30,10 @@ Shape2D_Render shape2D_render_create(i32 depth, Shape2D_Type shape_type, void* s
     return s;
 }
 
-void shape2D_serialize(void* instance, Array* bytes)
+void shape2D_serialize(void* instance, u8** bytes)
 {
     Shape2D_Render s = *(Shape2D_Render*)instance;
-    array_push_bytes(bytes, &s.depth, sizeof(i32));
+    buffer_push_bytes(*bytes, &s.depth, sizeof(i32));
     Vec2 center;
     Vec2 size;
     switch (s.type)
@@ -49,8 +51,8 @@ void shape2D_serialize(void* instance, Array* bytes)
             break;
         }
     }
-    array_push_bytes(bytes, &center, sizeof(Vec2));
-    array_push_bytes(bytes, &size, sizeof(Vec2));
-    array_push_bytes(bytes, &s.color, sizeof(Vec3));
-    array_push_bytes(bytes, &s.rotation, sizeof(f32));
+    buffer_push_bytes(*bytes, &center, sizeof(Vec2));
+    buffer_push_bytes(*bytes, &size, sizeof(Vec2));
+    buffer_push_bytes(*bytes, &s.color, sizeof(Vec3));
+    buffer_push_bytes(*bytes, &s.rotation, sizeof(f32));
 }

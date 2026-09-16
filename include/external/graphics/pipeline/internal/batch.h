@@ -8,8 +8,8 @@
 /*
  *  Callback: append one instance into the batch byte array.
  */
-typedef void (*Serialize)(void* instance, Array* bytes);
-#define Serialize_declare(name) (void (name)(void* instance, Array* bytes))
+typedef void (*Serialize)(void* instance, u8** bytes);
+#define Serialize_declare(name) (void (name)(void* instance, u8** bytes))
 
 /*
  *  Callback: apply per-batch uniforms after upload (may be a no-op).
@@ -34,7 +34,7 @@ typedef struct
     Set_Uniforms uniform_setter;
     VBO vbo;
     VAO vao;
-    Array* bytes;
+    u8* bytes;
     void* uniform;
     u64 instance_count;
 

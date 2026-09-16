@@ -14,4 +14,4 @@ typedef struct
 } Line_Render;
 
 Line_Render line_render_create(i32 depth, Vec2 start, Vec2 end, Vec3 color, f32 width);
-void line_serialize(void* instance, Array* bytes);
+void line_serialize(void* instance, u8** bytes);
