@@ -8,7 +8,7 @@
 #include "core/memory.h"
 #include "core/memory_context.h"
 #include "core/types.h"
-#include "data_structures/array.h"
+#include "data_structures/buffer.h"
 #include "ECS/components/transform.h"
 #include "graphics/components/rectangle_drawable.h"
 #include "graphics/components/rectangle_uniform.h"
@@ -42,8 +42,10 @@ void mint_ECS_init(const char* config_path)
 
     registry = (ECS_Registry){
         .cur_entity = 0,
-        .entity_freelist = arr_create_reserve(Entity, Array_Value, 8192)
     };
+    buffer_create(registry.entity_freelist, memory_context.persistent_heap);
+    buffer_reserve(registry.entity_freelist, 8192);
+
     MINT_ECS_REGISTER_COMPONENT_POOL(Transform, 10000);
     MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle, 10000);
     MINT_ECS_REGISTER_COMPONENT_POOL(Rectangle_Drawable, 10000);
@@ -89,9 +91,11 @@ Entity mint_entity()
     {
         return e;
     }
-    if (registry.entity_freelist->length > 0)
+    if (buffer_length(registry.entity_freelist) > 0)
     {
-        array_pop(registry.entity_freelist, &e);
+        u64 index = buffer_length(registry.entity_freelist) - 1;
+        e = registry.entity_freelist[index];
+        buffer_remove(registry.entity_freelist, index);
         return e;
     }
 
@@ -113,7 +117,7 @@ void mint_entity_destroy(Entity entity)
             mint_component_pool_remove(pool, entity);
         }
     }
-    array_push(registry.entity_freelist, &entity);
+    buffer_push(registry.entity_freelist, entity);
 }
 
 void mint_entity_add_component(Entity entity, Mint_Components component_type, u8* component)
