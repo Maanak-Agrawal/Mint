@@ -7,12 +7,15 @@ typedef struct
     // Essentially just a pool allocator in the context of each pool.
     Freelist* allocator;
 
+    // MAKE THIS A BUFFER
     // entitites[Entity] = Index in Dense for Component location (must be multiplied by component size, since dense is a byte array)
     Array* sparse;
 
+    // MAKE THIS A BUFFER
     // a list of entities that this component pool has components stored for.
     Array* entities;
 
+    // MAKE THIS A BUFFER
     // byte array of components
     Array* components;
 } Mint_Component_Pool;
