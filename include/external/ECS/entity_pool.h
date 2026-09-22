@@ -7,21 +7,20 @@ typedef struct
     // Essentially just a pool allocator in the context of each pool.
     Freelist* allocator;
 
-    // MAKE THIS A BUFFER
+    u64 component_size;
+
     // entitites[Entity] = Index in Dense for Component location (must be multiplied by component size, since dense is a byte array)
-    Array* sparse;
+    Entity* sparse;
 
-    // MAKE THIS A BUFFER
     // a list of entities that this component pool has components stored for.
-    Array* entities;
+    u64* entities;
 
-    // MAKE THIS A BUFFER
     // byte array of components
-    Array* components;
+    u8* components;
 } Mint_Component_Pool;
 
-// Here so that views can easily query :)
-#define COMP_POOL_ENTITY_ARR_AT(pool, index) (((Entity*)(pool->entities->data))[index])
+#define COMP_POOL_ENTITY_ARR_AT(pool, index) ((pool)->entities[index])
+
 /*
  *  Creates a component pool that is dedicated to a specific memory layout.
  *  Max Memory consumption will be (component_size + component_alignment) * max_components;
@@ -40,7 +39,7 @@ void mint_component_pool_destroy(Mint_Component_Pool* pool);
  *  Adds an entity to the component pool. Copies in the data; must be accessed via 'get' to have persistent pointer.
  *  No NULL pool guards (for speed)
  */
-void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, const u8* data);
+void mint_component_pool_push(Mint_Component_Pool* pool, Entity entity, u8* data);
 
 /*
  *  Null if no component exists for given entity; void* to the component if it does exist.
