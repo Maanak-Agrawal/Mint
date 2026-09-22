@@ -1,14 +1,9 @@
 #include"ECS/entity_pool.h"
-#include"data_structures/array.h"
+#include "core/memory_context.h"
+#include"data_structures/buffer.h"
 #include"platform/virtual_memory.h"
 #include<string.h>
 #include "ECS/log.h"
-
-#define SPARSE_ARR_AT(pool, entity) (((u64*)(pool->sparse->data))[entity])
-#define COMPONENT_ARR(pool) ((u8*)(pool->components->data))
-#define COMPONENT_ARR_AT(pool, index) ((u8*)(pool->components->data) + (index * pool->components->data_size))
-#define ENTITY_ARR(pool) ((Entity*)(pool->entities->data))
-#define ENTITY_ARR_AT(pool, index) (ENTITY_ARR(pool)[index])
 
 #define INVALID_COMPONENT_INDEX (u64)(-1)
 
@@ -17,14 +12,16 @@ Mint_Component_Pool mint_component_pool_create(const u64 component_size, const u
     const u64 total_reserve = (component_size + component_alignment + sizeof(Entity) + alignof(Entity)) * max_components;
     ECS_INFO("Creating pool with %u bytes allocated.", total_reserve);
     Mint_Component_Pool pool = (Mint_Component_Pool){
-        .allocator = freelist_create(total_reserve, vm_page_size())
+        .allocator = freelist_create(total_reserve, vm_page_size()),
+        .component_size = ALIGN_UP(component_size, component_alignment)
     };
 
     // Allocate sparse on persistent heap because we dont want to steal from component memory
-    pool.sparse = array_create(memory_context.persistent_heap, Array_Value, sizeof(u64), alignof(u64), 1);
+    buffer_create(pool.sparse, memory_context.persistent_heap);
+    buffer_reserve(pool.sparse, 16);
 
-    pool.entities= array_create(pool.allocator, Array_Value, sizeof(Entity), alignof(Entity), 4);
-    pool.components = array_create(pool.allocator, Array_Value, component_size, component_alignment, 4);
+    buffer_create(pool.entities, pool.allocator);
+    buffer_create(pool.components, pool.allocator);
     return pool;
 }
 
@@ -35,71 +32,68 @@ void mint_component_pool_destroy(Mint_Component_Pool* pool)
         return;
     }
     // free all memory:
-    array_destroy(pool->sparse);
-    array_destroy(pool->entities);
-    array_destroy(pool->components);
+    buffer_destroy(pool->sparse);
+    buffer_destroy(pool->components);
+    buffer_destroy(pool->entities);
 
     freelist_destroy(pool->allocator);
 }
 
-void mint_component_pool_push(Mint_Component_Pool* pool, const Entity entity, const u8* data)
+void mint_component_pool_push(Mint_Component_Pool* pool, Entity entity, u8* data)
 {
-    if (entity >= pool->sparse->capacity)
+    if (entity >= buffer_capacity(pool->sparse))
     {
         u64 capacity = (u64)(entity * 1.5) + 1;
-        array_reserve(pool->sparse, capacity);
-        pool->sparse->length = entity + 1;
+        buffer_reserve(pool->sparse, capacity);
     }
 
-    array_push(pool->components, data);
-    array_push(pool->entities, &entity);
+    buffer_push_bytes(pool->components, data, pool->component_size);
+    buffer_push(pool->entities, entity);
 
-    SPARSE_ARR_AT(pool, entity) = pool->components->length - 1;
+    pool->sparse[entity] = buffer_length(pool->entities) - 1;
 }
 
 void* mint_component_pool_get(const Mint_Component_Pool* pool, const Entity entity)
 {
     if (!mint_component_pool_contains(pool, entity))
-    {
-        return NULL;
-    }
+    { return NULL; }
 
-    u64 index = SPARSE_ARR_AT(pool, entity);
-    return COMPONENT_ARR_AT(pool, index);
+    u64 index = pool->sparse[entity];
+    return (pool->components + index * pool->component_size);
 }
 
 b8 mint_component_pool_contains(const Mint_Component_Pool* pool, const Entity entity)
 {
-    return  entity < pool->sparse->capacity &&
-            SPARSE_ARR_AT(pool, entity) < pool->components->length &&
-            ENTITY_ARR_AT(pool, SPARSE_ARR_AT(pool, entity)) == entity;
+    return  entity < buffer_capacity(pool->sparse) &&
+            pool->sparse[entity] < buffer_length(pool->entities) &&
+            pool->entities[pool->sparse[entity]] == entity;
 }
 
 void mint_component_pool_remove(Mint_Component_Pool* pool, Entity entity)
 {
     if (!mint_component_pool_contains(pool, entity))
-    {
-        return;
-    }
+    { return; }
 
     // swap remove :)
-    u64 index = SPARSE_ARR_AT(pool, entity);
-    u64 last_index = pool->entities->length - 1;
+    u64 index = pool->sparse[entity];
+    u64 last_index = buffer_length(pool->entities) - 1;
     if (index != last_index)
     {
-        Entity last_entity = ENTITY_ARR_AT(pool, last_index);
+        Entity last_entity = pool->entities[last_index];
         memcpy(
-            COMPONENT_ARR_AT(pool, index),
-            COMPONENT_ARR_AT(pool, last_index),
-            pool->components->data_size
+            pool->components + index * pool->component_size,
+            pool->components + last_index * pool->component_size,
+            pool->component_size
         );
 
-        ENTITY_ARR_AT(pool, index) = last_entity;
-        SPARSE_ARR_AT(pool, last_entity) = index;
+        pool->entities[index] = last_entity;
+        pool->sparse[last_entity] = index;
     }
 
-    SPARSE_ARR_AT(pool, entity) = INVALID_COMPONENT_INDEX;
-    pool->components->length--;
-    pool->entities->length--;
+    pool->sparse[entity] = INVALID_COMPONENT_INDEX;
+    
+    // Manually maintain length since we removed without using one of the remove macros
+    BUFFER_GET(pool->components)->length--;
+    BUFFER_GET(pool->entities)->length--;
 }
 
