@@ -74,7 +74,6 @@ to start, and Ill figre that side of things out as I add more features.
 Todo:
 - Add Threading in everywhere that would like it (logging, collisions, graphics, etc.)
     - rewrite
-- Rewrite lower level subsystems that use Array, and use Buffers where easy
 
 
 Roadmap:
