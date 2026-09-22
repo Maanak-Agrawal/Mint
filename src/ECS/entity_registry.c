@@ -72,6 +72,7 @@ void mint_ECS_shutdown()
             mint_component_pool_destroy(pool);
         }
     }
+    buffer_destroy(registry.entity_freelist);
 }
 
 void mint_ECS_register_component_pool(Mint_Components component, u64 component_size, u64 component_align, u64 max_components)

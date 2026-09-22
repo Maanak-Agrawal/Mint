@@ -1,6 +1,7 @@
 #include"ECS/view.h"
 #include "ECS/entity.h"
 #include "ECS/log.h"
+#include "data_structures/buffer.h"
 
 Mint_View mint_view_create(Mint_Component_Pool** pools, u64 count)
 {
@@ -15,10 +16,10 @@ Mint_View mint_view_create(Mint_Component_Pool** pools, u64 count)
 void mint_view_index(Mint_View* view)
 {
     u64 index = 0;
-    u64 min_dense = view->pools[0]->components->length;
+    u64 min_dense = buffer_length(view->pools[0]->components);
     for (u64 i = 1; i < view->pool_count; i++)
     {
-        u64 next_dense = view->pools[i]->components->length; 
+        u64 next_dense = buffer_length(view->pools[i]->components); 
         if (next_dense < min_dense)
         {
             ECS_TRACE("View %p is iterating pool with %u entities as opposed to %u", view, next_dense, min_dense);
@@ -33,7 +34,7 @@ void mint_view_index(Mint_View* view)
 
 Entity mint_view_next(Mint_View* view)
 {
-    while (view->cur < view->smallest->entities->length)
+    while (view->cur < buffer_length(view->smallest->entities))
     {
         Entity e = COMP_POOL_ENTITY_ARR_AT(view->smallest, view->cur++);
         b8 valid = true;
