@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <assert.h>
+#include <assert.h>
 
 static_assert(sizeof(CRITICAL_SECTION)    <= sizeof(Mint_Mutex), "CRITICAL_SECTION too large for Mint_Mutex storage");
 static_assert(sizeof(CONDITION_VARIABLE)  <= sizeof(Mint_Cond),  "CONDITION_VARIABLE too large for Mint_Cond storage");
@@ -22,7 +23,7 @@ static DWORD WINAPI thread_trampoline(LPVOID arg)
     Thread_Launch_Data* data = (Thread_Launch_Data*)arg;
     Mint_Thread_Fn fn = data->fn;
     void* user_data = data->user_data;
-    freelist_free(memory_context.persistent_heap, data); // launch data is only needed to smuggle fn/user_data across the pthread_create boundary
+    freelist_free(memory_context.persistent_heap, (u8*)data); // launch data is only needed to smuggle fn/user_data across the pthread_create boundary
     fn(user_data);
     return 0;
 }
@@ -37,8 +38,8 @@ Mint_Thread* thread_create(Mint_Thread_Fn fn, void* user_data)
     t->handle = CreateThread(NULL, 0, thread_trampoline, data, 0, NULL);
     if (t->handle == NULL)
     {
-        freelist_free(memory_context.persistent_heap, data);
-        freelist_free(memory_context.persistent_heap, t);
+        freelist_free(memory_context.persistent_heap, (u8*)data);
+        freelist_free(memory_context.persistent_heap, (u8*)t);
         return NULL;
     }
     return t;
@@ -54,7 +55,7 @@ void thread_destroy(Mint_Thread* t)
 {
     if (t == NULL) { return; }
     CloseHandle(t->handle); // the asymmetry vs. posix: Win32 handles must be explicitly closed
-    freelist_free(memory_context.persistent_heap, t);
+    freelist_free(memory_context.persistent_heap, (u8*)t);
 }
 
 void thread_sleep_ms(u64 ms) { Sleep((DWORD)ms); }
