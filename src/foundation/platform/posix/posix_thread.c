@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <time.h>
 #include <errno.h>
+#include <assert.h>
 
 static_assert(sizeof(pthread_mutex_t) <= sizeof(Mint_Mutex), "pthread_mutex_t too large for Mint_Mutex storage");
 static_assert(sizeof(pthread_cond_t)  <= sizeof(Mint_Cond),  "pthread_cond_t too large for Mint_Cond storage");
@@ -27,7 +28,7 @@ static void* thread_trampoline(void* arg)
     Thread_Launch_Data* data = (Thread_Launch_Data*)arg;
     Mint_Thread_Fn fn = data->fn;
     void* user_data = data->user_data;
-    freelist_free(memory_context.persistent_heap, data); // launch data is only needed to smuggle fn/user_data across the pthread_create boundary
+    freelist_free(memory_context.persistent_heap, (u8*)data); // launch data is only needed to smuggle fn/user_data across the pthread_create boundary
     fn(user_data);
     return NULL;
 }
@@ -41,8 +42,8 @@ Mint_Thread* thread_create(Mint_Thread_Fn fn, void* user_data)
 
     if (pthread_create(&t->handle, NULL, thread_trampoline, data) != 0)
     {
-        freelist_free(memory_context.persistent_heap, data);
-        freelist_free(memory_context.persistent_heap, t);
+        freelist_free(memory_context.persistent_heap, (u8*)data);
+        freelist_free(memory_context.persistent_heap, (u8*)t);
         return NULL;
     }
 
@@ -58,7 +59,7 @@ void thread_join(Mint_Thread* t)
 void thread_destroy(Mint_Thread* t)
 {
     // pthreads reclaims kernal resources upon join
-    freelist_free(memory_context.persistent_heap, t);
+    freelist_free(memory_context.persistent_heap, (u8*)t);
 }
 
 void thread_sleep_ms(u64 ms)
