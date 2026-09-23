@@ -19,10 +19,10 @@ add_subdirectory(include/internal/glfw)
 # -------------------------
 if (APPLE)
     set(PLATFORM_SRC
-        src/foundation/platform/mac/mac_file.c
-        src/foundation/platform/mac/mac_time.c
-        src/foundation/platform/mac/mac_thread.c
-        src/foundation/platform/mac/mac_virtual_memory.c
+        src/foundation/platform/posix/posix_file.c
+        src/foundation/platform/posix/posix_time.c
+        src/foundation/platform/posix/posix_thread.c
+        src/foundation/platform/posix/posix_virtual_memory.c
     )
 
     find_library(COCOA Cocoa REQUIRED)
@@ -42,10 +42,10 @@ elseif (WIN32)
 
 elseif (UNIX)
     set(PLATFORM_SRC
-        src/foundation/platform/linux/linux_file.c
-        src/foundation/platform/linux/linux_time.c
-        src/foundation/platform/linux/linux_thread.c
-        src/foundation/platform/linux/linux_virtual_memory.c
+        src/foundation/platform/posix/posix_file.c
+        src/foundation/platform/posix/posix_time.c
+        src/foundation/platform/posix/posix_thread.c
+        src/foundation/platform/posix/posix_virtual_memory.c
     )
 
 

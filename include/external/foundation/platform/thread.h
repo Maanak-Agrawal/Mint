@@ -1,24 +1,28 @@
 #pragma once
-#include"core/types.h"
-#include<stdalign.h>
-#include<stddef.h>
 
-typedef struct
-{
-    alignas(max_align_t) u8 storage[64];
-} Mint_Thread;
+#include "core/types.h"
 
-typedef void* (*Mint_Thread_Function)(void* data); // data can be an arbitrarily sized struct. we can shove parameters into a struct and pull out paramaeters
+typedef struct Mint_Thread Mint_Thread;   // opaque (implementation differs between Posix and Windows)
 
-Mint_Thread mint_thread_create(Mint_Thread_Function function, void* data);
+typedef struct { u8 opaque[64]; } Mint_Mutex;
+typedef struct { u8 opaque[64]; } Mint_Cond;
 
-void mint_thread_join(Mint_Thread thread);
-void mint_thread_detach(Mint_Thread thread);
+typedef void (*Mint_Thread_Fn)(void* user_data);
 
-void mint_thread_sleep(u64 milliseconds);
-void mint_thread_yield(void);
+Mint_Thread* thread_create(Mint_Thread_Fn fn, void* user_data);
+void         thread_join(Mint_Thread* t);
+void         thread_destroy(Mint_Thread* t);
+void         thread_sleep_ms(u64 ms);
+u64          thread_current_id(void);
 
-Mint_Thread mint_thread_current(void);
-b8 mint_thread_equal(Mint_Thread a, Mint_Thread b);
-void mint_thread_set_name(Mint_Thread thread, const char* name);
-b8 mint_thread_valid(Mint_Thread thread);
+void mutex_init(Mint_Mutex* m);
+void mutex_lock(Mint_Mutex* m);
+void mutex_unlock(Mint_Mutex* m);
+void mutex_destroy(Mint_Mutex* m);
+
+void cond_init(Mint_Cond* c);
+void cond_wait(Mint_Cond* c, Mint_Mutex* m);
+b8   cond_timedwait(Mint_Cond* c, Mint_Mutex* m, u64 timeout_ms); // true if it woke due to timeout
+void cond_signal(Mint_Cond* c);
+void cond_broadcast(Mint_Cond* c);
+void cond_destroy(Mint_Cond* c);
