@@ -12,23 +12,23 @@
 static_assert(sizeof(pthread_mutex_t) <= sizeof(Mint_Mutex), "pthread_mutex_t too large for Mint_Mutex storage");
 static_assert(sizeof(pthread_cond_t)  <= sizeof(Mint_Cond),  "pthread_cond_t too large for Mint_Cond storage");
 
-struct Mint_Thread
-{
-    pthread_t handle;
-};
-
 typedef struct
 {
-    Mint_Thread_Fn fn;
-    void* user_data;
-} Thread_Launch_Data;
+    pthread_t handle;
+    b8 heap_allocated;
+} Thread_Internal;
+
+static_assert(sizeof(Thread_Internal) <= sizeof(Mint_Thread), "Thread_Internal too large for Mint_Thread storage");
 
 static void* thread_trampoline(void* arg)
 {
     Thread_Launch_Data* data = (Thread_Launch_Data*)arg;
     Mint_Thread_Fn fn = data->fn;
     void* user_data = data->user_data;
-    freelist_free(memory_context.persistent_heap, (u8*)data); // launch data is only needed to smuggle fn/user_data across the pthread_create boundary
+    if (data->heap_allocated)
+    {
+        freelist_free(memory_context.persistent_heap, (u8*)data); // launch data is only needed to smuggle fn/user_data across the pthread_create boundary
+    }
     fn(user_data);
     return NULL;
 }
@@ -40,7 +40,9 @@ Mint_Thread* thread_create(Mint_Thread_Fn fn, void* user_data)
     data->fn = fn;
     data->user_data = user_data;
 
-    if (pthread_create(&t->handle, NULL, thread_trampoline, data) != 0)
+    Thread_Internal* internal = (Thread_Internal*)(t);
+    internal->heap_allocated = true;
+    if (pthread_create(&internal->handle, NULL, thread_trampoline, data) != 0)
     {
         freelist_free(memory_context.persistent_heap, (u8*)data);
         freelist_free(memory_context.persistent_heap, (u8*)t);
@@ -50,16 +52,29 @@ Mint_Thread* thread_create(Mint_Thread_Fn fn, void* user_data)
     return t;
 }
 
+void thread_create_into(Mint_Thread* out_thread, Thread_Launch_Data* out_launch, Mint_Thread_Fn fn, void* user_data)
+{
+    out_launch->fn = fn;
+    out_launch->user_data = user_data;
+    Thread_Internal* internal = (Thread_Internal*)(out_thread);
+    internal->heap_allocated = false;
+
+    pthread_create(&internal->handle, NULL, thread_trampoline, out_launch) == 0;
+}
+
 void thread_join(Mint_Thread* t)
 {
     if (t == NULL) { return; }
-    pthread_join(t->handle, NULL);
+    pthread_join(((Thread_Internal*)(t))->handle, NULL);
 }
 
 void thread_destroy(Mint_Thread* t)
 {
     // pthreads reclaims kernal resources upon join
-    freelist_free(memory_context.persistent_heap, (u8*)t);
+    if (((Thread_Internal*)(t))->heap_allocated)
+    {
+        freelist_free(memory_context.persistent_heap, (u8*)t);
+    }
 }
 
 void thread_sleep_ms(u64 ms)
