@@ -8,6 +8,7 @@
 #include"util/to_string.h"
 #include"data_structures/string.h"
 #include<stdarg.h>
+#include "platform/thread.h"
 
 // Helpers for log code
 static void copy_str(char* buffer, u64 offset, String_View sv)
@@ -41,8 +42,10 @@ static Mint_Log_Level log_level_from_str(const char* str)
 // This is FOR NOW just going to be engine only. Wed have a second 'client' version using dynamic arrays
 // because mint cant determine the exact number of channels a file is using. This is safe for client
 // side because we can make the assumption that all subsystems have been initialized properly :)
+// This is tricky because we have a static array for this, i think a build system that finds all the ".log" and sets this number would work in theory. Not too sure how this would work in practice though.
 #define num_log_files 1
 #define default_log_f "data/logs/mint.log"
+#define max_queue_entries 255
 #define max_log_entries 100000
 
 typedef struct
@@ -60,9 +63,32 @@ typedef struct
     u32                 entry_count;
 } Mint_Logger;
 
+typedef struct
+{
+    char memory[KB(20)];
+    u16 memory_size; // how much memory is occupied in memory array
+    Mint_Log_Handle logger;
+} Log_Entry;
+
+typedef struct
+{
+    Log_Entry logs[max_queue_entries];
+    u16 queue_head;
+    Mint_Mutex lock;
+    Mint_Cond is_empty;
+    Mint_Cond is_full;
+    b8 running;
+} Mint_Logging_Queue;
+
 // This file will always be loaded and used for logging. It should be the only engine resource that does not file through the file center.
 static Mint_File_Handle def_log_f;
+// required because bootloading doesnt have access to memory_context resources.
+static Mint_Thread booting_thread;
+static Thread_Launch_Data booting_thread_launch;
+
 static Mint_Logger logs[num_log_files];
+static Mint_Logging_Queue log_queue;
+static Mint_Thread* logger_thread;
 static u32 cur_log_idx;
 static b8 bootloaded;
 static b8 initialized;
@@ -100,9 +126,15 @@ void mint_logger_bootload()
         .entry_head = 0,
         .entry_count = 0,
     };
+
+    mutex_init(&log_queue.lock);
+    cond_init(&log_queue.is_empty);
+    cond_init(&log_queue.is_full);
+    log_queue.running = true;
+    thread_create_into(&booting_thread, &booting_thread_launch, logger_thread_fn, NULL);
+    logger_thread = &booting_thread;
 }
 
-// TODO: Load in the config and set log levels for each channel (and register more channels as needed)
 void mint_logger_init(const char* config)
 {
     initialized = true;
@@ -130,12 +162,21 @@ void mint_logger_init(const char* config)
 
 void mint_logger_shutdown()
 {
+    mutex_lock(&log_queue.lock);
+    log_queue.running = false;
+    // wake the thread so it can see running == false and drain + exit
+    cond_signal(&log_queue.is_empty);
+    mutex_unlock(&log_queue.lock);
+
+    thread_join(logger_thread);
+    thread_destroy(logger_thread);
+    mutex_destroy(&log_queue.lock);
+    cond_destroy(&log_queue.is_empty);
+    cond_destroy(&log_queue.is_full);
+
     initialized = false;
     bootloaded = false;
-    if (def_log_f.valid)
-    {
-        file_close(&def_log_f);
-    }
+    if (def_log_f.valid) { file_close(&def_log_f); }
     cur_log_idx = 0;
 }
 
@@ -286,6 +327,7 @@ void mint_log_set_limit(Mint_Log_Handle log, u64 log_limit)
 }
 
 // Removes the oldest mint_log entry (full call byte range) and leaves the cursor at EOF.
+// refactor so that we will drop everything up until the entry_count <= log_limit, and we do it in 1 write (as opposed to entry_count - log_limit writes, which is usually just 1, but will be a much larger amount with the new batching approach)
 static void mint_log_drop_oldest(Mint_Logger* view)
 {
     if (view->entry_count == 0)
@@ -361,17 +403,8 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
     {
         return;
     }
-
-    if (view->log_limit != 0)
-    {
-        while (view->entry_count >= view->log_limit)
-        {
-            mint_log_drop_oldest(view);
-        }
-    }
-
-    char buffer[KB(20)];
-    char parse_memory[KB(5)];
+    char buffer[(u16)(-1)];
+    char parse_memory[(u16)(-1)];
 
     u64 offset = 0;
 
@@ -493,9 +526,140 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
         fmt++;
     }
 
-    buffer[offset++] = '\n';
-    file_seek(*view->file, 0, FILE_SEEK_END);
-    file_write(*view->file, buffer, offset);
-    mint_log_remember_entry(view, offset);
-    va_end(args);
+    Log_Entry entry = {
+        .logger = log,
+        .memory_size = offset
+    };
+    if (entry.memory_size == 0)
+    {
+        ENGINE_WARNING("mint_log: Attempted to process empty log message.");
+        return;
+    }
+    memcpy(entry.memory, buffer, offset);
+
+    mutex_lock(&log_queue.lock);
+    while (log_queue.queue_head == max_queue_entries)
+    {
+        cond_signal(&log_queue.is_full);
+        cond_wait(&log_queue.is_empty, &log_queue.lock);
+    }
+
+    log_queue.logs[log_queue.queue_head] = entry;
+    log_queue.queue_head++;
+
+    mutex_unlock(&log_queue.lock);
 }
+
+void mint_log_flush()
+{
+    mutex_lock(&log_queue.lock);
+    cond_signal(&log_queue.is_full);
+    mutex_unlock(&log_queue.lock);
+}
+
+void logger_thread_fn(void* user_data)
+{
+    (void)user_data;
+
+    char combined_buffer[num_log_files][KB(20)];
+    u64 buffer_sizes[num_log_files];
+    memset(combined_buffer, 0, sizeof(combined_buffer));
+    memset(buffer_sizes, 0, sizeof(buffer_sizes));
+ 
+    while (true)
+    {
+        mutex_lock(&log_queue.lock);
+        if (!log_queue.running)
+        {
+            mutex_unlock(&log_queue.lock);
+            break;
+        }
+        // wait until log is either full, or ~0.5 seconds:
+        while (log_queue.queue_head == 0 && log_queue.running)
+        {
+            cond_timedwait(&log_queue.is_full, &log_queue.lock, 1000);
+        }
+
+        // read & combine data, and then write.
+        Mint_Logger* cur_logger = NULL;
+        Mint_Log_Handle cur_handle = -1;
+        for (u16 i = 0; i < log_queue.queue_head; i++)
+        {
+            Log_Entry* e = &log_queue.logs[i];
+            if (cur_handle != e->logger)
+            {
+                cur_handle = e->logger;
+                cur_logger = &logs[e->logger];
+            }
+            if (buffer_sizes[cur_handle] + e->memory_size  > KB(20))
+            {
+                file_seek(*cur_logger->file, 0, FILE_SEEK_END);
+                file_write(*cur_logger->file, combined_buffer[cur_handle], buffer_sizes[cur_handle]);
+                buffer_sizes[cur_handle] = 0;
+            }
+
+            memcpy(combined_buffer[cur_handle] + buffer_sizes[cur_handle], e->memory, e->memory_size);
+            buffer_sizes[cur_handle] += e->memory_size;
+
+            cur_logger->entry_bytes[cur_logger->entry_count++] = e->memory_size;
+            cur_logger->logs_written++;
+
+            // clear out the entry:
+            *e = (Log_Entry){0};
+        }
+
+        log_queue.queue_head = 0;
+        cond_signal(&log_queue.is_empty);
+        mutex_unlock(&log_queue.lock);
+        
+        // read from combined buffers and write to the files.
+        for (u64 i = 0; i < num_log_files; i++)
+        {
+            u64 size = buffer_sizes[i];
+            cur_logger = &logs[i];
+            if (cur_logger->entry_count > cur_logger->log_limit)
+            {
+                // truncate (drop log_limit - entry_count bytes. Use accumulating trick from above
+                u64 valid_start = cur_logger->entry_count - cur_logger->log_limit;
+                u64 bytes_ignored = 0;
+                u64 total_bytes = 0;
+
+                // count how many bytes to ignore:
+                for (u64 i = 0; i < cur_logger->entry_count; i++)
+                {
+                    if (i < valid_start)
+                    {
+                        bytes_ignored += cur_logger->entry_bytes[i];
+                    }
+                    total_bytes += cur_logger->entry_bytes[i];
+                }
+
+                // create a buffer big enough for the bytes we want to keep, and move to the start location
+                char bytes[total_bytes - bytes_ignored];
+                file_seek(*cur_logger->file, bytes_ignored, FILE_SEEK_BEGIN);
+                // read the rest of the file in, truncate it, and then write back
+                u64 read_len = total_bytes - bytes_ignored - size;
+                file_read(*cur_logger->file, bytes, read_len);
+                file_truncate(*cur_logger->file, 0);
+                file_write(*cur_logger->file, bytes, read_len);
+
+                memmove(cur_logger->entry_bytes, cur_logger->entry_bytes + valid_start, (cur_logger->entry_count - valid_start) * sizeof(u64));
+                cur_logger->entry_count -= valid_start;
+            }
+
+
+            // write the new data:
+            if (size == 0)
+            {
+                continue;
+            }
+            file_seek(*cur_logger->file, 0, FILE_SEEK_END);
+            file_write(*cur_logger->file, combined_buffer[i], size);
+
+        }
+
+        memset(combined_buffer, 0, sizeof(combined_buffer));
+        memset(buffer_sizes, 0, sizeof(buffer_sizes));
+    }
+}
+

@@ -147,3 +147,11 @@ Mint_Log_Handle mint_log_default();
  *  Does not check file->valid. NULL %c/%s is undefined.
  */
 void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...);
+
+/*
+    Fast-forwards the internal logging queue to instantly write to file.
+    Trades more precise logging (instantaneous) for performance
+*/
+void mint_log_flush();
+
+void logger_thread_fn(void* user_data);
