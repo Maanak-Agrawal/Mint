@@ -162,10 +162,9 @@ void mint_logger_init(const char* config)
 
 void mint_logger_shutdown()
 {
+    mint_log_flush();
     mutex_lock(&log_queue.lock);
     log_queue.running = false;
-    // wake the thread so it can see running == false and drain + exit
-    cond_signal(&log_queue.is_empty);
     mutex_unlock(&log_queue.lock);
 
     thread_join(logger_thread);
@@ -403,8 +402,8 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
     {
         return;
     }
-    char buffer[(u16)(-1)];
-    char parse_memory[(u16)(-1)];
+    char buffer[KB(20)];
+    char parse_memory[KB(5)];
 
     u64 offset = 0;
 
@@ -526,6 +525,8 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
         fmt++;
     }
 
+    buffer[offset++] = '\n';
+
     Log_Entry entry = {
         .logger = log,
         .memory_size = offset
@@ -617,7 +618,7 @@ void logger_thread_fn(void* user_data)
         {
             u64 size = buffer_sizes[i];
             cur_logger = &logs[i];
-            if (cur_logger->entry_count > cur_logger->log_limit)
+            if (cur_logger->log_limit != 0 && cur_logger->entry_count > cur_logger->log_limit)
             {
                 // truncate (drop log_limit - entry_count bytes. Use accumulating trick from above
                 u64 valid_start = cur_logger->entry_count - cur_logger->log_limit;

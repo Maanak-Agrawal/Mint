@@ -1,11 +1,27 @@
 #pragma once
+#include"core/types.h"
+#include<stdalign.h>
 
-#include "core/types.h"
+#if defined(_WIN32)
+    #define WIN32_LEAN_AND_MEAN
+    #include <windows.h>
+    #define MINT_THREAD_ALIGN _Alignas(_Alignof(HANDLE))
+    #define MINT_MUTEX_ALIGN  _Alignas(_Alignof(CRITICAL_SECTION))
+    #define MINT_COND_ALIGN   _Alignas(_Alignof(CONDITION_VARIABLE))
+#elif defined(__unix__) || defined(__APPLE__)
+    #include <pthread.h>
+    #define MINT_THREAD_ALIGN _Alignas(_Alignof(pthread_t))
+    #define MINT_MUTEX_ALIGN  _Alignas(_Alignof(pthread_mutex_t))
+    #define MINT_COND_ALIGN   _Alignas(_Alignof(pthread_cond_t))
+#else
+    #error "Unsupported platform for Mint threading"
+#endif
 
-typedef struct Mint_Thread { u8 opaque[32]; } Mint_Thread;   // opaque (implementation differs between Posix and Windows)
 
-typedef struct { u8 opaque[64]; } Mint_Mutex;
-typedef struct { u8 opaque[64]; } Mint_Cond;
+typedef struct Mint_Thread { MINT_THREAD_ALIGN u8 opaque[32]; } Mint_Thread;   // opaque (implementation differs between Posix and Windows)
+
+typedef struct { MINT_MUTEX_ALIGN u8 opaque[64]; } Mint_Mutex;
+typedef struct { MINT_COND_ALIGN u8 opaque[64]; } Mint_Cond;
 
 typedef void (*Mint_Thread_Fn)(void* user_data);
 
