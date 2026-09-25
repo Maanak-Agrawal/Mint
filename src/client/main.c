@@ -84,6 +84,11 @@ int main()
             mint_set_time_scale(mint_time_scale() == 1.0f ? 1.5f : 1.0f);
         }
 
+        if (input_key_down(MK_LALT))
+        {
+            mint_log_flush();
+        }
+
         if (input_key_pressed(MK_P))
         {
             mint_pause();
