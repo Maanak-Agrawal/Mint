@@ -590,9 +590,9 @@ void logger_thread_fn(void* user_data)
             if (cur_handle != e->logger)
             {
                 cur_handle = e->logger;
-                cur_logger = &logs[e->logger];
+                cur_logger = &logs[cur_handle];
             }
-            if (buffer_sizes[cur_handle] + e->memory_size  > KB(20))
+            if (buffer_sizes[cur_handle] + e->memory_size > KB(20))
             {
                 file_seek(*cur_logger->file, 0, FILE_SEEK_END);
                 file_write(*cur_logger->file, combined_buffer[cur_handle], buffer_sizes[cur_handle]);
@@ -620,7 +620,6 @@ void logger_thread_fn(void* user_data)
             cur_logger = &logs[i];
             if (cur_logger->log_limit != 0 && cur_logger->entry_count > cur_logger->log_limit)
             {
-                // truncate (drop log_limit - entry_count bytes. Use accumulating trick from above
                 u64 valid_start = cur_logger->entry_count - cur_logger->log_limit;
                 u64 bytes_ignored = 0;
                 u64 total_bytes = 0;
@@ -641,8 +640,9 @@ void logger_thread_fn(void* user_data)
                 // read the rest of the file in, truncate it, and then write back
                 u64 read_len = total_bytes - bytes_ignored - size;
                 file_read(*cur_logger->file, bytes, read_len);
-                file_truncate(*cur_logger->file, 0);
+                file_seek(*cur_logger->file, 0, FILE_SEEK_BEGIN);
                 file_write(*cur_logger->file, bytes, read_len);
+                file_truncate(*cur_logger->file, read_len);
 
                 memmove(cur_logger->entry_bytes, cur_logger->entry_bytes + valid_start, (cur_logger->entry_count - valid_start) * sizeof(u64));
                 cur_logger->entry_count -= valid_start;
@@ -656,7 +656,6 @@ void logger_thread_fn(void* user_data)
             }
             file_seek(*cur_logger->file, 0, FILE_SEEK_END);
             file_write(*cur_logger->file, combined_buffer[i], size);
-
         }
 
         memset(combined_buffer, 0, sizeof(combined_buffer));
