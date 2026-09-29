@@ -26,7 +26,6 @@
 #include "ECS/components/rectangle.h"
 #include "ECS/components/circle.h"
 
-#include "ECS/log.h"
 // Main function meant for testing. Main should be client defined.
 int main()
 {
