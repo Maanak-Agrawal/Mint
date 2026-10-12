@@ -1,4 +1,5 @@
 #include"graphics/pipeline/internal/gpu_batch.h"
+#include"graphics/cpu_storage/cpu_batch.h"
 #include<glad/glad.h>
 #include"graphics/log.h"
 
@@ -8,7 +9,7 @@ GPU_Batch gpu_batch_create(Set_Uniforms uniform_setter, VAO_Link linker)
     GRAPHICS_ASSERT(linker != NULL, "cannot create GPU batch with a NULL linker");
 
     GPU_Batch b = (GPU_Batch){
-        .vbo = vbo_create(NULL, 1, GL_DYNAMIC_READ),
+        .vbo = vbo_create(NULL, 1, GL_DYNAMIC_DRAW);
         .vao = vao_create(),
         .uniform_setter = uniform_setter
     };
@@ -18,15 +19,11 @@ GPU_Batch gpu_batch_create(Set_Uniforms uniform_setter, VAO_Link linker)
     return b;
 }
 
-void gpu_batch_destroy(Batch* batch)
+void gpu_batch_destroy(GPU_Batch* batch)
 {
-    if (batch == NULL)
-    {
-        GRAPHICS_WARNING("Attempted to destroy a NULL Batch");
-        return;
-    }
+    GRAPHICS_ASSERT(batch != NULL, "Attempted to destroy a NULL Batch");
+    GRAPHICS_TRACE("Destroyed GPU batch (VAO %u, VBO %u)", (u64)batch->vao.id, (u64)batch->vbo.id);
 
-    GRAPHICS_TRACE("Destroyed batch (VAO %u, VBO %u)", (u64)batch->vao.id, (u64)batch->vbo.id);
     vao_destroy(&batch->vao);
     vbo_destroy(&batch->vbo);
 }
@@ -45,7 +42,7 @@ void gpu_batch_upload(GPU_Batch* gpu_batch, CPU_Batch* cpu_batch, void* uniform,
     }
 #endif
 
-    GRAPHICS_TRACE("Batch upload %p (instances: %u, bytes: %u)", (void*)gpu_batch, cpu_atch->instance_count, buffer_length(cpu_batch->bytes));
+    GRAPHICS_TRACE("GPU Batch upload %p (instances: %u, bytes: %u)", (void*)gpu_batch, cpu_batch->instance_count, buffer_length(cpu_batch->bytes));
 
     vao_bind(&gpu_batch->vao);
     vbo_bind(&gpu_batch->vbo);

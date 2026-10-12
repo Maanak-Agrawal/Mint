@@ -118,7 +118,7 @@ static b8 create_entry(Hashmap* hashmap, void* key, void* value, Entry* out)
             void* copykey = arena_list_alloc(&hashmap->arena, hashmap->key_size, hashmap->key_alignment, MINT_ALLOCATION_ZERO);
             DATASTRUCTURE_ASSERT(copykey != NULL, "Hashmap=%p failed to copy key (%u bytes)", hashmap->key_size);
             void* copyvalue = arena_list_alloc(&hashmap->arena, hashmap->value_size, hashmap->value_alignment, MINT_ALLOCATION_ZERO);
-            DATASTRUCTURE_ASSERT(copykey != NULL, "Hashmap=%p failed to copy value (%u bytes)", hashmap->value_size);
+            DATASTRUCTURE_ASSERT(copyvalue != NULL, "Hashmap=%p failed to copy value (%u bytes)", hashmap->value_size);
 
             memcpy(copykey, key, hashmap->key_size); 
             memcpy(copyvalue, value, hashmap->value_size);
