@@ -1,6 +1,5 @@
 #pragma once
 #include"core/types.h"
-#include"data_structures/array.h"
 #include"graphics/gpu/vao.h"
 #include"graphics/gpu/vbo.h"
 #include"graphics/gpu/graphics_program.h"

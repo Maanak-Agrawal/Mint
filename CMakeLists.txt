@@ -8,6 +8,7 @@ set(CMAKE_C_STANDARD 17)
 add_library(MintConfig INTERFACE)
 
 # i dont actually think this is even used. Maybe in the logger macros? Im not sure, we should move this out into shell builds i think.
+# ^^ this is being used in a few spots (hot reload, batch stuff, etc.)
 target_compile_definitions(MintConfig INTERFACE
     DEBUG
 )
@@ -112,7 +113,7 @@ add_library(MintCore
     src/foundation/file_center/loaders/image.c
     src/foundation/file_center/loaders/shader.c
     src/foundation/file_center/loaders/mesh.c
-    
+
     # 0 clue why this is here, but it is. Ill put timers here as well, just so it is easy to clean up later and makes sense.
     src/foundation/core/frame.c
     src/utils/timer.c
