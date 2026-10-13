@@ -10,17 +10,15 @@
 typedef struct
 {
     Graphics_Program program;
-    VBO mesh_vbo;
-    EBO mesh_ebo;
-    Hashmap batches;
-    Array* batch_list;
-    Freelist* heap;
+    Pipeline_Spec spec;
     Mat3 projection;
-    Vec2 camera_pos;
-    f32 camera_zoom;
+    Camera* camera;
+    VBO mesh_vbo;
+    VBO data_vbo;
+    EBO mesh_ebo;
+    VAO vao;
 } Shape2D_Pipeline;
 
-Shape2D_Pipeline shape2D_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap);
+Shape2D_Pipeline shape2D_pipeline_create(Mat3* projection, Shader* shader, Camera* camera);
 void shape2D_pipeline_destroy(Shape2D_Pipeline* pipeline);
-void shape2D_pipeline_add(Shape2D_Pipeline* pipeline, Shape2D_Render instance, Shape2D_Uniform uniform);
 void shape2D_pipeline_render(Shape2D_Pipeline* pipeline);

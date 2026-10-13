@@ -1,7 +1,8 @@
 #include "graphics/cpu_storage/thread_storage.h"
+#include "graphics/cpu_stroage/batch.h"
+#include "graphics/cpu_storage/registry.h"
 #include "core/memory_context.h"
 #include "data_structures/buffer.h"
-#include "graphics/cpu_storage/registry.h"
 
 static _Thread_local Mint_Graphics_Thread_CPU_Storage* storage= NULL
 // the most recent hashmap that was returned belongs to this pipeline.
@@ -34,7 +35,7 @@ Hashmap* graphics_get_cpu_storage(Pipeline_Spec spec, MMint_Graphics_Thread_CPU_
     {
         // lazy-create hashmap:
         *pipeline_storage = (Pipeline_Storage){
-            .batches = hashmap_create(storage->heap, Hashmap_Owned, spec.key_size, spec.key_align, spec.elem_size, spec.elem_align, spec.uniform_hasher, spec.uniform_equals),
+            .batches = hashmap_create(storage->heap, Hashmap_Owned, spec.key_size, spec.key_align, sizeof(Batch), alignof(Batch), spec.uniform_hasher, spec.uniform_equals),
             .serializefn = spec.serializefn,
             .ready = true
         };
@@ -47,15 +48,15 @@ void cpu_storage_write(Hashmap* pipeline_batches, void* uniform, void* instance)
     GRAPHICS_ASSERT(pipeline_batches != NULL, "Cannot write to NULL pipeline_batches (cpu_storage_write)");
     GRAPHICS_ASSERT(instance != NULL, "Cannot write NULL instance to thread_storage (cpu_storage_write)");
 
-    CPU_Batch* batch = (CPU_Batch*)(hashmap_get(pipeline_batches, uniform));
+    Batch* batch = (Batch*)(hashmap_get(pipeline_batches, uniform));
     if (batch == NULL)
     {
         // lazy-create batch, fix reference
-        CPU_Batch lazy = cpu_batch_create(storage->heap, storage->pipelines[cur_pipeline].serializefn);
+        Batch lazy = cpu_batch_create(storage->heap, storage->pipelines[cur_pipeline].serializefn);
 
         // because its owned, it will go to the memory address and copy into the hashmaps local storage for both key + value
         hashhmap_put(pipeline_batches, uniform, &lazy, NULL);
-        batch = (CPU_Batch*)(hashmap_get(pipeline_batches, uniform));
+        batch = (Batch*)(hashmap_get(pipeline_batches, uniform));
     }
 
     cpu_batch_add(batch, instance);

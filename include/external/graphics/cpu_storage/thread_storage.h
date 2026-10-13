@@ -1,6 +1,6 @@
 #pragma once
 #include "data_structures/hashmap.h"
-#include "graphics/pipeline/internal/pipeline_spec.h"
+#include "graphics/pipeline/pipeline_spec.h"
 
 #ifndef MINT_GRAPHICS_THREAD_CPU_STORAGE_SIZE
 #define MINT_GRAPHICS_THREAD_CPU_STORAGE_SIZE GB(1) / 2
@@ -17,8 +17,8 @@ typedef struct
 typedef struct
 {
     Freelist* heap;
-    // Array keyed by a pipeline_id, leads to a hashmap of Uniform -> CPU_Batch
-    // in the future, we want to really make it some form of CPU_Batch_Key -> CPU_Batch, so that we can hash in data besides the uniform.
+    // Array keyed by a pipeline_id, leads to a hashmap of Uniform -> Batch
+    // in the future, we want to really make it some form of CPU_Batch_Key -> Batch, so that we can hash in data besides the uniform.
     Pipeline_Storage* pipelines;
 } Mint_Graphics_Thread_CPU_Storage;
 

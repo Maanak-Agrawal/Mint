@@ -1,3 +1,10 @@
+/*
+    This abstraction is useless now. Im keeping it here while i finish up the re-wrtie
+    so I have something I can look at while I refactor.
+    Deleting once refactor is done.
+*/
+
+
 #include"graphics/pipeline/internal/gpu_batch.h"
 #include"graphics/cpu_storage/cpu_batch.h"
 #include<glad/glad.h>
