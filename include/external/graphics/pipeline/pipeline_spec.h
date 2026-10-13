@@ -16,19 +16,15 @@ typedef struct
     Serialize serializefn;
     u64 key_size;
     u64 key_align;
-    u64 elem_size;
-    u64 elem_align;
     PipelineID id;
 } Pipeline_Spec;
 
-static inline Pipeline_Spec pipeline_spec_create(Serialize serializefn, u64 key_size, u64 key_align, u64 elem_size, u64 elem_align)
+static inline Pipeline_Spec pipeline_spec_create(Serialize serializefn, u64 key_size, u64 key_align)
 {
     return (Pipeline_Spec){
         .serializefn = serializefn,
         .key_size = key_size,
         .key_align = key_align,
-        .elem_size = elem_size,
-        .elem_align = elem_align,
         .id = __impl_pipeline_id__++;
     };
 }

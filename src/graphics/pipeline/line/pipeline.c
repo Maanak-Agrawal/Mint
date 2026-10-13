@@ -13,9 +13,19 @@
 
 #define LINE2D_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(Vec3) * 1) + (sizeof(f32) * 1))
 
-static void line_batch_link(VAO* vao, VBO* vbo)
+static void pipeline_link_vao(Line_Pipeline* p)
 {
+    VAO* vao = &p->vao;
+    VBO* vbo = &p->mesh_vbo;
     vao_bind(vao);
+    vbo_bind(vbo);
+
+    // Mesh linkage
+    vao_link_attrib(vao, 0, 2, GL_FLOAT, sizeof(f32) * 2, (void*)0);
+    vao_attrib_divisor(vao, 0, 0);
+
+    // instance data linkage:
+    vbo = &p->data_vbo;
     vbo_bind(vbo);
 
     // depth (integer attribute)
@@ -42,47 +52,30 @@ static void line_batch_link(VAO* vao, VBO* vbo)
     vbo_unbind();
 }
 
-static void line_pipeline_link_mesh(Line_Pipeline* pipeline, VAO* vao)
-{
-    vao_bind(vao);
-    vbo_bind(&pipeline->mesh_vbo);
-    vao_link_attrib(vao, 0, 2, GL_FLOAT, sizeof(f32) * 2, (void*)0);
-    vao_attrib_divisor(vao, 0, 0);
-    vao_unbind();
-    vbo_unbind();
-}
-
-Line_Pipeline line_pipeline_create(Mat3 projection, Shader* shader, Freelist* heap)
+Line_Pipeline line_pipeline_create(Mat3 projection, Shader* shader, Camera* camera, Mat3* projection)
 {
     GRAPHICS_ASSERT(shader != NULL, "cannot create line pipeline with a NULL shader");
-    GRAPHICS_ASSERT(heap != NULL, "cannot create line pipeline with a NULL heap");
 
     Line_Pipeline pipeline = (Line_Pipeline){
-        .heap = heap,
+        .spec = pipeline_spec_create(line_serialize, sizeof(Line_Uniform), alignof(Line_Uniform)),
         .projection = projection,
-        .camera_zoom = 1.0f,
-        .camera_pos = vec2(0.0f, 0.0f),
         .program = graphics_program_create(memory_context.scratch_arena, shader),
+        .camera = camera,
         .mesh_vbo = vbo_create(
             (const u8*)(shape2D_mesh.vertices),
             (u32)(shape2D_mesh.vertex_count * 2 * sizeof(f32)),
             GL_STATIC_DRAW
         ),
+        .data_vbo = vbo_create(NULL, 1, GL_DYNAMIC_DRAW),
         .mesh_ebo = ebo_create(
             shape2D_mesh.vertex_indices,
             (u32)(shape2D_mesh.index_count * sizeof(u32)),
             GL_STATIC_DRAW
         ),
-        .batches = hmap_create_heap(
-            Line_Uniform,
-            Batch,
-            Hashmap_Owned,
-            heap,
-            line_uniform_hash,
-            line_uniform_equals
-        ),
-        .batch_list = arr_create_custom(heap, Batch*, Array_Reference, 8)
+        .vao = vao_create()
     };
+
+    pipeline_link_vao(&pipeline);
 
     GRAPHICS_ASSERT(graphics_program_compile(&pipeline.program), "Line Pipeline shader compile/link Failed");
     return pipeline;
@@ -90,74 +83,23 @@ Line_Pipeline line_pipeline_create(Mat3 projection, Shader* shader, Freelist* he
 
 void line_pipeline_destroy(Line_Pipeline* pipeline)
 {
-    if (pipeline == NULL)
-    {
-        GRAPHICS_WARNING("attempted to destroy a NULL line pipeline");
-        return;
-    }
+    GRAPHICS_ASSERT(pipeline != NULL, "attempted to destroy a NULL line pipeline");
 
-    if (pipeline->batch_list != NULL)
-    {
-        for (u64 i = 0; i < pipeline->batch_list->length; i++)
-        {
-            Batch* batch = (Batch*)array_get(pipeline->batch_list, i);
-            if (batch == NULL)
-            {
-                continue;
-            }
-
-            if (batch->uniform != NULL && pipeline->heap != NULL)
-            {
-                freelist_free(pipeline->heap, (b8*)batch->uniform);
-            }
-            batch_destroy(batch);
-        }
-
-        array_destroy(pipeline->batch_list);
-        pipeline->batch_list = NULL;
-    }
-
-    hashmap_destroy(&pipeline->batches);
     vbo_destroy(&pipeline->mesh_vbo);
     ebo_destroy(&pipeline->mesh_ebo);
+    vbo_destroy(&pipeline->data_vbo);
+    vao_destroy(&pipeline->vao);
     graphics_program_destroy(&pipeline->program);
-
 }
 
-void line_pipeline_add(Line_Pipeline* pipeline, Line_Render instance, Line_Uniform uniform)
-{
-    GRAPHICS_ASSERT(pipeline != NULL, "cannot add line instance to a NULL pipeline");
-
-    Batch* batch = (Batch*)(hashmap_get(&pipeline->batches, &uniform));
-    if (batch == NULL)
-    {
-        Line_Uniform* uniform_storage = flallocate(pipeline->heap, Line_Uniform, MINT_ALLOCATION_NONE);
-        if (uniform_storage == NULL)
-        {
-            return;
-        }
-        *uniform_storage = uniform;
-        Batch new_batch = batch_create(
-            pipeline->heap,
-            uniform_storage,
-            line_serialize,
-            line_uniform_set,
-            line_batch_link
-        );
-
-        line_pipeline_link_mesh(pipeline, &new_batch.vao);
-        vao_bind(&new_batch.vao);
-        ebo_bind(&pipeline->mesh_ebo);
-        vao_unbind();
-        hashmap_put(&pipeline->batches, uniform_storage, &new_batch, NULL);
-        batch = (Batch*)hashmap_get(&pipeline->batches, uniform_storage);
-
-        array_push(pipeline->batch_list, batch);
-    }
-
-    batch_add(batch, &instance);
-}
-
+/*
+    This whole function changes completely; I want to upgrade this a lot.
+    Basically, we can combine N CPU buffers into 1 GPU write, and do this
+    using essentially a cross hardware `memcpy`. Then we can issue
+    N draw calls, and swap uniforms everytime.
+    We increase the CPU over-head ever so slightly, but we decrease
+    the number of CPU -> GPU writes drastically, so its very worth it.
+*/
 void line_pipeline_render(Line_Pipeline* pipeline)
 {
     GRAPHICS_ASSERT(pipeline != NULL, "cannot render a NULL line pipeline");
@@ -170,9 +112,9 @@ void line_pipeline_render(Line_Pipeline* pipeline)
         GRAPHICS_ASSERT(graphics_program_relink(program), "Hot-reload shader compile failed");
     }
 
-    graphics_program_set_uniform_mat3(program, "projection", pipeline->projection);
-    graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera_zoom);
-    graphics_program_set_uniform2f(program, "cam_pos", pipeline->camera_pos);
+    graphics_program_set_uniform_mat3(program, "projection", *pipeline->projection);
+    graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera->zoom);
+    graphics_program_set_uniform2f(program, "cam_pos", pipeline->camera->pos);
     for (u64 i = 0; i < pipeline->batch_list->length; i++)
     {
         Batch* batch = (Batch*)(array_get(pipeline->batch_list, i));
