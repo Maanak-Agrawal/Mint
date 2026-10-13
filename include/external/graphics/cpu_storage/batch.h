@@ -24,21 +24,21 @@ typedef struct
 #endif
 
     u8* bytes;
-} CPU_Batch;
+} Batch;
 
-CPU_Batch cpu_batch_create(Freelist* heap, Serialize serializer);
-void cpu_batch_destroy(CPU_Batch* batch);
+Batch batch_create(Freelist* heap, Serialize serializer);
+void batch_destroy(Batch* batch);
 
 // clears persistent heap memory owned by the batch
-void cpu_batch_destroy(CPU_Batch* batch);
+void batch_destroy(Batch* batch);
 
 /*
  *  Clear serialized bytes and instance_count
  */
-void cpu_batch_reset(CPU_Batch* batch);
+void batch_reset(Batch* batch);
 
 /*
  *  Serialize instance into bytes and increment instance_count.
  */
-void cpu_batch_add(CPU_Batch* batch, void* instance);
+void batch_add(Batch* batch, void* instance);
 
