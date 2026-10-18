@@ -467,20 +467,20 @@ Hashmap_Iterator hashmap_iterator(Hashmap* hashmap)
     return (Hashmap_Iterator){ .hashmap = hashmap, .cur = 0 };
 }
 
-void* hashmap_next(Hashmap_Iterator* iterator)
+Key_Value hashmap_next(Hashmap_Iterator* iterator)
 {
     void* out = NULL;
     if (iterator == NULL)
     {
         DATASTRUCTURE_WARNING("hashmap_next called with NULL iterator");
-        return out;
+        return (Key_Value){0};
     }
-    
+
     Hashmap* hashmap = iterator->hashmap;
     while (out == NULL && iterator->cur != hashmap->capacity)
     {
         out = hashmap->entries[iterator->cur++].value;
     }
 
-    return out;
+    return (Key_Value){ .key=hashmap->entries[iterator->cur - 1].key, .value=out };
 }

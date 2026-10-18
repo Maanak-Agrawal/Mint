@@ -53,6 +53,12 @@ typedef struct
     u64 cur;
 } Hashmap_Iterator;
 
+typedef struct
+{
+    void* key;
+    void* value;
+} Key_Value;
+
 /*
  *  Create on memory_context.persistent_heap.
  *  Tkey/Tvalue set sizeof/alignof (owned copy width). For C strings prefer char* + Referenced.
@@ -117,4 +123,4 @@ b8 hashmap_contains_value(Hashmap* hashmap, void* value);
 b8 hashmap_empty(Hashmap* hashmap);
 
 Hashmap_Iterator hashmap_iterator(Hashmap* hashmap);
-void* hashmap_next(Hashmap_Iterator* iterator);
+Key_Value hashmap_next(Hashmap_Iterator* iterator);
