@@ -24,3 +24,24 @@ void mint_graphics_cpu_storage_registry_destroy(Mint_Graphics_CPU_Storage_Regist
     mutex_destroy(&registry->lock);
     buffer_destroy(registry->thread_storage);
 }
+
+Hashmap** mint_graphics_cpu_storage_registry_get_batches(Mint_Graphics_CPU_Storage_Registry* registry, Pipeline_Spec pipeline)
+{
+    Hashmap** buf;
+    buffer_create(buf, memory_context.persistent_heap);
+
+    mutex_lock(&registry->lock);
+    for (u64 i = 0; i < buffer_length(registry->thread_storage); i++)
+    {
+        Mint_Graphics_Thread_CPU_Storage* storage = registry->thread_storage[i];
+        if (buffer_capacity(storage->pipelines) >= pipeline.id)
+        {
+            if (storage->pipelines[pipeline.id].ready)
+            {
+                buffer_push(buf, &storage->pipelines[pipeline.id].batches);
+            }
+        }
+    }
+    mutex_unlock(&registry->lock);
+    return buf;
+}
