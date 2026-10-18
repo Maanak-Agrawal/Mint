@@ -6,3 +6,22 @@ Each pipeline should have a few batches, that don't necessarily have a set state
 When we call any of the "render" functions with instance data and a uniform, it will internally figure out what pipeline it needs to go to (which is incredibly easy), and just hand it off to the pipeline. Internally, theres 1 main goal: Find and put the instance data in the correct cpu-side batch, that represents the correct uniform.
 Doing this is a bit tricky. Fundamentally, we need to make sure that allocations happen in a thread-safe way. We can't have 2 threads realloc/alloc at the same time, and recieve/coalesce into the same block. Theres two routes to fixing this. Making allocators thread-safe is probably a good idea, but thats not exactly what im interested in doing right now. I think that we can have actually another structure within each pipeline called a "queue". This is basically my own form of load-balancer. Each queue will make a free-list, and have its own local cpu-batches. They will all have a freelist, and a hashmap of uniform -> cpu-batch structure. Each "add" call is basically just internally them throwing something into a queue, and then they're processing in the background 24/7 (this sounds like 2 threads though. im not too sure how this would work in practice). Then, we have each pipeline have a few of these, and we have really fast "parallel" processing going on (we can accept n queuries at once, where n is the number of "queues" a pipeline has). I dislike how slow this is though. Essentially, we do that, sync them all up, then wed just transfer into GPU side data, this wouldnt be parallel, and then we render. Boom.
 
+basically, idk whats going on above this text, but the structure is just: 
+N threads call render,
+internally, these N threads each get there own storage where only they have access
+this is read-write access
+we have a registry that watches over these blocks of memory; then, on shut-down, we just free from the registry
+
+for pipelines, after we have actually collected all CPU data, we have 1 VBO for all instance data.
+we want to compress everything into 1 write, its hard, but possible.
+Essentially, we have 2 arrays, one array is a list of instance counts, the other is a list of uniform data things.
+we go through all the CPU storages, get pipeline's data, then we form these arrays. We also sum up how many bytes there are. (we store the total # of instances, multiply by stride once at the end).
+we also need an array that can point into the byte arrays each cpu batch is storing
+after the arrays are formed, we just say "hey, vbo, if i need more memory, get memory. dont stall." then we write each byte storage for the CPU (no draw calls in between).
+
+now the goal is quite simple, but of course, one of the OS's is a pain in the ass (surprisingly not Windows).
+we want to write to the GPU, and say "yo, this draw call starts N bytes after the first byte in the buffer; go to instance N, and render Y bytes"
+
+mac is slower, but net is still faster than the current.
+sadly, the function for that is opengl 4.1 (or 4.3), so mac doesnt support it. the way im fixing this is simple; basically, each time we render, we have to re-format the VAO (or something like that), so it knows we gotta write a lot later.
+
