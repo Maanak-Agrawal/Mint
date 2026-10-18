@@ -301,11 +301,11 @@ void mint_render()
     graphics.circle_pipeline.camera_zoom = graphics.camera.zoom;
     graphics.circle_pipeline.camera_pos = graphics.camera.pos;
 
-    shape2D_pipeline_render(&graphics.rectangle_pipeline);
     rectangle_system_render(&graphics.rectangle_ecs_system);
-
-    shape2D_pipeline_render(&graphics.circle_pipeline);
     circle_system_render(&graphics.circle_ecs_system);
+
+    shape2D_pipeline_render(&graphics.rectangle_pipeline);
+    shape2D_pipeline_render(&graphics.circle_pipeline);
 
     line_pipeline_render(&graphics.line_pipeline);
     mint_window_swap_buffers(mint_window_main());
