@@ -1,13 +1,3 @@
-/*
-    These currently have 2 VBOs, one for static mesh data, another for
-    instance data.
-    Id like to just combine these into one VBO, and keep the mesh data static.
-    Id just use an offsetted add everytime im pretty sure; though I'm not sure
-    how orphans work with this idea. Might actually be worse than what I have now,
-    since itd be 2 memcpys vs just 1.
- */
-
-
 #pragma once
 #include "graphics/camera.h"
 #include "graphics/pipeline/pipeline_spec.h"
