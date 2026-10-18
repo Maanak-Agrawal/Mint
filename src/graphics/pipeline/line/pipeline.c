@@ -1,13 +1,18 @@
-#include"graphics/pipeline/line/pipeline.h"
-#include"graphics/log.h"
-#include "data_structures/array.h"
-#include"graphics/pipeline/gpu_buffer.h"
-#include "graphics/gpu/ebo.h"
+#include "graphics/pipeline/line/pipeline.h"
+#include "core/memory_context.h"
+#include "data_structures/buffer.h"
+#include "data_structures/hashmap.h"
+#include "graphics/cpu_storage/registry.h"
+#include "graphics/cpu_storage/batch.h"
+#include "graphics/pipeline/gpu_buffer.h"
 #include "graphics/gpu/graphics_program.h"
-#include"graphics/gpu/vao.h"
+#include "graphics/gpu/vao.h"
 #include "graphics/mesh.h"
+#include "graphics/log.h"
+
 #include "graphics/pipeline/line/instance.h"
 #include "graphics/pipeline/line/uniform.h"
+#include <X11/Xresource.h>
 
 #define LINE2D_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(Vec3) * 1) + (sizeof(f32) * 1))
 
@@ -56,7 +61,7 @@ Line_Pipeline line_pipeline_create(Mat3* projection, Shader* shader, Camera* cam
     GRAPHICS_ASSERT(shader != NULL, "cannot create line pipeline with a NULL shader");
 
     Line_Pipeline pipeline = (Line_Pipeline){
-        .spec = pipeline_spec_create(line_serialize, sizeof(Line_Uniform), alignof(Line_Uniform)),
+        .spec = pipeline_spec_create(line_serialize, line_uniform_hash, line_uniform_equals, sizeof(Line_Uniform), alignof(Line_Uniform)),
         .projection = projection,
         .program = graphics_program_create(memory_context.scratch_arena, shader),
         .camera = camera,
@@ -75,7 +80,7 @@ void line_pipeline_destroy(Line_Pipeline* pipeline)
     graphics_program_destroy(&pipeline->program);
 }
 
-void line_pipeline_render(Line_Pipeline* pipeline)
+void line_pipeline_render(Line_Pipeline* pipeline, Mint_Graphics_CPU_Storage_Registry* registry)
 {
     GRAPHICS_ASSERT(pipeline != NULL, "cannot render a NULL line pipeline");
 
@@ -90,31 +95,34 @@ void line_pipeline_render(Line_Pipeline* pipeline)
     graphics_program_set_uniform_mat3(program, "projection", *pipeline->projection);
     graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera->zoom);
     graphics_program_set_uniform2f(program, "cam_pos", pipeline->camera->pos);
-    // dig into the registry, get the hashmap that has our batches in it.
-    //
-
-    for (u64 i = 0; i < pipeline->batch_list->length; i++)
+    // dig into the registry, get an array of hashmaps that we need to process.
+    Hashmap** batches = mint_graphics_cpu_storage_registry_get_batches(registry, pipeline->spec);
+    u64 combined_size = 0;
+    Draw_Data* draw_data;
+    buffer_create(draw_data, memory_context.persistent_heap);
+    for (u64 i = 0; i < buffer_length(batches); i++)
     {
-        Batch* batch = (Batch*)(array_get(pipeline->batch_list, i));
-        if (batch == NULL || batch->instance_count == 0)
+        // get iterator, smash data down into draw_data
+        Hashmap_Iterator it = hashmap_iterator(batches[i]);
+        Key_Value pair = hashmap_next(&it);
+        while (pair.value != NULL && pair.key != NULL)
         {
-            continue;
+            Batch* cpu_b = (Batch*)(pair.value);
+            Draw_Data batch_data = (Draw_Data){
+                .uniform = pair.key,
+                .instance_data = cpu_b->bytes,
+                .instance_count = cpu_b->instance_count
+            };
+            buffer_push(draw_data, batch_data);
+            combined_size += batch_data.instance_count * LINE2D_INSTANCE_STRIDE;
+            pair = hashmap_next(&it);
         }
-
-        batch_upload(batch, &pipeline->program);
-        ebo_bind(&pipeline->mesh_ebo);
-        GRAPHICS_TRACE(
-            "Draw Call VAO: %u VBO: %u EBO: %u Mesh vertex count: %u Instance Count: %u",
-            batch->vao.id,
-            batch->vbo.id,
-            pipeline->mesh_ebo.id,
-            pipeline->mesh_ebo.count,
-            batch->instance_count
-        );
-        glDrawElementsInstanced(GL_TRIANGLES, pipeline->mesh_ebo.count, GL_UNSIGNED_INT, NULL, batch->instance_count);
-        batch_reset(batch);
     }
+    Frame_Draw_Data data = (Frame_Draw_Data){.draws=draw_data, .total_bytes=combined_size};
+    pipeline_gpu_buffer_upload(pipeline->gpu_buffer, data, LINE2D_INSTANCE_STRIDE);
 
+    buffer_destroy(draw_data);
+    buffer_destroy(batches);
     graphics_program_unbind();
 
 }
