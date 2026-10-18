@@ -12,7 +12,7 @@ typedef struct
     u32 index_count;
 } Mesh;
 
-static Mesh shape2D_mesh = (Mesh){
+static const Mesh shape2D_mesh = (Mesh){
     .source = (Mint_File_Handle){.valid=false},
     .dirty = false,
     .vertices = (f32[]){
