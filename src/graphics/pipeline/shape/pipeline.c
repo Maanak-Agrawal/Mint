@@ -1,52 +1,59 @@
-#include"graphics/pipeline/shape/pipeline.h"
-#include"graphics/gpu/vao.h"
-#include"graphics/gpu/ebo.h"
-#include"graphics/pipeline/internal/batch.h"
-#include"graphics/gpu/graphics_program.h"
-#include"graphics/mesh.h"
-#include"core/memory_context.h"
-#include<glad/glad.h>
-#include"graphics/log.h"
+#include "graphics/pipeline/shape/pipeline.h"
+#include "core/memory_context.h"
+#include "data_structures/buffer.h"
+#include "data_structures/hashmap.h"
+#include "graphics/cpu_storage/batch.h"
+#include "graphics/pipeline/gpu_buffer.h"
+#include "graphics/gpu/graphics_program.h"
+#include "graphics/gpu/vao.h"
+#include "graphics/mesh.h"
+#include "graphics/log.h"
+#include "math/vec2.h"
+#include "math/vec3.h"
+#include "graphics/pipeline/shape/instance.h"
+#include "graphics/pipeline/shape/uniform.h"
 
 #define SHAPE2D_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(Vec3) * 1) + (sizeof(f32) * 1))
 
-static void pipeline_link_vao(Shape2D_Pipeline* p)
+void shape2D_pipeline_link_quad_mesh(VAO* vao, u64 instance_count)
 {
-    VAO* vao = &p->vao;
-    VBO* vbo = &p->vbo;
+    (void)(instance_count);
     vao_bind(vao);
-    vbo_bind(vbo);
 
     // Mesh linkage
     vao_link_attrib(vao, 0, 2, GL_FLOAT, sizeof(f32) * 2, (void*)0);
     vao_attrib_divisor(vao, 0, 0);
+}
 
-    // instance data linkage:
-    vbo = &p->data_vbo;
-    vbo_bind(vbo);
+void shape2D_pipeline_link_instance_data(VAO* vao, u64 instance_count)
+{
+    vao_bind(vao);
+    u64 stride = 0;
 
     // depth (integer attribute)
-    vao_link_attrib_i(vao, 1, 1, GL_INT, SHAPE2D_INSTANCE_STRIDE, (void*)0);
+    vao_link_attrib_i(vao, 1, 1, GL_INT, SHAPE2D_INSTANCE_STRIDE, (void*)(stride + instance_count * SHAPE2D_INSTANCE_STRIDE));
     vao_attrib_divisor(vao, 1, 1);
+    stride += sizeof(u32);
 
     // pos 
-    vao_link_attrib(vao, 2, 2, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)sizeof(i32));
+    vao_link_attrib(vao, 2, 2, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(stride + instance_count * SHAPE2D_INSTANCE_STRIDE));
     vao_attrib_divisor(vao, 2, 1);
+    stride += sizeof(Vec2);
 
     // size 
-    vao_link_attrib(vao, 3, 2, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(sizeof(i32) + sizeof(Vec2)));
+    vao_link_attrib(vao, 3, 2, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(stride + instance_count * SHAPE2D_INSTANCE_STRIDE));
     vao_attrib_divisor(vao, 3, 1);
+    stride += sizeof(Vec2);
 
     // color
-    vao_link_attrib(vao, 4, 3, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2)));
+    vao_link_attrib(vao, 4, 3, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(stride + instance_count * SHAPE2D_INSTANCE_STRIDE));
     vao_attrib_divisor(vao, 4, 1);
+    stride += sizeof(Vec3);
 
     // rotation
-    vao_link_attrib(vao, 5, 1, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(Vec3))));
+    vao_link_attrib(vao, 5, 1, GL_FLOAT, SHAPE2D_INSTANCE_STRIDE, (void*)(stride + instance_count * SHAPE2D_INSTANCE_STRIDE));
     vao_attrib_divisor(vao, 5, 1);
-
-    vao_unbind();
-    vbo_unbind();
+    stride += sizeof(f32);
 }
 
 Shape2D_Pipeline shape2D_pipeline_create(Mat3* projection, Shader* shader, Camera* camera)
@@ -54,27 +61,12 @@ Shape2D_Pipeline shape2D_pipeline_create(Mat3* projection, Shader* shader, Camer
     GRAPHICS_ASSERT(shader != NULL, "Cannot create shape2D_pipeline with NULL shader");
 
     Shape2D_Pipeline pipeline = (Shape2D_Pipeline){
-        .spec = pipeline_spec_create(shape2D_serialize, sizeof(Shape2D_Uniform), alignof(Shape2D_Uniform)),
+        .spec = pipeline_spec_create(shape2D_serialize, shape2D_uniform_hash, shape2D_uniform_equals, sizeof(Shape2D_Uniform), alignof(Shape2D_Uniform)),
         .projection = projection,
-        .camera_zoom = 1.0f,
-        .camera_pos = (Vec2){0.0f, 0.0f},
         .program = graphics_program_create(memory_context.scratch_arena, shader),
         .camera = camera,
-        .mesh_vbo = vbo_create(
-            (const u8*)shape2D_mesh.vertices,
-            (u32)(shape2D_mesh.vertex_count * 2 * sizeof(f32)),
-            GL_STATIC_DRAW
-        ),
-        .data_vbo = vbo_create(NULL, 1, GL_DYNAMIC_DRAW),
-        .mesh_ebo = ebo_create(
-            shape2D_mesh.vertex_indices,
-            (u32)(shape2D_mesh.index_count * sizeof(u32)),
-            GL_STATIC_DRAW
-        ),
-        .data_vbo = vbo_create()
+        .gpu_buffer = pipeline_gpu_buffer_create(shape2D_mesh, shape2D_uniform_set, shape2D_pipeline_link_quad_mesh, shape2D_pipeline_link_instance_data)
     };
-
-    pipeline_link_vao(&pipeline);
 
     GRAPHICS_ASSERT(graphics_program_compile(&pipeline.program), "Shape2D Pipeline shader compile/link Failed");
     return pipeline;
@@ -84,15 +76,11 @@ void shape2D_pipeline_destroy(Shape2D_Pipeline* pipeline)
 {
     GRAPHICS_ASSERT(pipeline != NULL, "Cannot destroy a NULL Shape2D_Pipeline");
 
-    vbo_destroy(&pipeline->mesh_vbo);
-    vbo_destroy(&pipeline->data_vbo);
-    ebo_destroy(&pipeline->mesh_ebo);
-    vao_destroy(&pipeline->vao);
+    pipeline_gpu_buffer_destroy(pipeline->gpu_buffer);
     graphics_program_destroy(&pipeline->program);
 }
 
-// See L95 of line/pipeline.c (same idea here, dont want to leave a double comment)
-void shape2D_pipeline_render(Shape2D_Pipeline* pipeline)
+void shape2D_pipeline_render(Shape2D_Pipeline* pipeline, Mint_Graphics_CPU_Storage_Registry* registry)
 {
     GRAPHICS_ASSERT(pipeline != NULL, "Attempted to render a NULL Shape2D_Pipeline");
 
@@ -107,27 +95,33 @@ void shape2D_pipeline_render(Shape2D_Pipeline* pipeline)
     graphics_program_set_uniform_mat3(program, "projection", *pipeline->projection);
     graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera->zoom);
     graphics_program_set_uniform2f(program, "cam_pos", pipeline->camera->pos);
-    for (u64 i = 0; i < pipeline->batch_list->length; i++)
+
+    Hashmap** batches = mint_graphics_cpu_storage_registry_get_batches(registry, pipeline->spec);
+    u64 combined_size = 0;
+    Draw_Data* draw_data;
+    buffer_create(draw_data, memory_context.persistent_heap);
+    for (u64 i = 0; i < buffer_length(batches); i++)
     {
-        Batch* batch = (Batch*)(array_get(pipeline->batch_list, i));
-        if (batch == NULL || batch->instance_count == 0)
+        // get iterator, smash data down into draw_data
+        Hashmap_Iterator it = hashmap_iterator(batches[i]);
+        Key_Value pair = hashmap_next(&it);
+        while (pair.value != NULL && pair.key != NULL)
         {
-            continue;
+            Batch* cpu_b = (Batch*)(pair.value);
+            Draw_Data batch_data = (Draw_Data){
+                .uniform = pair.key,
+                .instance_data = cpu_b->bytes,
+                .instance_count = cpu_b->instance_count
+            };
+            buffer_push(draw_data, batch_data);
+            combined_size += batch_data.instance_count * SHAPE2D_INSTANCE_STRIDE;
+            pair = hashmap_next(&it);
         }
-
-        batch_upload(batch, &pipeline->program);
-        ebo_bind(&pipeline->mesh_ebo);
-        GRAPHICS_TRACE(
-            "Draw Call VAO: %u VBO: %u EBO: %u Mesh vertex count: %u Instance Count: %u",
-            batch->vao.id,
-            batch->vbo.id,
-            pipeline->mesh_ebo.id,
-            pipeline->mesh_ebo.count,
-            batch->instance_count
-        );
-        glDrawElementsInstanced(GL_TRIANGLES, pipeline->mesh_ebo.count, GL_UNSIGNED_INT, NULL, batch->instance_count);
-        batch_reset(batch);
     }
+    Frame_Draw_Data data = (Frame_Draw_Data){.draws=draw_data, .total_bytes=combined_size};
+    pipeline_gpu_buffer_upload(pipeline->gpu_buffer, data, SHAPE2D_INSTANCE_STRIDE);
 
+    buffer_destroy(draw_data);
+    buffer_destroy(batches);
     graphics_program_unbind();
 }

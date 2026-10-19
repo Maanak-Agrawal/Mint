@@ -2,17 +2,16 @@
 #include "core/memory_context.h"
 #include "data_structures/buffer.h"
 #include "data_structures/hashmap.h"
-#include "graphics/cpu_storage/registry.h"
 #include "graphics/cpu_storage/batch.h"
 #include "graphics/pipeline/gpu_buffer.h"
 #include "graphics/gpu/graphics_program.h"
 #include "graphics/gpu/vao.h"
 #include "graphics/mesh.h"
 #include "graphics/log.h"
-
+#include "math/vec2.h"
+#include "math/vec3.h"
 #include "graphics/pipeline/line/instance.h"
 #include "graphics/pipeline/line/uniform.h"
-#include <X11/Xresource.h>
 
 #define LINE2D_INSTANCE_STRIDE (sizeof(i32) + (sizeof(Vec2) * 2) + (sizeof(Vec3) * 1) + (sizeof(f32) * 1))
 
@@ -27,6 +26,7 @@ void line_pipeline_link_quad_mesh(VAO* vao, u64 instance_count)
 
 void line_pipeline_link_instance_data(VAO* vao, u64 instance_count)
 {
+    vao_bind(vao);
     u64 stride = 0;
     // depth (integer attribute)
     vao_link_attrib_i(vao, 1, 1, GL_INT, LINE2D_INSTANCE_STRIDE, (void*)((stride) + instance_count * LINE2D_INSTANCE_STRIDE));
