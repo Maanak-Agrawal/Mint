@@ -1,23 +1,24 @@
-#include"graphics/graphics.h"
+#include "graphics/graphics.h"
 #include "core/logger.h"
+#include "data_structures/string.h"
 #include "file_center/config.h"
+#include "file_center/hotswap/hotswap.h"
+#include "file_center/file_center.h"
+#include "window/window.h"
+#include "math/constants.h"
+#include "math/mat3.h"
+#include "math/vec2.h"
+#include <glad/glad.h>
 #include "graphics/camera.h"
 #include "graphics/pipeline/line/instance.h"
 #include "graphics/pipeline/line/pipeline.h"
 #include "graphics/pipeline/shape/instance.h"
-#include"window/window.h"
-#include"core/memory_context.h"
-#include "data_structures/string.h"
-#include"file_center/hotswap/hotswap.h"
-#include"file_center/file_center.h"
-#include"math/constants.h"
-#include"math/mat3.h"
-#include"math/vec2.h"
-#include"graphics/log.h"
-#include"graphics/pipeline/shape/pipeline.h"
-#include<glad/glad.h>
+#include "graphics/pipeline/shape/pipeline.h"
 #include "graphics/ecs/rectangle_system.h"
 #include "graphics/ecs/circle_system.h"
+#include "graphics/cpu_storage/registry.h"
+#include "graphics/cpu_storage/thread_storage.h"
+#include "graphics/log.h"
 
 typedef struct 
 {
@@ -25,8 +26,10 @@ typedef struct
     u32 win_height;
     u32 win_width;
     Camera camera;
-
     Mat3 projection_mat;
+
+    Mint_Graphics_CPU_Storage_Registry* storage_registry;
+
     Shape2D_Pipeline rectangle_pipeline;
     Shape2D_Pipeline circle_pipeline;
     Line_Pipeline line_pipeline;
@@ -51,7 +54,7 @@ void mint_graphics_init(const char* config_path)
         {
             mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, config_get_string(config, "log_level").chars);
         }
-    
+
         graphics.camera = camera_create(config_get_vec2(config, "camera_start_pos"), config_get_f32(config, "camera_zoom"));
     }
     else
@@ -68,30 +71,28 @@ void mint_graphics_init(const char* config_path)
     glViewport(0, 0, (GLsizei)graphics.win_width, (GLsizei)graphics.win_height);
     graphics.projection_mat = mat3_ortho((f32)graphics.win_width, (f32)graphics.win_height);
 
+    graphics.storage_registry = mint_graphics_cpu_storage_registry_create();
+    GRAPHICS_ASSERT(graphics.storage_registry != NULL, "could not allocate storage registry on persistent arena");
 
     String_View shape2D_vertex_path = string_view_from_cstr("shape/shape2D.vert");
     String_View rectangle_fragment_path = string_view_from_cstr("shape/rectangle.frag");
-
     Shader* rectangle_shader = shader_load(shape2D_vertex_path.chars, rectangle_fragment_path.chars);
     GRAPHICS_ASSERT(rectangle_shader != NULL, "Failed to load rectangle shaders");
     hotswap_register_shader(&shape2D_vertex_path, &rectangle_fragment_path);
-    graphics.rectangle_pipeline = shape2D_pipeline_create(graphics.projection_mat, rectangle_shader, memory_context.persistent_heap);
-    GRAPHICS_ASSERT(graphics.rectangle_pipeline.heap != NULL, "Failed to create rectangle pipeline");
+    graphics.rectangle_pipeline = shape2D_pipeline_create(&graphics.projection_mat, rectangle_shader, &graphics.camera);
 
     String_View circle_fragment_path = string_view_from_cstr("shape/circle.frag");
-
     Shader* circle_shader = shader_load(shape2D_vertex_path.chars, circle_fragment_path.chars);
     GRAPHICS_ASSERT(circle_shader != NULL, "Failed to load circle shaders");
     hotswap_register_shader(&shape2D_vertex_path, &circle_fragment_path);
-    graphics.circle_pipeline = shape2D_pipeline_create(graphics.projection_mat, circle_shader, memory_context.persistent_heap);
-    GRAPHICS_ASSERT(graphics.circle_pipeline.heap != NULL, "Failed to create circle pipeline");
+    graphics.circle_pipeline = shape2D_pipeline_create(&graphics.projection_mat, circle_shader, &graphics.camera);
 
     String_View line_vertex_path = string_view_from_cstr("line/line.vert");
     String_View line_fragment_path = string_view_from_cstr("line/line.frag");
     Shader* line_shader = shader_load(line_vertex_path.chars, line_fragment_path.chars);
     GRAPHICS_ASSERT(line_shader != NULL, "Failed to load line shaders");
     hotswap_register_shader(&line_vertex_path, &line_fragment_path);
-    graphics.line_pipeline = line_pipeline_create(graphics.projection_mat, line_shader, memory_context.persistent_heap);
+    graphics.line_pipeline = line_pipeline_create(&graphics.projection_mat, line_shader, &graphics.camera);
 
     // ECS system creation:
     graphics.rectangle_ecs_system = rectangle_system_create();
@@ -119,7 +120,11 @@ void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform)
     {
         return;
     }
-    shape2D_pipeline_add(&graphics.rectangle_pipeline, instance, uniform);
+    // add into thread-local storage through registry.
+    cpu_storage_write(
+        graphics_get_cpu_storage(graphics.rectangle_pipeline.spec, graphics.storage_registry),
+        &uniform, &instance
+    );
 }
 
 
@@ -129,7 +134,11 @@ void mint_draw_circle_u(Circle_Render instance, Circle_Uniform uniform)
     {
         return;
     }
-    shape2D_pipeline_add(&graphics.circle_pipeline, instance, uniform);
+    // add into thread-local storage through registry.
+    cpu_storage_write(
+        graphics_get_cpu_storage(graphics.circle_pipeline.spec, graphics.storage_registry),
+        &uniform, &instance
+    );
 }
 
 void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
@@ -138,7 +147,11 @@ void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
     {
         return;
     }
-    line_pipeline_add(&graphics.line_pipeline, instance, uniform);
+    // add into thread-local storage through registry.
+    cpu_storage_write(
+        graphics_get_cpu_storage(graphics.line_pipeline.spec, graphics.storage_registry),
+        &uniform, &instance
+    );
 }
 
 void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_Uniform uniform)
@@ -286,28 +299,19 @@ void mint_render()
         graphics.win_height = window_size.y;
         glViewport(0, 0, (GLsizei)window_size.x, (GLsizei)window_size.y);
         graphics.projection_mat = mat3_ortho((f32)window_size.x, (f32)window_size.y);
-        graphics.rectangle_pipeline.projection = graphics.projection_mat;
-        graphics.circle_pipeline.projection = graphics.projection_mat;
-        graphics.line_pipeline.projection = graphics.projection_mat;
     }
 
     GRAPHICS_TRACE("Beginning frame render...");
     glClearColor(0.08f, 0.08f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    graphics.rectangle_pipeline.camera_zoom = graphics.camera.zoom;
-    graphics.rectangle_pipeline.camera_pos = graphics.camera.pos;
-
-    graphics.circle_pipeline.camera_zoom = graphics.camera.zoom;
-    graphics.circle_pipeline.camera_pos = graphics.camera.pos;
-
     rectangle_system_render(&graphics.rectangle_ecs_system);
     circle_system_render(&graphics.circle_ecs_system);
 
-    shape2D_pipeline_render(&graphics.rectangle_pipeline);
-    shape2D_pipeline_render(&graphics.circle_pipeline);
+    shape2D_pipeline_render(&graphics.rectangle_pipeline, graphics.storage_registry);
+    shape2D_pipeline_render(&graphics.circle_pipeline, graphics.storage_registry);
+    line_pipeline_render(&graphics.line_pipeline, graphics.storage_registry);
 
-    line_pipeline_render(&graphics.line_pipeline);
     mint_window_swap_buffers(mint_window_main());
     GRAPHICS_TRACE("Frame Rendered!");
 }
