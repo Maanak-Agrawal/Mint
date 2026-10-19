@@ -1,14 +1,12 @@
 #include "core/logger.h"
 #include "graphics/gpu/graphics_program.h"
-#include"graphics/pipeline/gpu_buffer.h"
+#include "graphics/pipeline/gpu_buffer.h"
 #include "core/memory.h"
 #include "data_structures/buffer.h"
 #include "graphics/gpu/imut_vbo.h"
 #include "graphics/gpu/vao.h"
 #include "graphics/gpu/ebo.h"
-#include"graphics/log.h"
-#include "math/vec2.h"
-#include "math/vec3.h"
+#include "graphics/log.h"
 
 struct Pipeline_GPU_Buffer
 {
@@ -110,46 +108,13 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
     imut_vbo_flush(&buffer->instance_vbo, pushed_bytes, 0);
 
     vao_bind(&buffer->vao);
-    GLint ebo = 0;
-    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &ebo);
-
-    GRAPHICS_TRACE("Bound EBO: %i", ebo);
-
-    for (GLuint i = 0; i <= 5; i++)
-    {
-        GLint enabled = 0;
-        GLint buffer = 0;
-        GLint divisor = 0;
-
-        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
-        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &buffer);
-        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_DIVISOR, &divisor);
-
-        GRAPHICS_TRACE(
-            "Attrib %u: enabled=%i buffer=%i divisor=%i",
-            i, enabled, buffer, divisor
-        );
-    }
 
     // start rendering data, accumulating the instance count as we go.
     u64 instances_drawn = 0;
     for (u64 i = 0; i < buffer_length(draw_data); i++)
     {
-        GRAPHICS_TRACE("Before draw call");
-
-        GRAPHICS_TRACE(
-            "Drawing: VAO=%u EBO=%u instance_VBO=%u indices=%u instances=%u base_instance=%u",
-            buffer->vao.id,
-            buffer->ebo.id,
-            buffer->instance_vbo.id,
-            buffer->ebo.count,
-            draw_data[i].instance_count,
-            instances_drawn
-        );
-        mint_log_flush();
         glDrawElementsInstancedBaseInstance(GL_TRIANGLES, buffer->ebo.count, GL_UNSIGNED_INT, NULL, draw_data[i].instance_count, instances_drawn);
         instances_drawn += draw_data[i].instance_count;
-        GRAPHICS_TRACE("After draw call");
     }
 
 }

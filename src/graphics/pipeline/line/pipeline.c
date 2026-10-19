@@ -119,11 +119,8 @@ void line_pipeline_render(Line_Pipeline* pipeline, Mint_Graphics_CPU_Storage_Reg
         }
     }
     Frame_Draw_Data data = (Frame_Draw_Data){.draws=draw_data, .total_bytes=combined_size};
-
-    GRAPHICS_DEBUG("line pipeline stuff:");
     pipeline_gpu_buffer_upload(pipeline->gpu_buffer, data, LINE2D_INSTANCE_STRIDE);
-    GRAPHICS_DEBUG("done with line pipeline");
-
+    
     buffer_destroy(draw_data);
     buffer_destroy(batches);
     graphics_program_unbind();
