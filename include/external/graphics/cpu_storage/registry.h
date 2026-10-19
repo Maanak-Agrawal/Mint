@@ -9,3 +9,4 @@ void mint_graphics_cpu_storage_registry_destroy(Mint_Graphics_CPU_Storage_Regist
 
 // Assumes that worker threads arent actively writing into the storage. Jobs should be complete before this is called.
 Hashmap** mint_graphics_cpu_storage_registry_get_batches(Mint_Graphics_CPU_Storage_Registry* registry, Pipeline_Spec pipeline);
+void mint_graphics_cpu_storage_clear(Mint_Graphics_CPU_Storage_Registry* registry);

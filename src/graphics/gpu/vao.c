@@ -7,6 +7,7 @@ VAO vao_create()
     VAO vao = (VAO){0};
     glGenVertexArrays(1, &vao.id);
     GRAPHICS_TRACE("Created VAO %u", (u64)vao.id);
+    glBindVertexArray(vao.id);
     return vao;
 }
 
