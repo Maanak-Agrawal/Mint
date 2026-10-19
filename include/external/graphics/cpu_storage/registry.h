@@ -4,7 +4,7 @@
 typedef struct Mint_Graphics_CPU_Storage_Registry Mint_Graphics_CPU_Storage_Registry;
 
 
-Mint_Graphics_CPU_Storage_Registry mint_graphics_cpu_storage_registry_create();
+Mint_Graphics_CPU_Storage_Registry* mint_graphics_cpu_storage_registry_create();
 void mint_graphics_cpu_storage_registry_destroy(Mint_Graphics_CPU_Storage_Registry* registry);
 
 // Assumes that worker threads arent actively writing into the storage. Jobs should be complete before this is called.

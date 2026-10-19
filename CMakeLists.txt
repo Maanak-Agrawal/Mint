@@ -149,22 +149,38 @@ target_include_directories(MintECS
 
 target_link_libraries(MintECS PUBLIC MintConfig)
 
+set(GRAPHICS_GPU_SOURCE
+    src/graphics/pipeline/internal/normal_gpu_buffer.c
+)
+if (APPLE)
+    set(GRAPHICS_GPU_SOURCE
+        src/graphics/pipeline/internal/apple_gpu_buffer.c
+    )
+endif()
+
 add_library(MintGraphics
     include/internal/glad/glad.c
     src/graphics/gpu/vao.c
-    src/graphics/gpu/vbo.c
+    src/graphics/gpu/mut_vbo.c
+    src/graphics/gpu/imut_vbo.c
     src/graphics/gpu/ebo.c
     src/graphics/gpu/fbo.c
     src/graphics/gpu/texture.c
     src/graphics/gpu/graphics_program.c
 
-    src/graphics/pipeline/internal/batch.c
+    src/graphics/cpu_storage/thread_storage.c
+    src/graphics/cpu_storage/registry.c
+    src/graphics/cpu_storage/batch.c
+
+    ${GRAPHICS_GPU_SOURCE}
     src/graphics/pipeline/image/instance.c
     src/graphics/pipeline/image/pipeline.c
     src/graphics/pipeline/image/uniform.c
+
     src/graphics/pipeline/shape/instance.c
     src/graphics/pipeline/shape/pipeline.c
     src/graphics/pipeline/shape/uniform.c
+
     src/graphics/pipeline/line/instance.c
     src/graphics/pipeline/line/pipeline.c
     src/graphics/pipeline/line/uniform.c

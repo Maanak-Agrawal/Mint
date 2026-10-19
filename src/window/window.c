@@ -76,10 +76,10 @@ Mint_Window mint_window_create(Window_Desc description)
 #if defined(__APPLE__)
     // Apple will crash without these, so dont require them in the specifier:
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-    
-    if (description.major > 3 || (description.major == 3 && description.minor > 3))
+
+    if (description.major > 4 || (description.major == 4 && description.minor > 1))
     {
-        ENGINE_ERROR("Mac OS Deprecated OPENGL. Cannot create window past version 3.3");
+        ENGINE_ERROR("Mac OS Deprecated OPENGL. Cannot create window past version 4.1");
         return -1;
     }
 #endif
