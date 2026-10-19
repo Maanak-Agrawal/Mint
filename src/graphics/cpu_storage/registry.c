@@ -1,14 +1,16 @@
 #include "graphics/cpu_storage/registry.h"
+#include "core/memory.h"
 #include "graphics/cpu_storage/registry_internals.h"
 #include "graphics/cpu_storage/thread_storage.h"
 #include "core/memory_context.h"
 #include "data_structures/buffer.h"
 
-Mint_Graphics_CPU_Storage_Registry mint_graphics_cpu_storage_registry_create()
+Mint_Graphics_CPU_Storage_Registry* mint_graphics_cpu_storage_registry_create()
 {
-    Mint_Graphics_CPU_Storage_Registry registry = (Mint_Graphics_CPU_Storage_Registry){0};
-    mutex_init(&registry.lock);
-    buffer_create(registry.thread_storage, memory_context.persistent_heap);
+    Mint_Graphics_CPU_Storage_Registry* registry;
+    registry = (Mint_Graphics_CPU_Storage_Registry*)(arena_alloc(memory_context.persistent_arena, sizeof(Mint_Graphics_CPU_Storage_Registry), alignof(Mint_Graphics_CPU_Storage_Registry), MINT_ALLOCATION_NONE));
+    mutex_init(&registry->lock);
+    buffer_create(registry->thread_storage, memory_context.persistent_heap);
     return registry;
 }
 

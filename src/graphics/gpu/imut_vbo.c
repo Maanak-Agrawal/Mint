@@ -14,9 +14,11 @@ IMut_VBO imut_vbo_create(const b8* data, const u64 size, const GLbitfield storag
     glBindBuffer(GL_ARRAY_BUFFER, vbo.id);
 
     glBufferStorage(GL_ARRAY_BUFFER, size, data, storage_flags);
-    vbo.mapping = glMapBufferRange(GL_ARRAY_BUFFER, 0, size, mapping_flags);
-
-    GRAPHICS_ASSERT(vbo.mapping != NULL, "glMapBufferRange failed for IMUT VBO %u with mappings %u", vbo->id, mapping_flags);
+    if (mapping_flags)
+    {
+        vbo.mapping = glMapBufferRange(GL_ARRAY_BUFFER, 0, size, mapping_flags);
+        GRAPHICS_ASSERT(vbo.mapping != NULL, "glMapBufferRange failed for IMUT VBO %u with mappings %u", vbo.id, mapping_flags);
+    }
     GRAPHICS_TRACE("Created IMUT VBO %u size=%u bytes mapping=%p", vbo.id, size, vbo.mapping);
     return vbo;
 }

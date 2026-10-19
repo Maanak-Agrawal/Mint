@@ -1,3 +1,4 @@
+#include "graphics/gpu/graphics_program.h"
 #include"graphics/pipeline/gpu_buffer.h"
 #include "core/memory.h"
 #include "data_structures/buffer.h"
@@ -37,7 +38,7 @@ Pipeline_GPU_Buffer* pipeline_gpu_buffer_create(Mesh mesh, Set_Uniforms uniform_
                 0, 0),
         // reserves space for 128 instances, each of which takes 12 bytes. A very small amount, likely will do nothing at all.
         .instance_vbo = imut_vbo_create(NULL, ALIGN_UP(128 * 12, 16),
-            GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT,
+            GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT,
             GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT
         )
     };

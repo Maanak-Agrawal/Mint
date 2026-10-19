@@ -43,8 +43,8 @@ int main()
         .width = 800,
         .height = 800,
         .title = "Mint Demo",
-        .major = 3,
-        .minor = 3,
+        .major = 4,
+        .minor = 4,
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     });
     mint_set_fps(60);
