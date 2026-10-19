@@ -311,6 +311,7 @@ void mint_render()
     shape2D_pipeline_render(&graphics.rectangle_pipeline, graphics.storage_registry);
     shape2D_pipeline_render(&graphics.circle_pipeline, graphics.storage_registry);
     line_pipeline_render(&graphics.line_pipeline, graphics.storage_registry);
+    mint_graphics_cpu_storage_clear(graphics.storage_registry);
 
     mint_window_swap_buffers(mint_window_main());
     GRAPHICS_TRACE("Frame Rendered!");

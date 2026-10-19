@@ -1,5 +1,7 @@
 #include "graphics/cpu_storage/registry.h"
 #include "core/memory.h"
+#include "data_structures/hashmap.h"
+#include "graphics/cpu_storage/batch.h"
 #include "graphics/cpu_storage/registry_internals.h"
 #include "graphics/cpu_storage/thread_storage.h"
 #include "core/memory_context.h"
@@ -46,4 +48,28 @@ Hashmap** mint_graphics_cpu_storage_registry_get_batches(Mint_Graphics_CPU_Stora
     }
     mutex_unlock(&registry->lock);
     return buf;
+}
+
+void mint_graphics_cpu_storage_clear(Mint_Graphics_CPU_Storage_Registry* registry)
+{
+    mutex_lock(&registry->lock);
+    for (u64 i = 0; i < buffer_length(registry->thread_storage); i++)
+    {
+        Mint_Graphics_Thread_CPU_Storage* storage = registry->thread_storage[i];
+        for (u64 j = 0; j < buffer_capacity(storage->pipelines); j++)
+        {
+            if (storage->pipelines[j].ready)
+            {
+                Hashmap_Iterator it = hashmap_iterator(&storage->pipelines[j].batches);
+                Key_Value pair = hashmap_next(&it);
+                while (pair.value)
+                {
+                    batch_reset((Batch*)(pair.value));
+                    pair = hashmap_next(&it);
+                }
+            }
+        }
+    }
+
+    mutex_unlock(&registry->lock);
 }

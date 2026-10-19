@@ -172,6 +172,7 @@ add_library(MintGraphics
     src/graphics/cpu_storage/registry.c
     src/graphics/cpu_storage/batch.c
 
+    src/graphics/pipeline/pipeline_spec.c
     ${GRAPHICS_GPU_SOURCE}
     src/graphics/pipeline/image/instance.c
     src/graphics/pipeline/image/pipeline.c
