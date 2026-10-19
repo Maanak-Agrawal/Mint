@@ -200,7 +200,7 @@ void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
-        "Set uniform %c\n\tLocation: %i\n\tType: i32\n\tValue: %i",
+        "Set uniform %c location=%i type=i32 value=%i",
         uniform, (i64)location, (i64)data
     );
     if (location == -1)
@@ -218,7 +218,7 @@ void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32
 
     GLint location = (GLint)graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
-        "Set uniform %c\n\tLocation: %i\n\tType: f32\n\tValue: %f",
+        "Set uniform %c location=%i type=f32 value=%f",
         uniform, (i64)location, (f64)data
     );
     if (location == -1)

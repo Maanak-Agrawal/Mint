@@ -1,3 +1,4 @@
+#include "core/logger.h"
 #include "graphics/gpu/graphics_program.h"
 #include"graphics/pipeline/gpu_buffer.h"
 #include "core/memory.h"
@@ -6,6 +7,8 @@
 #include "graphics/gpu/vao.h"
 #include "graphics/gpu/ebo.h"
 #include"graphics/log.h"
+#include "math/vec2.h"
+#include "math/vec3.h"
 
 struct Pipeline_GPU_Buffer
 {
@@ -29,15 +32,16 @@ Pipeline_GPU_Buffer* pipeline_gpu_buffer_create(Mesh mesh, Set_Uniforms uniform_
         .uniform_setter = uniform_setter,
         .instance_linker = instance_linker,
         .vao = vao_create(),
-        .ebo = ebo_create(mesh.vertex_indices,
+        b->ebo = ebo_create(mesh.vertex_indices,
                           (u32)(mesh.index_count * sizeof(u32)),
                           GL_STATIC_DRAW
-                          ),
-        .quad_vbo = imut_vbo_create((u8*)(mesh.vertices),
+        ),
+        b->quad_vbo = imut_vbo_create((u8*)(mesh.vertices),
                 (u32)(mesh.vertex_count * sizeof(*mesh.vertices) * 2),
-                0, 0),
+                0, 0
+        ),
         // reserves space for 128 instances, each of which takes 12 bytes. A very small amount, likely will do nothing at all.
-        .instance_vbo = imut_vbo_create(NULL, ALIGN_UP(128 * 12, 16),
+        b->instance_vbo = imut_vbo_create(NULL, ALIGN_UP(128 * 12, 16),
             GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT,
             GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT
         )
@@ -75,7 +79,10 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
 
     if (!imut_vbo_fits(&buffer->instance_vbo, frame.total_bytes))
     {
+        // re-size creates an entirely new VBO, must re-link it.
         imut_vbo_resize(&buffer->instance_vbo, frame.total_bytes * 1.75);
+        imut_vbo_bind(&buffer->instance_vbo);
+        buffer->instance_linker(&buffer->vao, 0);
     }
 
     // so here, we basically just loop through once, accumulate a sum, and upload repeatedly
@@ -84,6 +91,13 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
     u64 size = 0;
     for (u64 i = 0; i < buffer_length(draw_data); i++)
     {
+        GRAPHICS_TRACE(
+            "Draw[%u]: data=%p, instances=%u, bytes=%u",
+            (u64)i,
+            (void*)draw_data[i].instance_data,
+            (u64)draw_data[i].instance_count,
+            (u64)(draw_data[i].instance_count * bytes_per_instance)
+        );
         size = draw_data[i].instance_count * bytes_per_instance;
         imut_vbo_upload(&buffer->instance_vbo, draw_data[i].instance_data, size, pushed_bytes);
         pushed_bytes += size;
@@ -95,12 +109,47 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
     }
     imut_vbo_flush(&buffer->instance_vbo, pushed_bytes, 0);
 
+    vao_bind(&buffer->vao);
+    GLint ebo = 0;
+    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &ebo);
+
+    GRAPHICS_TRACE("Bound EBO: %i", ebo);
+
+    for (GLuint i = 0; i <= 5; i++)
+    {
+        GLint enabled = 0;
+        GLint buffer = 0;
+        GLint divisor = 0;
+
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &buffer);
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_DIVISOR, &divisor);
+
+        GRAPHICS_TRACE(
+            "Attrib %u: enabled=%i buffer=%i divisor=%i",
+            i, enabled, buffer, divisor
+        );
+    }
+
     // start rendering data, accumulating the instance count as we go.
     u64 instances_drawn = 0;
     for (u64 i = 0; i < buffer_length(draw_data); i++)
     {
+        GRAPHICS_TRACE("Before draw call");
+
+        GRAPHICS_TRACE(
+            "Drawing: VAO=%u EBO=%u instance_VBO=%u indices=%u instances=%u base_instance=%u",
+            buffer->vao.id,
+            buffer->ebo.id,
+            buffer->instance_vbo.id,
+            buffer->ebo.count,
+            draw_data[i].instance_count,
+            instances_drawn
+        );
+        mint_log_flush();
         glDrawElementsInstancedBaseInstance(GL_TRIANGLES, buffer->ebo.count, GL_UNSIGNED_INT, NULL, draw_data[i].instance_count, instances_drawn);
         instances_drawn += draw_data[i].instance_count;
+        GRAPHICS_TRACE("After draw call");
     }
 
 }
