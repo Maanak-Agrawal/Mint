@@ -14,6 +14,15 @@ typedef struct
 
 static_assert(sizeof(Thread_Internal) <= sizeof(Mint_Thread), "Thread_Internal too large for Mint_Thread storage");
 
+
+u32 thread_get_logical_processor_count(void)
+{
+    SYSTEM_INFO info;
+    GetSystemInfo(&info);
+
+    return (u32)info.dwNumberOfProcessors;
+}
+
 static DWORD WINAPI thread_trampoline(LPVOID arg)
 {
     Thread_Launch_Data* data = (Thread_Launch_Data*)arg;

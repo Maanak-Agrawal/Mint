@@ -33,7 +33,7 @@ typedef struct
     b8 heap_allocated;
 } Thread_Launch_Data;
 
-
+u32 get_cpu_cores();
 
 Mint_Thread* thread_create(Mint_Thread_Fn fn, void* user_data);
 void         thread_create_into(Mint_Thread* out_thread, Thread_Launch_Data* out_launch, Mint_Thread_Fn fn, void* user_data);
