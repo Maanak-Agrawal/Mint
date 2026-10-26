@@ -114,6 +114,10 @@ add_library(MintCore
     src/foundation/file_center/loaders/shader.c
     src/foundation/file_center/loaders/mesh.c
 
+    # Worker Pool
+    src/foundation/job/job.c
+    src/foundation/job/worker_pool.c
+
     # 0 clue why this is here, but it is. Ill put timers here as well, just so it is easy to clean up later and makes sense.
     src/foundation/core/frame.c
     src/utils/timer.c
