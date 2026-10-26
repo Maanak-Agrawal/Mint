@@ -1,27 +1,27 @@
 #include "core/frame.h"
-#include "utils/timer.h"
-#include "math/constants.h"
-#include "platform/time.h"
 #include "core/logger.h"
 #include "core/memory_context.h"
+#include "job/worker_pool.h"
+#include "platform/time.h"
 #include "file_center/file_center.h"
-#include "graphics/camera.h"
 #include "graphics/graphics.h"
 #include "window/window.h"
 #include "input/input.h"
 #include "physics/ecs/physics.h"
-#include <glad/glad.h>
-#include "math/vec2.h"
+
 #include "ECS/entity.h"
 #include "ECS/entity_registry.h"
+
 #include "graphics/components/rectangle_drawable.h"
 #include "graphics/components/circle_drawable.h"
+
 #include "physics/components/collision.h"
 #include "physics/components/body_type.h"
 #include "physics/components/acceleration.h"
 #include "physics/components/velocity.h"
 #include "physics/components/gravity.h"
 #include "physics/components/collision.h"
+
 #include "ECS/components/transform.h"
 #include "ECS/components/rectangle.h"
 #include "ECS/components/circle.h"
@@ -33,6 +33,7 @@ int main()
     mint_logger_bootload();
     mint_time_init();
     mint_memory_context_init();
+mint_worker_pool_init();
     file_center_init("data/configs/file_center.json");
 
     // Optional mint API.
