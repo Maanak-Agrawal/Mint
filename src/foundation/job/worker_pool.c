@@ -38,7 +38,7 @@ typedef struct
     Mint_Cond jobs_available;
 
     // Static array of worker threads (represented as a buffer internally; though only 1 allocation occurs)
-    Mint_Thread* workers;
+    Mint_Thread** workers;
 
     u64 total_processed_jobs;
     u64 total_processing_jobs;
@@ -123,13 +123,11 @@ void mint_worker_pool_init()
     cond_init(&queue.jobs_available);
     buffer_create(queue.workers, MINT_WORKER_POOL_FREELIST);
 
-    u64 worker_count = get_cpu_cores();
+    u64 worker_count = 4;
     buffer_reserve(queue.workers, worker_count);
     for (u64 i = 0; i < worker_count; i++)
     {
-        Mint_Thread worker;
-        Thread_Launch_Data data;
-        thread_create_into(&worker, &data, worker_func, NULL);
+        Mint_Thread* worker = thread_create(worker_func, NULL);
         buffer_push(queue.workers, worker);
     }
 }
@@ -146,8 +144,8 @@ void mint_worker_pool_shutdown()
     // free all the threads
     for (u64 i = 0; i < buffer_length(queue.workers); i++)
     {
-        thread_join(&queue.workers[i]);
-        thread_destroy(&queue.workers[i]);
+        thread_join(queue.workers[i]);
+        thread_destroy(queue.workers[i]);
     }
     buffer_destroy(queue.workers);
     ENGINE_TRACE("Jobs Processed = %u, freelist_backing=%p", queue.total_processed_jobs, MINT_WORKER_POOL_FREELIST);
