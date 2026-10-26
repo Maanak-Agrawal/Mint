@@ -8,7 +8,7 @@
 #include <time.h>
 #include <errno.h>
 #include <assert.h>
-
+#include <unistd.h>
 static_assert(sizeof(pthread_mutex_t) <= sizeof(Mint_Mutex), "pthread_mutex_t too large for Mint_Mutex storage");
 static_assert(sizeof(pthread_cond_t)  <= sizeof(Mint_Cond),  "pthread_cond_t too large for Mint_Cond storage");
 
@@ -19,6 +19,13 @@ typedef struct
 } Thread_Internal;
 
 static_assert(sizeof(Thread_Internal) <= sizeof(Mint_Thread), "Thread_Internal too large for Mint_Thread storage");
+
+u32 get_cpu_cores()
+{
+    long count = sysconf(_SC_NPROCESSORS_ONLN);
+
+    return count > 0 ? (u32)count : 1;
+}
 
 static void* thread_trampoline(void* arg)
 {
