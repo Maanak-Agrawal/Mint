@@ -26,4 +26,4 @@ typedef struct
 Hashmap* graphics_get_cpu_storage(Pipeline_Spec spec, Mint_Graphics_CPU_Storage_Registry* registry);
 // Breaks if pipeline_batches != the last output of graphics_get_cpu_storage
 // intended usage is to chain the call of `graphics_get_cpu_storage(...)` into this.
-void cpu_storage_write(Hashmap* pipeline_batches, void* uniform, void* instance);
+void cpu_storage_write(PipelineID pipeline, Hashmap* pipeline_batches, void* uniform, void* instance);

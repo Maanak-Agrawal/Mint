@@ -122,6 +122,7 @@ void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform)
     }
     // add into thread-local storage through registry.
     cpu_storage_write(
+        graphics.rectangle_pipeline.spec.id,
         graphics_get_cpu_storage(graphics.rectangle_pipeline.spec, graphics.storage_registry),
         &uniform, &instance
     );
@@ -136,6 +137,7 @@ void mint_draw_circle_u(Circle_Render instance, Circle_Uniform uniform)
     }
     // add into thread-local storage through registry.
     cpu_storage_write(
+        graphics.circle_pipeline.spec.id,
         graphics_get_cpu_storage(graphics.circle_pipeline.spec, graphics.storage_registry),
         &uniform, &instance
     );
@@ -149,6 +151,7 @@ void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
     }
     // add into thread-local storage through registry.
     cpu_storage_write(
+        graphics.line_pipeline.spec.id,
         graphics_get_cpu_storage(graphics.line_pipeline.spec, graphics.storage_registry),
         &uniform, &instance
     );
