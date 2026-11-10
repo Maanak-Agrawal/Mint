@@ -205,8 +205,11 @@ target_include_directories(MintGraphics
     PRIVATE include/internal
 )
 
-target_link_libraries(MintGraphics PUBLIC glfw)
-target_link_libraries(MintGraphics PUBLIC MintConfig)
+target_link_libraries(MintGraphics PUBLIC 
+    glfw
+    MintConfig
+    MintCore
+)
 
 if (APPLE)
     target_link_libraries(MintGraphics PRIVATE ${OPENGL})

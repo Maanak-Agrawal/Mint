@@ -2,6 +2,7 @@
 #define _GNU_SOURCE
 #endif
 
+#include "core/logger.h"
 #include "platform/thread.h"
 #include "core/memory_context.h"
 #include <pthread.h>
