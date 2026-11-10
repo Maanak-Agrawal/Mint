@@ -33,7 +33,7 @@ int main()
     mint_logger_bootload();
     mint_time_init();
     mint_memory_context_init();
-mint_worker_pool_init();
+    mint_worker_pool_init();
     file_center_init("data/configs/file_center.json");
 
     // Optional mint API.
@@ -183,6 +183,7 @@ mint_worker_pool_init();
     mint_window_shutdown();
     mint_ECS_shutdown();
     file_center_shutdown();
+    mint_worker_pool_shutdown();
     mint_memory_context_shutdown();
     mint_logger_shutdown();
     return 0;

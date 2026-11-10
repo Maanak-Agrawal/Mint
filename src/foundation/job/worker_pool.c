@@ -136,6 +136,7 @@ void mint_worker_pool_shutdown()
 {
     mutex_lock(&queue.lock);
     queue.stopping = true;
+    cond_broadcast(&queue.jobs_available);
     mutex_unlock(&queue.lock);
 
     // let all jobs finish before beginning cleanup
@@ -206,9 +207,14 @@ void mint_worker_pool_submit(Mint_Job job, u8 priority)
             else 
             {
                 queue.left_most = new;
+                queue.entries = new;
             }
             cur = new;
         }
+    }
+    if (buffer_length(queue.left_most->jobs) == 0 || cur->priority < queue.left_most->priority)
+    {
+        queue.left_most = cur;
     }
 
     queue.total_available_jobs++;
