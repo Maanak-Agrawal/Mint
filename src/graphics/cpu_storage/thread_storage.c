@@ -15,14 +15,14 @@ Hashmap* graphics_get_cpu_storage(Pipeline_Spec spec, Mint_Graphics_CPU_Storage_
     if (storage == NULL)
     {
         // zero is required or L32 will fail
-        storage = (Mint_Graphics_Thread_CPU_Storage*)(flallocate(memory_context.persistent_heap, Mint_Graphics_Thread_CPU_Storage, MINT_ALLOCATION_ZERO));
+        storage = (Mint_Graphics_Thread_CPU_Storage*)(flallocate(registry->heap, Mint_Graphics_Thread_CPU_Storage, MINT_ALLOCATION_ZERO));
 
         // initialize everything; each thread gets there own backing heap.
         storage->heap = freelist_create(MINT_GRAPHICS_THREAD_CPU_STORAGE_SIZE, vm_page_size());
-        buffer_create(storage->pipelines, storage->heap);
 
         // lock registry, write the new storage into it, unlock registry
         mutex_lock(&registry->lock);
+        buffer_create(storage->pipelines, storage->heap);
         buffer_push(registry->thread_storage, storage);
         mutex_unlock(&registry->lock);
     }

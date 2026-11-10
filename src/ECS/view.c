@@ -61,3 +61,7 @@ Entity mint_view_next(Mint_View* view)
     return (u64)(-1);
 }
 
+u64 mint_view_length(Mint_View* view)
+{
+    return buffer_length(view->smallest->entities);
+}
