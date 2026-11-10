@@ -3,25 +3,23 @@
 #include "graphics/cpu_storage/registry_internals.h"
 #include "graphics/log.h"
 #include "data_structures/buffer.h"
-#include "core/memory_context.h"
 #include "platform/virtual_memory.h"
 
 static _Thread_local Mint_Graphics_Thread_CPU_Storage* storage = NULL;
-// the most recent hashmap that was returned belongs to this pipeline.
-static _Thread_local PipelineID cur_pipeline;
 
 Hashmap* graphics_get_cpu_storage(Pipeline_Spec spec, Mint_Graphics_CPU_Storage_Registry* registry)
 {
     if (storage == NULL)
     {
-        // zero is required or L32 will fail
-        storage = (Mint_Graphics_Thread_CPU_Storage*)(flallocate(registry->heap, Mint_Graphics_Thread_CPU_Storage, MINT_ALLOCATION_ZERO));
-
-        // initialize everything; each thread gets there own backing heap.
-        storage->heap = freelist_create(MINT_GRAPHICS_THREAD_CPU_STORAGE_SIZE, vm_page_size());
+        // each thread gets there own backing heap.
+        Freelist* heap = freelist_create(MINT_GRAPHICS_THREAD_CPU_STORAGE_SIZE, vm_page_size());
 
         // lock registry, write the new storage into it, unlock registry
         mutex_lock(&registry->lock);
+
+        // zero is required or L32 will fail
+        storage = (Mint_Graphics_Thread_CPU_Storage*)(flallocate(registry->heap, Mint_Graphics_Thread_CPU_Storage, MINT_ALLOCATION_ZERO));
+        storage->heap = heap;
         buffer_create(storage->pipelines, storage->heap);
         buffer_push(registry->thread_storage, storage);
         mutex_unlock(&registry->lock);
@@ -31,7 +29,6 @@ Hashmap* graphics_get_cpu_storage(Pipeline_Spec spec, Mint_Graphics_CPU_Storage_
         buffer_reserve(storage->pipelines, spec.id + 1);
     }
 
-    cur_pipeline = spec.id;
     Pipeline_Storage* pipeline_storage = &storage->pipelines[spec.id];
     if (!pipeline_storage->ready)
     {
@@ -45,7 +42,7 @@ Hashmap* graphics_get_cpu_storage(Pipeline_Spec spec, Mint_Graphics_CPU_Storage_
     return &pipeline_storage->batches;
 }
 
-void cpu_storage_write(Hashmap* pipeline_batches, void* uniform, void* instance)
+void cpu_storage_write(PipelineID pipeline, Hashmap* pipeline_batches, void* uniform, void* instance)
 {
     GRAPHICS_ASSERT(pipeline_batches != NULL, "Cannot write to NULL pipeline_batches (cpu_storage_write)");
     GRAPHICS_ASSERT(instance != NULL, "Cannot write NULL instance to thread_storage (cpu_storage_write)");
@@ -54,7 +51,7 @@ void cpu_storage_write(Hashmap* pipeline_batches, void* uniform, void* instance)
     if (batch == NULL)
     {
         // lazy-create batch, fix reference
-        Batch lazy = batch_create(storage->heap, storage->pipelines[cur_pipeline].serializefn);
+        Batch lazy = batch_create(storage->heap, storage->pipelines[pipeline].serializefn);
 
         // because its owned, it will go to the memory address and copy into the hashmaps local storage for both key + value
         hashmap_put(pipeline_batches, uniform, &lazy, NULL);

@@ -25,5 +25,5 @@ typedef struct
  */
 Pipeline_GPU_Buffer* pipeline_gpu_buffer_create(Mesh mesh, Set_Uniforms uniform_setter, VAO_Link quad_linker, VAO_Link instance_linker);
 void pipeline_gpu_buffer_destroy(Pipeline_GPU_Buffer* buffer);
-void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data frame, u8 bytes_per_instance);
+void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data frame, u8 bytes_per_instance, Graphics_Program* program);
 
