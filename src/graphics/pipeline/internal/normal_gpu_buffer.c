@@ -8,6 +8,8 @@
 #include "graphics/gpu/ebo.h"
 #include "graphics/log.h"
 
+#define GPU_BUFFER_REGIONS 3
+
 struct Pipeline_GPU_Buffer
 {
     Set_Uniforms uniform_setter;
@@ -16,6 +18,10 @@ struct Pipeline_GPU_Buffer
     EBO ebo;
     IMut_VBO quad_vbo;
     IMut_VBO instance_vbo; 
+
+    u64 region_capacity;
+    u32 frame;
+    GLsync fences[GPU_BUFFER_REGIONS];
 };
 
 Pipeline_GPU_Buffer* pipeline_gpu_buffer_create(Mesh mesh, Set_Uniforms uniform_setter, VAO_Link quad_linker, VAO_Link instance_linker)
@@ -30,16 +36,15 @@ Pipeline_GPU_Buffer* pipeline_gpu_buffer_create(Mesh mesh, Set_Uniforms uniform_
         .uniform_setter = uniform_setter,
         .instance_linker = instance_linker,
         .vao = vao_create(),
-        b->ebo = ebo_create(mesh.vertex_indices,
+        .ebo = ebo_create(mesh.vertex_indices,
                           (u32)(mesh.index_count * sizeof(u32)),
                           GL_STATIC_DRAW
         ),
-        b->quad_vbo = imut_vbo_create((u8*)(mesh.vertices),
+        .quad_vbo = imut_vbo_create((u8*)(mesh.vertices),
                 (u32)(mesh.vertex_count * sizeof(*mesh.vertices) * 2),
                 0, 0
         ),
-        // reserves space for 128 instances, each of which takes 12 bytes. A very small amount, likely will do nothing at all.
-        b->instance_vbo = imut_vbo_create(NULL, ALIGN_UP(128 * 12, 16),
+        .instance_vbo = imut_vbo_create(NULL, 256,
             GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT,
             GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT
         )
@@ -59,13 +64,17 @@ void pipeline_gpu_buffer_destroy(Pipeline_GPU_Buffer* buffer)
     GRAPHICS_ASSERT(buffer != NULL, "Attempted to destroy a NULL pipeline gpu buffer");
     GRAPHICS_TRACE("Destroyed pipeline GPU buffer ebo=%u vao=%u quad_vbo=%u instance_vbo=%u instance_linker=%p uniform_setter=%p", buffer->ebo.id, buffer->vao.id, buffer->quad_vbo.id, buffer->instance_vbo.id, buffer->instance_linker, buffer->uniform_setter);
 
+    for (u32 i = 0; i < GPU_BUFFER_REGIONS; i++)
+    {
+        if (buffer->fences[i]) glDeleteSync(buffer->fences[i]);
+    }
     vao_destroy(&buffer->vao);
     ebo_destroy(&buffer->ebo);
     imut_vbo_destroy(&buffer->quad_vbo);
     imut_vbo_destroy(&buffer->instance_vbo);
 }
 
-void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data frame, u8 bytes_per_instance)
+void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data frame, u8 bytes_per_instance, Graphics_Program* program)
 {
     GRAPHICS_ASSERT(buffer != NULL, "Attempted to upload data to NULL pipeline buffer");
     GRAPHICS_ASSERT(frame.draws != NULL, "Attempted to upload NULL data to pipeline buffer ebo=%u vao=%u quad_vbo=%u instance_vbo=%u instance_linker=%p uniform_setter=%p", buffer->ebo.id, buffer->vao.id, buffer->quad_vbo.id, buffer->instance_vbo.id, buffer->instance_linker, buffer->uniform_setter);
@@ -74,6 +83,33 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
     {
         return;
     }
+
+    if (frame.total_bytes > buffer->region_capacity)
+    {
+        u64 instances  = ((u64)(frame.total_bytes * 1.75) + bytes_per_instance - 1) / bytes_per_instance;
+        u64 new_region = instances * bytes_per_instance;
+        imut_vbo_resize(&buffer->instance_vbo, new_region * GPU_BUFFER_REGIONS);
+        buffer->region_capacity = new_region;
+        imut_vbo_bind(&buffer->instance_vbo);
+        buffer->instance_linker(&buffer->vao, 0);
+
+        // new buffer, old fences are useless
+        for (u32 i = 0; i < GPU_BUFFER_REGIONS; i++)
+        {
+            if (buffer->fences[i]) { glDeleteSync(buffer->fences[i]); buffer->fences[i] = 0; }
+        }
+    }
+
+    u32 region = buffer->frame++ % GPU_BUFFER_REGIONS;
+    if (buffer->fences[region])
+    {
+        // flush flag ensures the fence command is actually submitted, otherwise a wait can hang
+        glClientWaitSync(buffer->fences[region], GL_SYNC_FLUSH_COMMANDS_BIT, 1000000000ull); // 1s
+        glDeleteSync(buffer->fences[region]);
+        buffer->fences[region] = 0;
+    }
+    u64 region_offset = region * buffer->region_capacity;
+    u64 base_instance = region_offset / bytes_per_instance;
 
     if (!imut_vbo_fits(&buffer->instance_vbo, frame.total_bytes))
     {
@@ -97,7 +133,7 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
             (u64)(draw_data[i].instance_count * bytes_per_instance)
         );
         size = draw_data[i].instance_count * bytes_per_instance;
-        imut_vbo_upload(&buffer->instance_vbo, draw_data[i].instance_data, size, pushed_bytes);
+        imut_vbo_upload(&buffer->instance_vbo, draw_data[i].instance_data, size, region_offset + pushed_bytes);
         pushed_bytes += size;
     }
 
@@ -105,7 +141,7 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
     {
         return;
     }
-    imut_vbo_flush(&buffer->instance_vbo, pushed_bytes, 0);
+    imut_vbo_flush(&buffer->instance_vbo, pushed_bytes, region_offset);
 
     vao_bind(&buffer->vao);
 
@@ -113,8 +149,10 @@ void pipeline_gpu_buffer_upload(Pipeline_GPU_Buffer* buffer, Frame_Draw_Data fra
     u64 instances_drawn = 0;
     for (u64 i = 0; i < buffer_length(draw_data); i++)
     {
-        glDrawElementsInstancedBaseInstance(GL_TRIANGLES, buffer->ebo.count, GL_UNSIGNED_INT, NULL, draw_data[i].instance_count, instances_drawn);
+        buffer->uniform_setter(draw_data[i].uniform, program);
+        glDrawElementsInstancedBaseInstance(GL_TRIANGLES, buffer->ebo.count, GL_UNSIGNED_INT, NULL, draw_data[i].instance_count, base_instance + instances_drawn);
         instances_drawn += draw_data[i].instance_count;
     }
 
+    buffer->fences[region] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
 }

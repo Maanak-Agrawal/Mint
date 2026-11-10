@@ -71,6 +71,7 @@ typedef struct
         } \
     } while (false)
 
+// Zeros out reserved memory (no reason not to)
 #define buffer_reserve(pointer, new_capacity) \
     do { \
         Buffer_Meta* _buff = BUFFER_GET(pointer); \
@@ -78,7 +79,7 @@ typedef struct
         { \
             u64 _old_size = sizeof(Buffer_Meta) + sizeof(*(pointer)) * _buff->capacity; \
             u64 _new_size = sizeof(Buffer_Meta) + sizeof(*(pointer)) * (new_capacity); \
-            _buff = (Buffer_Meta*)freelist_realloc(_buff->heap, (u8*)_buff, _old_size, _new_size, alignof(Buffer_Meta), MINT_ALLOCATION_NONE); \
+            _buff = (Buffer_Meta*)freelist_realloc(_buff->heap, (u8*)_buff, _old_size, _new_size, alignof(Buffer_Meta), MINT_ALLOCATION_ZERO); \
             _buff->capacity = (new_capacity); \
             (pointer) = (void*)(_buff + 1); \
         } \

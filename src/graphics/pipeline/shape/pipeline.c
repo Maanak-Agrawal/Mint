@@ -119,7 +119,7 @@ void shape2D_pipeline_render(Shape2D_Pipeline* pipeline, Mint_Graphics_CPU_Stora
         }
     }
     Frame_Draw_Data data = (Frame_Draw_Data){.draws=draw_data, .total_bytes=combined_size};
-    pipeline_gpu_buffer_upload(pipeline->gpu_buffer, data, SHAPE2D_INSTANCE_STRIDE);
+    pipeline_gpu_buffer_upload(pipeline->gpu_buffer, data, SHAPE2D_INSTANCE_STRIDE, &pipeline->program);
 
     buffer_destroy(draw_data);
     buffer_destroy(batches);
