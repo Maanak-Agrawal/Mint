@@ -1,0 +1,12 @@
+called_from_lib:libglib-2.0.so*
+called_from_lib:libgio-2.0.so*
+called_from_lib:libglycin-2.so*
+called_from_lib:libpangoft2-1.0.so*
+called_from_lib:libfontconfig.so*
+called_from_lib:libpulsecommon*
+called_from_lib:libgobject-2.0.so*
+called_from_lib:libpulse.so*
+called_from_lib:libcanberra.so*
+called_from_lib:libdecor-0.so*
+called_from_lib:libpango-1.0.so*
+mutex:libpangocairo

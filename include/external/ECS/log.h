@@ -10,7 +10,7 @@
 #define ECS_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_DEBUG, __VA_ARGS__))
 #define ECS_INFO(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_INFO, __VA_ARGS__))
 #define ECS_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_WARN, __VA_ARGS__))
-#define ECS_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_ERROR, __VA_ARGS__))
+#define ECS_ERROR(...) do { mint_log(mint_log_default(), MINT_LOG_ECS, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
 
 /*
  *  Log ERROR and abort() if expression is false.

@@ -1,4 +1,6 @@
 #include"ECS/entity_pool.h"
+#include "ECS/entity.h"
+#include "allocators/freelist.h"
 #include "core/memory_context.h"
 #include"data_structures/buffer.h"
 #include"platform/virtual_memory.h"
@@ -9,7 +11,10 @@
 
 Mint_Component_Pool mint_component_pool_create(const u64 component_size, const u64 component_alignment, const u64 max_components)
 {
-    const u64 total_reserve = (component_size + component_alignment + sizeof(Entity) + alignof(Entity)) * max_components;
+    const u64 comp_size = ALIGN_UP(component_size, component_alignment);
+    const u64 entity_size = ALIGN_UP(sizeof(Entity), alignof(Entity));
+
+    const u64 total_reserve = (comp_size + entity_size + freelist_block_size() + buffer_header_size()) * max_components;
     ECS_INFO("Creating pool with %u bytes allocated.", total_reserve);
     Mint_Component_Pool pool = (Mint_Component_Pool){
         .allocator = freelist_create(total_reserve, vm_page_size()),
@@ -22,6 +27,8 @@ Mint_Component_Pool mint_component_pool_create(const u64 component_size, const u
 
     buffer_create(pool.entities, pool.allocator);
     buffer_create(pool.components, pool.allocator);
+    buffer_reserve(pool.entities,   max_components);
+    buffer_reserve(pool.components, max_components);
     return pool;
 }
 
@@ -41,6 +48,7 @@ void mint_component_pool_destroy(Mint_Component_Pool* pool)
 
 void mint_component_pool_push(Mint_Component_Pool* pool, Entity entity, u8* data)
 {
+    ECS_ASSERT(buffer_length(pool->entities) != buffer_capacity(pool->entities), "Component pool out of space.");
     if (entity >= buffer_capacity(pool->sparse))
     {
         u64 capacity = (u64)(entity * 1.5) + 1;

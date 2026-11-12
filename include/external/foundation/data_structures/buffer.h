@@ -1,6 +1,5 @@
 #pragma once
 #include "core/types.h"
-#include "core/logger.h"
 #include "allocators/freelist.h"
 #include <string.h>
 #define BUFFER_INITIAL_CAPACITY 8
@@ -21,6 +20,8 @@ typedef struct
 } Buffer_Meta;
 
 #define BUFFER_GET(b) (((Buffer_Meta*)(b)) - 1)
+
+#define buffer_header_size() (ALIGN_UP(sizeof(u64), alignof(u64)) * 2 + ALIGN_UP(sizeof(Freelist*), alignof(Freelist*)))
 
 #define buffer_create(pointer, allocator) \
     do { \
