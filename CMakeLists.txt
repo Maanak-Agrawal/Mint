@@ -16,6 +16,13 @@ target_compile_definitions(MintConfig INTERFACE
 add_subdirectory(include/internal/glfw)
 
 # -------------------------
+# Optional: ThreadSanitizer
+# run via: TSAN_OPTIONS="log_path=$PWD/tsan.log suppressions=$PWD/tsan.supp" mint debug
+# -------------------------
+# add_compile_options(-fsanitize=thread -g -O1)
+# add_link_options(-fsanitize=thread)
+
+# -------------------------
 # Platform
 # -------------------------
 if (APPLE)

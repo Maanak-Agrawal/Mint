@@ -326,3 +326,7 @@ void freelist_reset(Freelist* freelist)
     );
 }
 
+u64 freelist_block_size()
+{
+    return ALIGN_UP(sizeof(Free_Block), alignof(Free_Block));
+}

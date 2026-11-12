@@ -56,6 +56,8 @@ void freelist_free(Freelist* freelist, b8* mem);
  */
 void freelist_reset(Freelist* freelist);
 
+u64 freelist_block_size();
+
 /*
  *  Generic_Allocator adapters: cast ctx to Freelist*.
  */

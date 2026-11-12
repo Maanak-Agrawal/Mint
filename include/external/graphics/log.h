@@ -10,7 +10,7 @@
 #define GRAPHICS_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_DEBUG, __VA_ARGS__))
 #define GRAPHICS_INFO(...) (mint_log(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_INFO, __VA_ARGS__))
 #define GRAPHICS_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_WARN, __VA_ARGS__))
-#define GRAPHICS_ERROR(...) (mint_log(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_ERROR, __VA_ARGS__))
+#define GRAPHICS_ERROR(...) do { mint_log(mint_log_default(), MINT_LOG_GRAPHICS, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
 
 /*
  *  Log ERROR and abort() if expression is false.

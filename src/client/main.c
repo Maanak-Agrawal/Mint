@@ -65,7 +65,7 @@ int main()
     MINT_ADD_COMPONENT(player, Velocity);
     MINT_ADD_COMPONENT(player, Acceleration);
     MINT_ADD_COMPONENT(player, Gravity, 0.0);
-    MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
+//    MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
 
     b8 running = true;
     while (running)

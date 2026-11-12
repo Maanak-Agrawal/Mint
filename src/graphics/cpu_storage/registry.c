@@ -12,7 +12,7 @@
 Mint_Graphics_CPU_Storage_Registry* mint_graphics_cpu_storage_registry_create()
 {
     Mint_Graphics_CPU_Storage_Registry* registry;
-    registry = (Mint_Graphics_CPU_Storage_Registry*)(arena_alloc(memory_context.persistent_arena, sizeof(Mint_Graphics_CPU_Storage_Registry), alignof(Mint_Graphics_CPU_Storage_Registry), MINT_ALLOCATION_NONE));
+    registry = (Mint_Graphics_CPU_Storage_Registry*)(arena_alloc(memory_context.persistent_arena, sizeof(Mint_Graphics_CPU_Storage_Registry), alignof(Mint_Graphics_CPU_Storage_Registry), MINT_ALLOCATION_ZERO));
     registry->heap = freelist_create(GB(4), vm_page_size());
     mutex_init(&registry->lock);
     buffer_create(registry->thread_storage, registry->heap);
@@ -68,7 +68,11 @@ void mint_graphics_cpu_storage_clear(Mint_Graphics_CPU_Storage_Registry* registr
                 Key_Value pair = hashmap_next(&it);
                 while (pair.value)
                 {
-                    batch_reset((Batch*)(pair.value));
+                    Batch* batch = (Batch*)(pair.value);
+                    if (batch->instance_count != 0)
+                    {
+                        batch_reset((Batch*)(pair.value));
+                    }
                     pair = hashmap_next(&it);
                 }
             }
