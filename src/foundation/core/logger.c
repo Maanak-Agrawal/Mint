@@ -166,7 +166,6 @@ void mint_logger_shutdown()
     mutex_lock(&log_queue.lock);
     log_queue.running = false;
     mutex_unlock(&log_queue.lock);
-
     thread_join(logger_thread);
     thread_destroy(logger_thread);
     mutex_destroy(&log_queue.lock);
@@ -554,7 +553,11 @@ void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level leve
 void mint_log_flush()
 {
     mutex_lock(&log_queue.lock);
-    cond_signal(&log_queue.is_full);
+    while (log_queue.queue_head != 0)
+    {
+        cond_signal(&log_queue.is_full);
+        cond_wait(&log_queue.is_empty, &log_queue.lock);
+    }
     mutex_unlock(&log_queue.lock);
 }
 
@@ -612,7 +615,7 @@ void logger_thread_fn(void* user_data)
         log_queue.queue_head = 0;
         cond_signal(&log_queue.is_empty);
         mutex_unlock(&log_queue.lock);
-        
+
         // read from combined buffers and write to the files.
         for (u64 i = 0; i < num_log_files; i++)
         {

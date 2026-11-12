@@ -13,7 +13,7 @@ typedef struct
     Entity* sparse;
 
     // a list of entities that this component pool has components stored for.
-    u64* entities;
+    Entity* entities;
 
     // byte array of components
     u8* components;

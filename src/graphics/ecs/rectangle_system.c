@@ -1,7 +1,6 @@
 #include"graphics/ecs/rectangle_system.h"
 #include "ECS/entity.h"
 #include "allocators/arena.h"
-#include "core/logger.h"
 #include "core/memory.h"
 #include "core/memory_context.h"
 #include "core/types.h"
