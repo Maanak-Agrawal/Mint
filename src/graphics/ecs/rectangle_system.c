@@ -44,7 +44,7 @@ Rectangle_Graphics_System rectangle_system_create()
     };
 }
 
-void job_fn(void* param)
+void rect_render_job_fn(void* param)
 {
     Job_Data* data = (Job_Data*)(param);
     for (u64 i = data->start; i < data->end; i++)
@@ -97,7 +97,7 @@ void rectangle_system_render(Rectangle_Graphics_System* system)
             end = (end < true_size) ? end : true_size;
             Job_Data* data = (Job_Data*)(arena_alloc(memory_context.scratch_arena, sizeof(Job_Data), alignof(Job_Data), MINT_ALLOCATION_ZERO));
             *data = (Job_Data){start, end, entities};
-            Mint_Job job = mint_job_create(job_fn, data, false);
+            Mint_Job job = mint_job_create(rect_render_job_fn, data, false);
             mint_worker_pool_submit(job, 0);
     }
 
