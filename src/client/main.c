@@ -81,9 +81,13 @@ int main()
 
         if (input_key_pressed(MK_F))
         {
-            mint_set_time_scale(mint_time_scale() == 1.0f ? 1.5f : 1.0f);
+            mint_set_time_scale(mint_time_scale() == 1.0f ? 0.5f : 1.0f);
         }
 
+        if (input_key_down(MK_C))
+        {
+            ENGINE_INFO("Current FPS=%f", mint_fps());
+        }
         if (input_key_down(MK_LALT))
         {
             mint_log_flush();
