@@ -1,14 +1,9 @@
+#include "Mint/mint.h"
 #include "core/frame.h"
 #include "core/logger.h"
-#include "core/memory_context.h"
 #include "job/worker_pool.h"
-#include "platform/time.h"
-#include "file_center/file_center.h"
-#include "file_center/hotswap/hotswap.h"
 #include "graphics/graphics.h"
-#include "window/window.h"
 #include "input/input.h"
-#include "physics/ecs/physics.h"
 
 #include "ECS/entity.h"
 #include "ECS/entity_registry.h"
@@ -30,29 +25,9 @@
 // Main function meant for testing. Main should be client defined.
 int main()
 {
-    // Bootload so we can log during engine initialization. (logger is technically not 100% necessary; but is good practice)
-    mint_logger_bootload();
-    mint_time_init();
-    mint_memory_context_init();
-    mint_worker_pool_init();
-    file_center_init("data/configs/file_center.json");
-
-    // Optional mint API.
-    mint_logger_init("log.json");
-    mint_ECS_init("ecs.json");
-    mint_window_init();
-    Mint_Window main_window = mint_window_create((Window_Desc){
-        .width = 800,
-        .height = 800,
-        .title = "Mint Demo",
-        .major = 4,
-        .minor = 4,
-        .profile = MINT_GRAPHICS_PROFILE_CORE 
-    });
-    mint_set_fps(240);
-    input_init("pretend/this/is/a/config.json");
-    mint_graphics_init("graphics.json");
-    mint_physics_init();
+    Mint_Desc mint_descriptor = mint_desc_default();
+    mint_descriptor.fps = 240;
+    mint_init(mint_descriptor);
     Camera* cam = mint_get_camera();
 
     f32 gray = 125.0f / 255.0f;
@@ -71,9 +46,7 @@ int main()
     b8 running = true;
     while (running)
     {
-        mint_frame_start();
-        hotswap_check();
-        input_update();
+        mint_begin();
 
         if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
         {
@@ -176,21 +149,10 @@ int main()
             cam->zoom += scroll.y * dt;
         }
 
-        mint_physics_simulate();
-        mint_render();
-        arena_clear(memory_context.frame_arena);
-        mint_frame_end();
+        mint_end();
     }
 
     ENGINE_INFO("%u entities total.", mint_entity());
-    mint_physics_shutdown();
-    mint_graphics_shutdown();
-    input_shutdown();
-    mint_window_shutdown();
-    mint_ECS_shutdown();
-    file_center_shutdown();
-    mint_worker_pool_shutdown();
-    mint_memory_context_shutdown();
-    mint_logger_shutdown();
+    mint_shutdown();
     return 0;
 }

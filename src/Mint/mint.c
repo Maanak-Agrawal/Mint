@@ -22,7 +22,7 @@ Mint_Desc mint_desc_default()
         .enabled = true
     };
     desc.logger_config = (Mint_Subsystem_Configuration){
-        .config = "data/defaults/configs/logger.json",
+        .config = "data/defaults/configs/log.json",
         .enabled = true
     };
     desc.ecs_config = (Mint_Subsystem_Configuration){
@@ -30,7 +30,7 @@ Mint_Desc mint_desc_default()
         .enabled = true
     };
     desc.graphics_config = (Mint_Subsystem_Configuration){
-        .config = "data/defaults/configs/graphics_config.json",
+        .config = "data/defaults/configs/graphics.json",
         .enabled = true
     };
     desc.input_config = (Mint_Subsystem_Configuration){
@@ -64,6 +64,7 @@ void mint_init(Mint_Desc desc)
     mint_logger_bootload();
     mint_time_init();
     mint_memory_context_init();
+    mint_worker_pool_init();
     file_center_init(desc.file_center_config.config);
     if (desc.logger_config.enabled)
     {
