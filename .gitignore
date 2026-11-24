@@ -132,3 +132,4 @@ htmlcov/
 .env
 .env.*
 !.env.example
+.ai/
