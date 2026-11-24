@@ -3,13 +3,32 @@
 
 typedef struct
 {
-    const char* file_center_config;
-    const char* logger_config;
-    const char* ecs_config;
-    const char* graphics_config;
-    u64 fps;
+    const char* config;
+    b8 enabled;
+} Mint_Subsystem_Configuration;
+
+typedef struct
+{
+    // configs/mutable data.
+    Mint_Subsystem_Configuration file_center_config;
+    Mint_Subsystem_Configuration logger_config;
+    Mint_Subsystem_Configuration ecs_config;
+    Mint_Subsystem_Configuration graphics_config;
+    Mint_Subsystem_Configuration input_config;
     Window_Desc window_desc;
-    u8 hotswap_enabled;
+    u64 fps;
+    b8 physics_on;
+
+    // immutable engine state:
+    b8 hotswap_enabled;
 } Mint_Desc;
 
+/*
+ *  Returns a descriptor that will activate all subsystems using the default configs (held under data/defaults/configs/)
+ *      defaults to 60 fps and no hotswap.
+ */
+Mint_Desc mint_desc_default();
 void mint_init(Mint_Desc desc);
+void mint_shutdown();
+void mint_begin();
+void mint_end();

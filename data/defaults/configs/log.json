@@ -1,0 +1,15 @@
+{
+    "engine": true,
+    "engine_level": "debug",
+
+    "memory": true,
+    "memory_level": "info",
+
+    "datastructure": true,
+    "datastructure_level": "info",
+
+    "file_center_level": "info",
+    "file_center": true,
+
+    "log_limit": 10000
+}
