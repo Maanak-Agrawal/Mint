@@ -141,10 +141,6 @@ void mint_end()
     {
         ENGINE_WARNING("Mint has not been initialized. Ignoring call to mint_end");
     }
-    if (mint_desc.physics_on)
-    {
-        mint_physics_simulate();
-    }
     if (mint_desc.graphics_config.enabled)
     {
         mint_render();
@@ -153,4 +149,20 @@ void mint_end()
     mint_frame_end();
 }
 
+void mint_simulate()
+{
+    if (!mint_should_simulate())
+    {
+        return;
+    }
 
+    if (mint_desc.physics_on)
+    {
+        mint_physics_simulate();
+    }
+}
+
+b8 mint_should_simulate()
+{
+    return (!mint_paused() || mint_in_step());
+}

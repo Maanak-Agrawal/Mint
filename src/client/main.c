@@ -78,14 +78,11 @@ int main()
             mint_step();
         }
 
-        if (mint_paused() && !mint_in_step())
+        if (!mint_should_simulate())
         {
-            mint_frame_end();
+            mint_end();
             continue;
         }
-
-        // Non-frame related logic can now begin.
-
 
         if (input_button_pressed(MB_LEFT) || input_key_down(MK_U))
         {
@@ -149,6 +146,7 @@ int main()
             cam->zoom += scroll.y * dt;
         }
 
+        mint_simulate();
         mint_end();
     }
 
