@@ -4,6 +4,7 @@
 #include "job/worker_pool.h"
 #include "platform/time.h"
 #include "file_center/file_center.h"
+#include "file_center/hotswap/hotswap.h"
 #include "graphics/graphics.h"
 #include "window/window.h"
 #include "input/input.h"
@@ -71,6 +72,7 @@ int main()
     while (running)
     {
         mint_frame_start();
+        hotswap_check();
         input_update();
 
         if (input_window_close_requested() || input_key_down(MK_Q) || input_key_down(MK_ESCAPE))
