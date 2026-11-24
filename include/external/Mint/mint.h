@@ -32,3 +32,5 @@ void mint_init(Mint_Desc desc);
 void mint_shutdown();
 void mint_begin();
 void mint_end();
+void mint_simulate();
+b8 mint_should_simulate();
