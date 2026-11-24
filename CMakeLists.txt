@@ -260,10 +260,19 @@ target_link_libraries(MintAPI PUBLIC MintConfig)
 # -------------------------
 # Engine meta target
 # -------------------------
-add_library(Mint INTERFACE)
+add_library(Mint
+    src/Mint/mint.c
+)
 
-target_link_libraries(Mint INTERFACE
-    MintPlatform
+target_include_directories(Mint
+    PUBLIC
+        include/external/foundation
+        include/external
+    PRIVATE
+        include/internal
+)
+
+target_link_libraries(Mint PUBLIC
     MintCore
     MintECS
     MintGraphics
