@@ -85,3 +85,19 @@ If you use Mint in your project, attribution is appreciated!
 
 Consider including a reference to Mint:
 https://github.com/Maanak-Agrawal/Mint
+
+## Demonstrations
+
+### Overview
+
+![Mint Overview](docs/images/overview.png)
+
+### Graphics
+
+https://github.com/user-attachments/assets/edec701e-9a91-4f15-9b0b-6cde21fb5a44
+
+### Physics
+
+https://github.com/user-attachments/assets/f4366cd9-e29b-4e06-9d3a-8e92eb7fe698
+
+https://github.com/user-attachments/assets/5b896315-f6dc-4af7-9ac5-2397a777b480
