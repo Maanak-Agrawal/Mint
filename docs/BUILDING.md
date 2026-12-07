@@ -34,7 +34,7 @@ Windows batch scripts can be ran directly from the repository root, without any 
 Run:
 
 ```
-shell\Windows\build.bat
+shell\windows\build.bat
 ```
 
 ### List of commands
@@ -66,6 +66,21 @@ shell\Windows\build.bat
     ```
 5. You can now invoke the CLI using mint from any directory.
 
+### Windows Setup
+1. Create a python virtual environment (venv) within the Mint repository. This can be done via:
+    ```
+    python -m venv .venv
+    ```
+2. Install dependencies (pip may change depending on the machine, sometimes it is pip3, python3 pip, etc.)
+    ```
+    .venv\Scripts\python.exe -m pip install pygame-ce
+    ```
+3. The Windows CLI launcher (mint.bat) is ready to use. No additional permissions or setup are required.
+4. To invoke mint from anywhere, add the Mint repository directory root to your Windows PATH.
+5. You can now invoke the CLI using mint from any directory
+
 **If this does not work, please open an issue detailing the steps you followed, and other useful information (e.g. Linux distro, the output, etc.)**
 
+### Try it out!
+**Run:** `mint debug`
 
