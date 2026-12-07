@@ -153,9 +153,11 @@ void mint_logger_init(const char* config)
         logs[0].channel_levels[MINT_LOG_DATASTRUCTURE] = log_level_from_str(config_get_string(log_config, "datastructure_level").chars);
         logs[0].channel_levels[MINT_LOG_FILE_CENTER] = log_level_from_str(config_get_string(log_config, "file_center_level").chars);
 
-        #ifdef DEBUG
-        String_View config_path = string_view_from_cstr(config);
-        hotswap_register(&config_path, ASSET_TYPE_CONFIG);
+        #ifdef MINT_ENABLE_HOT_RELOAD
+
+            String_View config_path = string_view_from_cstr(config);
+            hotswap_register(&config_path, ASSET_TYPE_CONFIG);
+
         #endif
     }
 }

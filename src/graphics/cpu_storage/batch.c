@@ -11,11 +11,7 @@ Batch batch_create(Freelist* heap, Serialize serializer)
     Batch batch = (Batch){
         .serializer = serializer,
         .heap = heap,
-
-#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
         .highest_instance_count = 0,
-#endif
-
         .instance_count = 0
     };
 
@@ -47,11 +43,8 @@ void batch_add(Batch* batch, void* instance)
     batch->serializer(instance, &batch->bytes);
 
     batch->instance_count++;
-#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
     if (batch->instance_count > batch->highest_instance_count)
     {
         batch->highest_instance_count = batch->instance_count;
     }
-#endif
-
 }

@@ -18,11 +18,7 @@ typedef struct
     Freelist* heap;
     Serialize serializer;
     u64 instance_count;
-
-#if defined(GRAPHICS_DEBUG) || defined(DEBUG)
     u64 highest_instance_count;
-#endif
-
     u8* bytes;
 } Batch;
 
