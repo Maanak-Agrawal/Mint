@@ -128,6 +128,10 @@ void mint_begin()
     if (mint_desc.hotswap_enabled)
     {
         hotswap_check();
+        if (mint_desc.logger_config.enabled)
+        {
+            mint_logger_hotswap();
+        }
     }
     if (mint_desc.input_config.enabled)
     {
