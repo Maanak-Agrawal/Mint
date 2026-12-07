@@ -1,6 +1,6 @@
 ## Prerequisites
 
-See [Dependencies][DEPENDENCIES.md] for the required tools and platform-specific dependencies.
+See [Dependencies][../docs/DEPENDENCIES.md] for the required tools and platform-specific dependencies.
 
 ## Cloning Mint
 
