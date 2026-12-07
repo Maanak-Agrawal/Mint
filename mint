@@ -13,4 +13,11 @@ ROOT="$(cd -P "$(dirname "$SOURCE")" && pwd)"
 
 export PYTHONPATH="$ROOT"
 
+if [ ! -x "$ROOT/.venv/bin/python" ]; then
+    echo "Mint CLI environment not found. Run: python3 -m venv .venv" >&2
+    exit 1
+fi
+
+cd "$ROOT" || exit 1
+
 "$ROOT/.venv/bin/python" -m tooling "$@"

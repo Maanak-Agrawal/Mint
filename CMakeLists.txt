@@ -9,12 +9,14 @@ add_library(MintConfig INTERFACE)
 
 # i dont actually think this is even used. Maybe in the logger macros? Im not sure, we should move this out into shell builds i think.
 # ^^ this is being used in a few spots (hot reload, batch stuff, etc.)
+# I need to work through the code, and move this into the actual building portion of Mint as opposed to hard coding it here.
 target_compile_definitions(MintConfig INTERFACE
     DEBUG
 )
 
 add_subdirectory(include/internal/glfw)
 
+# I need to work through the code, and move this into the actual building portion of Mint as opposed to hard coding it here.
 # -------------------------
 # Optional: ThreadSanitizer
 # run via: TSAN_OPTIONS="log_path=$PWD/tsan.log suppressions=$PWD/tsan.supp" mint debug
@@ -41,7 +43,7 @@ elseif (WIN32)
         src/foundation/platform/windows/windows_file.c
         src/foundation/platform/windows/windows_time.c
         src/foundation/platform/windows/windows_virtual_memory.c
-        # src/foundation/platform/windows/windows_time.c
+        src/foundation/platform/windows/windows_thread.c
     )
 
     set(WINDOWS_LIBS
