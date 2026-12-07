@@ -4,8 +4,9 @@
 
 typedef struct
 {
-    #ifdef DEBUG
-        // Per-Asset_Type lists of registered handles and their last-seen File_Info.
+    #ifdef MINT_ENABLE_HOT_RELOAD
+        /*  Per-Asset_Type lists of registered handles and their last-seen File_Info.
+            Used within hotswap files. Never directly within file_center.c  */
         Array* swappable_files_info[ASSET_TYPE_COUNT];
     #endif
 

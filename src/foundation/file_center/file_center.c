@@ -65,7 +65,7 @@ void file_center_shutdown()
         asset_storage_destroy(&file_center.resources, fc_file_destroy);
     }
 
-    #ifdef DEBUG
+    #ifdef MINT_ENABLE_HOT_RELOAD
     for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
     {
         if (file_center.swappable_files_info[i] != NULL)
