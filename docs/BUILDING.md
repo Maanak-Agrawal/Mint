@@ -44,5 +44,28 @@ shell\Windows\build.bat
 - clean (cleans the build folder for Mint)
 - test (runs unit tests for Mint)
 
+## Setting up CLI
+
+### Linux/macOS Setup
+1. Create a python virtual environment (venv) within the Mint repository. This can be done via:
+    ```
+    python -m venv .venv
+    ```
+2. Install dependencies (pip may change depending on the machine, sometimes it is pip3, python3 pip, etc.)
+    ```
+    .venv/bin/python -m pip install pygame-ce
+    ```
+3. Make the `mint` launcher executable:
+    ```
+    chmod +x mint
+    ```
+4. Add the Mint launcher to your PATH using a symbolic link:
+    ```
+    mkdir -p ~/.local/bin
+    ln -sfn "$(realpath mint)" ~/.local/bin/mint
+    ```
+5. You can now invoke the CLI using mint from any directory.
+
+**If this does not work, please open an issue detailing the steps you followed, and other useful information (e.g. Linux distro, the output, etc.)**
 
 
