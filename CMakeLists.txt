@@ -2,17 +2,13 @@ cmake_minimum_required(VERSION 3.20)
 project(Mint C)
 set(CMAKE_C_STANDARD 17)
 
-# -------------------------
-# Config 
-# -------------------------
-add_library(MintConfig INTERFACE)
+option(MINT_ENABLE_HOT_RELOAD "Enable hot reload features" OFF)
 
-# i dont actually think this is even used. Maybe in the logger macros? Im not sure, we should move this out into shell builds i think.
-# ^^ this is being used in a few spots (hot reload, batch stuff, etc.)
-# I need to work through the code, and move this into the actual building portion of Mint as opposed to hard coding it here.
-target_compile_definitions(MintConfig INTERFACE
-    DEBUG
-)
+# Config 
+add_library(MintConfig INTERFACE)
+if (MINT_ENABLE_HOT_RELOAD)
+    target_compile_definitions(MintConfig INTERFACE MINT_ENABLE_HOT_RELOAD)
+endif()
 
 add_subdirectory(include/internal/glfw)
 
@@ -24,9 +20,7 @@ add_subdirectory(include/internal/glfw)
 # add_compile_options(-fsanitize=thread -g -O1)
 # add_link_options(-fsanitize=thread)
 
-# -------------------------
 # Platform
-# -------------------------
 if (APPLE)
     set(PLATFORM_SRC
         src/foundation/platform/posix/posix_file.c
@@ -84,12 +78,9 @@ elseif (APPLE)
     )
 endif()
 
-target_link_libraries(MintPlatform PUBLIC MintConfig)
+target_link_libraries(MintPlatform PRIVATE MintConfig)
 
-# -------------------------
 # Core (foundation)
-# -------------------------
-
 add_library(MintCore
     src/foundation/core/time.c
     src/foundation/core/memory_context.c
@@ -132,8 +123,6 @@ add_library(MintCore
     src/utils/timer.c
 )
 
-# Disk: include/external/foundation/{core,platform,...} and include/external/graphics/
-# Includes skip those roots: #include"core/...", "platform/...", "graphics/..."
 target_include_directories(MintCore
     PUBLIC
         include/external/foundation
@@ -141,7 +130,8 @@ target_include_directories(MintCore
     PRIVATE include/internal
 )
 
-target_link_libraries(MintCore PUBLIC MintConfig MintPlatform)
+target_link_libraries(MintCore PUBLIC MintPlatform)
+target_link_libraries(MintCore PRIVATE MintConfig)
 
 if(UNIX)
     target_link_libraries(MintCore PUBLIC m)
@@ -160,7 +150,7 @@ target_include_directories(MintECS
     PRIVATE include/internal
 )
 
-target_link_libraries(MintECS PUBLIC MintConfig)
+target_link_libraries(MintECS PRIVATE MintConfig)
 
 set(GRAPHICS_GPU_SOURCE
     src/graphics/pipeline/internal/normal_gpu_buffer.c
@@ -214,11 +204,8 @@ target_include_directories(MintGraphics
     PRIVATE include/internal
 )
 
-target_link_libraries(MintGraphics PUBLIC 
-    glfw
-    MintConfig
-    MintCore
-)
+target_link_libraries(MintGraphics PUBLIC glfw MintCore)
+target_link_libraries(MintGraphics PRIVATE MintConfig)
 
 if (APPLE)
     target_link_libraries(MintGraphics PRIVATE ${OPENGL})
@@ -238,7 +225,8 @@ target_include_directories(MintAPI
 )
 
 target_link_libraries(MintAPI PUBLIC glfw)
-target_link_libraries(MintAPI PUBLIC MintConfig)
+target_link_libraries(MintAPI PRIVATE MintConfig)
+
 
 add_library(MintPhysics
     src/physics/ecs/physics.c
@@ -257,7 +245,7 @@ target_include_directories(MintPhysics
     PRIVATE include/internal
 )
 
-target_link_libraries(MintAPI PUBLIC MintConfig)
+target_link_libraries(MintPhysics PRIVATE MintConfig)
 
 # -------------------------
 # Engine meta target
@@ -273,18 +261,10 @@ target_include_directories(Mint
     PRIVATE
         include/internal
 )
+target_link_libraries(Mint PUBLIC MintCore MintECS MintGraphics MintAPI MintPhysics)
+target_link_libraries(Mint PRIVATE MintConfig)
 
-target_link_libraries(Mint PUBLIC
-    MintCore
-    MintECS
-    MintGraphics
-    MintAPI
-    MintPhysics
-)
-
-# -------------------------
 # App
-# -------------------------
 add_executable(MintApp
     src/client/main.c
 )
@@ -297,8 +277,6 @@ target_include_directories(MintApp
     PRIVATE include/internal
 )
 
-# -------------------------
 # Unit tests (foundation)
-# -------------------------
 enable_testing()
 add_subdirectory(tests)
