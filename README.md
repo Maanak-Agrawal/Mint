@@ -1,6 +1,9 @@
 # Mint
 
 **A lightweight, foundational game development library written in C.**
+**Links to previous iterations:**
+- https://github.com/Maanak-Agrawal/Alydrin
+- https://github.com/Maanak-Agrawal/Engine-python
 
 ## What is Mint?
 
