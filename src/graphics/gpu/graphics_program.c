@@ -1,4 +1,5 @@
 #include"graphics/gpu/graphics_program.h"
+#include "data_structures/string.h"
 #include "allocators/arena.h"
 #include"platform/file.h"
 #include"core/hash.h"
@@ -14,7 +15,7 @@ void compile_errors(unsigned int id, char* type)
     {
         glGetProgramiv(id, GL_LINK_STATUS, &status);
         glGetProgramInfoLog(id, sizeof(info_log), NULL, info_log);
-        GRAPHICS_ASSERT(status != GL_FALSE, "Program (%u) link failed\nLog: %c", (u64)id, info_log);
+        GRAPHICS_ASSERT(status != GL_FALSE, "Program (%u) link failed\nLog: %sv", (u64)id, string_view_from_cstr(info_log));
         GRAPHICS_TRACE("Program (%u) linked successfully", (u64)id);
     }
     else if (strcmp(type, "VALIDATE") == 0)
@@ -22,14 +23,14 @@ void compile_errors(unsigned int id, char* type)
         glValidateProgram(id);
         glGetProgramiv(id, GL_VALIDATE_STATUS, &status);
         glGetProgramInfoLog(id, sizeof(info_log), NULL, info_log);
-        GRAPHICS_ASSERT(status != GL_FALSE, "Program (%u) validation failed\nLog:%c", (u64)id, info_log);
+        GRAPHICS_ASSERT(status != GL_FALSE, "Program (%u) validation failed\nLog:%sv", (u64)id, string_view_from_cstr(info_log));
         GRAPHICS_TRACE("Program (%u) validated successfully", (u64)id);
     }
     else
     {
         glGetShaderiv(id, GL_COMPILE_STATUS, &status);
         glGetShaderInfoLog(id, sizeof(info_log), NULL, info_log);
-        GRAPHICS_ASSERT(status != GL_FALSE, "%c Shader (%u) compilation failed\nLog:%c", type, (u64)id, info_log);
+        GRAPHICS_ASSERT(status != GL_FALSE, "%c Shader (%u) compilation failed\nLog:%sv", type, (u64)id, string_view_from_cstr(info_log));
         GRAPHICS_TRACE("%c Shader (%u) compiled successfully", type, (u64)id);
 
     }
@@ -40,7 +41,7 @@ Graphics_Program graphics_program_create(Arena* allocator, Shader* shader)
     Graphics_Program program = (Graphics_Program){
         .shader = shader,
         .allocator = allocator,
-        .uniforms = hmap_create(char*, GLuint, Hashmap_Owned, hashcstr, equalscstr)
+        .uniforms = hmap_create(char*, GLint, Hashmap_Owned, hashcstr, equalscstr)
     };
 
     program.id = glCreateProgram();
@@ -68,7 +69,7 @@ void graphics_program_destroy(Graphics_Program* program)
     }
 }
 
-b8 graphics_program_relink(Graphics_Program* program)
+void graphics_program_relink(Graphics_Program* program)
 {
     GRAPHICS_ASSERT(program != NULL, "cannot relink a NULL graphics program.");
     GRAPHICS_ASSERT(program->shader != NULL, "cannot relink a graphics program with a NULL shader.");
@@ -93,29 +94,30 @@ b8 graphics_program_relink(Graphics_Program* program)
 
     // Clear hashamp cache:
     hashmap_clear(&program->uniforms);
-
-    return graphics_program_compile(program);
+    graphics_program_compile(program);
 }
 
-b8 graphics_program_compile(Graphics_Program* program)
+void graphics_program_compile(Graphics_Program* program)
 {
     GRAPHICS_ASSERT(program != NULL, "cannot compile a NULL graphics program.");
     GRAPHICS_ASSERT(program->shader != NULL, "cannot compile a graphics program with a NULL shader.");
     GRAPHICS_ASSERT(program->allocator != NULL, "cannot compile a graphics program with a NULL allocator.");
 
     u64 mark = program->allocator->pos;
-    glUseProgram(program->id);
 
+    // make sure the vertex file is accessible
     Mint_File_Handle vertex_file = program->shader->vertex;
     GRAPHICS_ASSERT(vertex_file.valid, "Invalid vertex shader file %u", vertex_file);
     GRAPHICS_ASSERT(file_seek(vertex_file, 0, FILE_SEEK_BEGIN), "Failed to seek vertex shader (file %u) to beginning", vertex_file);
 
+    // load in vertex source code
     u64 shader_file_size = file_size(vertex_file);
     char* vertex_code = arallocate_n(program->allocator, char, shader_file_size + 1, MINT_ALLOCATION_ZERO);
     GRAPHICS_ASSERT(vertex_code != NULL, "Failed to allocate memory for vertex shader source, arena=%p size=%u", program->allocator, shader_file_size + 1);
     file_read(vertex_file, vertex_code, shader_file_size);
     vertex_code[shader_file_size] = '\0';
 
+    // compile vertex code
     GLuint vertex_shader = glCreateShader(GL_VERTEX_SHADER);
     const char* vc = vertex_code;
     GLint vertex_len = (GLint)shader_file_size;
@@ -123,19 +125,19 @@ b8 graphics_program_compile(Graphics_Program* program)
     glCompileShader(vertex_shader);
     compile_errors(vertex_shader, "VERTEX");
 
-    GLint vertex_ok = GL_FALSE;
-    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &vertex_ok);
-
+    // make sure the fragment file is accessible
     Mint_File_Handle fragment_file = program->shader->fragment;
     GRAPHICS_ASSERT(fragment_file.valid, "Invalid fragment shader file %u", fragment_file);
     GRAPHICS_ASSERT(file_seek(fragment_file, 0, FILE_SEEK_BEGIN), "Failed to seek fragment shader (file %u) to beginning", fragment_file);
 
+    // load in fragment source code
     shader_file_size = file_size(fragment_file);
     char* fragment_code = arallocate_n(program->allocator, char, shader_file_size + 1, MINT_ALLOCATION_ZERO);
     GRAPHICS_ASSERT(fragment_code != NULL, "Failed to allocate fragment shader source");
     file_read(fragment_file, fragment_code, shader_file_size);
     fragment_code[shader_file_size] = '\0';
 
+    // compile fragment code
     GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
     const char* fc = fragment_code;
     GLint fragment_len = (GLint)shader_file_size;
@@ -143,25 +145,23 @@ b8 graphics_program_compile(Graphics_Program* program)
     glCompileShader(fragment_shader);
     compile_errors(fragment_shader, "FRAGMENT");
 
-    GLint fragment_ok = GL_FALSE;
-    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &fragment_ok);
-
+    // hook everything up and make sure everything works.
     glAttachShader(program->id, vertex_shader);
     glAttachShader(program->id, fragment_shader);
     glLinkProgram(program->id);
     compile_errors(program->id, "PROGRAM");
     compile_errors(program->id, "VALIDATE");
 
-    GLint link_ok = GL_FALSE;
-    glGetProgramiv(program->id, GL_LINK_STATUS, &link_ok);
-
+    // clean up
     glDeleteShader(vertex_shader);
     glDeleteShader(fragment_shader);
     arena_popto(program->allocator, mark);
-
     program->shader->dirty = false;
+
+    GRAPHICS_DEBUG("Vertex: %c", vertex_code);
+    GRAPHICS_DEBUG("Fragment: %c", fragment_code);
+
     GRAPHICS_TRACE("Graphics program %u compiled and linked successfully", (u64)program->id);
-    return vertex_ok && fragment_ok && link_ok;
 }
 
 void graphics_program_bind(Graphics_Program* program)
@@ -177,16 +177,16 @@ void graphics_program_unbind()
     GRAPHICS_TRACE("Unbound graphics program");
 }
 
-GLuint graphics_program_find_uniform(Graphics_Program* program, char* uniform)
+GLint graphics_program_find_uniform(Graphics_Program* program, char* uniform)
 {
-    GLuint* value = (GLuint*)(hashmap_get(&program->uniforms, uniform));
+    GLint* value = (GLint*)(hashmap_get(&program->uniforms, uniform));
     if (value != NULL)
     {
         return *value;
     }
     else
     {
-        GLuint uniform_id = glGetUniformLocation(program->id, uniform);
+        GLint uniform_id = glGetUniformLocation(program->id, uniform);
         hashmap_put(&program->uniforms, uniform, &uniform_id, NULL);
         return uniform_id;
     }
@@ -198,7 +198,7 @@ void graphics_program_set_uniformi(Graphics_Program* program, char* uniform, i32
     GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
     GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
-    GLint location = (GLint)graphics_program_find_uniform(program, uniform);
+    GLint location = graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
         "Set uniform %c location=%i type=i32 value=%i",
         uniform, (i64)location, (i64)data
@@ -216,7 +216,7 @@ void graphics_program_set_uniformf(Graphics_Program* program, char* uniform, f32
     GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
     GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
-    GLint location = (GLint)graphics_program_find_uniform(program, uniform);
+    GLint location = graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
         "Set uniform %c location=%i type=f32 value=%f",
         uniform, (i64)location, (f64)data
@@ -234,7 +234,7 @@ void graphics_program_set_uniform2f(Graphics_Program* program, char* uniform, Ve
     GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
     GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
-    GLint location = (GLint)graphics_program_find_uniform(program, uniform);
+    GLint location = graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE("Set uniform %c location=%i type=vec2 value=%v2", uniform, (i64)location, data);
     if (location == -1)
     {
@@ -249,7 +249,7 @@ void graphics_program_set_uniform_mat3(Graphics_Program* program, char* uniform,
     GRAPHICS_ASSERT(program != NULL, "cannot find uniform in a NULL graphics program");
     GRAPHICS_ASSERT(uniform != NULL, "cannot find a NULL uniform in graphics program %u", (u64)program->id);
 
-    GLint location = (GLint)graphics_program_find_uniform(program, uniform);
+    GLint location = graphics_program_find_uniform(program, uniform);
     GRAPHICS_TRACE(
         "Set uniform %c location=%i type=mat3 value=[%f, %f, %f, %f, %f, %f, %f, %f, %f]", uniform, (i64)location,
         (f64)data.data[0], (f64)data.data[1], (f64)data.data[2],

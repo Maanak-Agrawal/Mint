@@ -186,19 +186,13 @@ u64 file_size(Mint_File_Handle handle)
 
 void file_truncate(Mint_File_Handle handle, u64 size)
 {
-    if (!handle.valid)
-    {
-        return;
-    }
-    LARGE_INTEGER pos;
-    pos.QuadPart = size;
-
-    if (!SetFilePointerEx(mint_to_handle(handle), pos, NULL, FILE_BEGIN))
+    if (!handle.valid || size > INT64_MAX)
     {
         return;
     }
 
-    SetEndOfFile(mint_to_handle(handle));
+    FILE_END_OF_FILE_INFO info = { .EndOfFile.QuadPart = (LONGLONG)size };
+    SetFileInformationByHandle(mint_to_handle(handle), FileEndOfFileInfo, &info, sizeof(info));
 }
 
 File_Info file_info(const char* path)

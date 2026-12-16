@@ -68,7 +68,7 @@ Shape2D_Pipeline shape2D_pipeline_create(Mat3* projection, Shader* shader, Camer
         .gpu_buffer = pipeline_gpu_buffer_create(shape2D_mesh, shape2D_uniform_set, shape2D_pipeline_link_quad_mesh, shape2D_pipeline_link_instance_data)
     };
 
-    GRAPHICS_ASSERT(graphics_program_compile(&pipeline.program), "Shape2D Pipeline shader compile/link Failed");
+    graphics_program_compile(&pipeline.program);
     return pipeline;
 }
 
@@ -85,12 +85,12 @@ void shape2D_pipeline_render(Shape2D_Pipeline* pipeline, Mint_Graphics_CPU_Stora
     GRAPHICS_ASSERT(pipeline != NULL, "Attempted to render a NULL Shape2D_Pipeline");
 
     Graphics_Program* program = &pipeline->program;
-    graphics_program_bind(program);
     if (program->shader->dirty)
     {
         GRAPHICS_INFO("Hot-reloading shader");
-        GRAPHICS_ASSERT(graphics_program_relink(program), "Hot-reload shader compile failed");
+        graphics_program_relink(program);
     }
+    graphics_program_bind(program);
 
     graphics_program_set_uniform_mat3(program, "projection", *pipeline->projection);
     graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera->zoom);

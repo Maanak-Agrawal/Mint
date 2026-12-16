@@ -150,6 +150,9 @@ void mint_end()
         mint_render();
     }
     arena_clear(memory_context.frame_arena);
+    #ifdef MINT_ENABLE_LOG_ALWAYS_FLUSH
+        mint_log_flush();
+    #endif
     mint_frame_end();
 }
 

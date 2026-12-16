@@ -3,11 +3,16 @@ project(Mint C)
 set(CMAKE_C_STANDARD 17)
 
 option(MINT_ENABLE_HOT_RELOAD "Enable hot reload features" OFF)
+option(MINT_ENABLE_LOG_ALWAYS_FLUSH "Always flush logger" OFF)
 
 # Config 
 add_library(MintConfig INTERFACE)
 if (MINT_ENABLE_HOT_RELOAD)
     target_compile_definitions(MintConfig INTERFACE MINT_ENABLE_HOT_RELOAD)
+endif()
+
+if (MINT_ENABLE_LOG_ALWAYS_FLUSH)
+    target_compile_definitions(MintConfig INTERFACE MINT_ENABLE_LOG_ALWAYS_FLUSH)
 endif()
 
 add_subdirectory(include/internal/glfw)

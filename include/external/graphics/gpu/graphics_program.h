@@ -29,14 +29,14 @@ Graphics_Program graphics_program_create(Arena* allocator, Shader* shader);
  */
 void graphics_program_destroy(Graphics_Program* program);
 
-b8 graphics_program_relink(Graphics_Program* program);
+void graphics_program_relink(Graphics_Program* program);
 
 /*
  *  Read vert/frag from Shader file handles into allocator scratch, compile,
- *  link, and validate. Returns true only if both shaders and link succeed.
+ *  link, and validate.
  *  On a full compile attempt, clears shader->dirty and pops scratch to mark.
  */
-b8 graphics_program_compile(Graphics_Program* program);
+void graphics_program_compile(Graphics_Program* program);
 
 /*
  *  glUseProgram(program->id).
@@ -47,12 +47,6 @@ void graphics_program_bind(Graphics_Program* program);
  *  glUseProgram(0).
  */
 void graphics_program_unbind();
-
-/*
- *  Cached glGetUniformLocation; stores locations in the uniforms map.
- *  Returns (GLuint)-1 style sentinel when program/uniform is NULL.
- */
-GLuint graphics_program_find_uniform(Graphics_Program* program, char* uniform);
 
 /*
  *  Set a named int/float/vec2/mat3 uniform (program must be bound for effect).
