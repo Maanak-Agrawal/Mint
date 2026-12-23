@@ -45,7 +45,7 @@ typedef struct
  *  Shader storage keeps roots for loader-side resolution; pair keys are never joined here.
  */
 Asset_Storage asset_storage_create(u64 initial_capacity, const char* label, u64 size, u64 align, Array* search_directories, Asset_Destroy_Fn destructor);
-#define asset_storage_create_mac(cap, label, type, search_directories) ( asset_storage_create(cap, label, sizeof(type), alignof(type), search_directories)
+#define asset_storage_create_mac(cap, label, type, search_directories, destroy_fn) ( asset_storage_create(cap, label, sizeof(type), alignof(type), search_directories, destroy_fn) )
 
 
 /*
