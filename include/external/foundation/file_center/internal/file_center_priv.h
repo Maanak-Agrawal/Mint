@@ -21,7 +21,7 @@ typedef struct
 
 extern File_Center file_center;
 
-b8 fc_path_ok(const char* caller, const char* path, const char* label);
+void fc_validate_path(const char* caller, const char* path, const char* label);
 String_View* fc_path_key(const char* caller, const char* path);
 Array* fc_own_search_dirs(Array* dirs);
 

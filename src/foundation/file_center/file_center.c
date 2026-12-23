@@ -8,10 +8,16 @@
 #include"file_center/loaders/mesh.h"
 #include<string.h>
 
-File_Center file_center;
+File_Center file_center = (File_Center){0};
+b8 initialized;
 
 void file_center_init(const char* config_path)
 {
+    if (initialized)
+    {
+        FILE_CENTER_WARNING("File Center already initialized. Call shutdown first.");
+        return;
+    }
     FILE_CENTER_INFO("Initializing File Center");
 
     file_center = (File_Center){
@@ -37,33 +43,24 @@ void file_center_init(const char* config_path)
 
     config_destroy(config);
     fc_config_load(config_path);
+    initialized = true;
     FILE_CENTER_INFO("Finished Initialization of File Center");
 }
 
 void file_center_shutdown()
 {
+    if (!initialized)
+    {
+        FILE_CENTER_WARNING("File center never initialized. Please initialize before shutting down.");
+        return;
+    }
     FILE_CENTER_INFO("Shutting down File Center");
 
-    if (&file_center.meshes)
-    {
-        asset_storage_destroy(&file_center.meshes, fc_mesh_destroy);
-    }
-    if (&file_center.shaders)
-    {
-        asset_storage_destroy(&file_center.shaders, fc_shader_destroy);
-    }
-    if (&file_center.images)
-    {
-        asset_storage_destroy(&file_center.images, fc_image_destroy);
-    }
-    if (&file_center.configs)
-    {
-        asset_storage_destroy(&file_center.configs, fc_config_destroy);
-    }
-    if (&file_center.resources)
-    {
-        asset_storage_destroy(&file_center.resources, fc_file_destroy);
-    }
+    asset_storage_destroy(&file_center.meshes, fc_mesh_destroy);
+    asset_storage_destroy(&file_center.shaders, fc_shader_destroy);
+    asset_storage_destroy(&file_center.images, fc_image_destroy);
+    asset_storage_destroy(&file_center.configs, fc_config_destroy);
+    asset_storage_destroy(&file_center.resources, fc_file_destroy);
 
     #ifdef MINT_ENABLE_HOT_RELOAD
     for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
@@ -76,6 +73,7 @@ void file_center_shutdown()
     #endif
 
     file_center = (File_Center){0};
+    initialized = false;
 
     FILE_CENTER_INFO("File Center shutdown complete");
 }
@@ -123,10 +121,9 @@ Image* image_load(const char* path)
 
 Shader* shader_load(const char* vertex_path, const char* fragment_path)
 {
-    if (!fc_path_ok("shader_load", vertex_path, "vertex_path") || !fc_path_ok("shader_load", fragment_path, "fragment_path"))
-    {
-        return NULL;
-    }
+    // called here because validation is private to fc. fc_shader_cache_key doesn't have access to it.
+    fc_validate_path("shader_load", vertex_path, "vertex_path");
+    fc_validate_path("shader_load", fragment_path, "fragment_path");
 
     String_View* key = fc_shader_cache_key(vertex_path, fragment_path);
     FILE_CENTER_ASSERT(key != NULL, "shader_load: failed to build cahce key (key=%p)", key);

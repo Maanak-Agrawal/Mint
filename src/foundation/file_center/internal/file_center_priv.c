@@ -2,18 +2,14 @@
 #include"file_center/log.h"
 #include"util/path.h"
 
-b8 fc_path_ok(const char* caller, const char* path, const char* label)
+void fc_validate_path(const char* caller, const char* path, const char* label)
 {
     FILE_CENTER_ASSERT(path != NULL && path[0] != '\0', "%c: %c is NULL or empty", caller, label);
-    return true;
 }
 
 String_View* fc_path_key(const char* caller, const char* path)
 {
-    if (!fc_path_ok(caller, path, "path"))
-    {
-        return NULL;
-    }
+    fc_validate_path(caller, path, "path");
 
     String_View* key = path_intern_key(path_from_cstr(path));
     FILE_CENTER_ASSERT(key != NULL, "%c failed to intern path key, path=%c", caller, path);

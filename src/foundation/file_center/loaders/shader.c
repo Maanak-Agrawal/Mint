@@ -40,7 +40,7 @@ String_View* fc_shader_cache_key(const char* vertex_path, const char* fragment_p
 static Mint_File_Handle* fc_shader_open(Array* roots, const char* path)
 {
     String_View path_view = path_from_cstr(path);
-    String_View* resolved = asset_storage_resolve_under(roots, &path_view);
+    String_View* resolved = asset_storage_resolve_path(roots, &path_view);
     if (resolved == NULL || resolved->chars == NULL)
     {
         return NULL;

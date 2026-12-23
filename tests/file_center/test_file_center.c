@@ -232,7 +232,7 @@ static void test_asset_storage_resolve(void)
     ENGINE_ASSERT(file_info(r.resolved->chars).exists, "resolved shader path exists");
     ENGINE_ASSERT(r.asset == NULL, "resolve without cache put");
 
-    String_View* under = asset_storage_resolve_under(shader_roots, &rel);
+    String_View* under = asset_storage_resolve_path(shader_roots, &rel);
     ENGINE_ASSERT(under != NULL && under == r.resolved, "resolve_under matches resolve path");
 
     asset_storage_destroy(&shaders, NULL);
