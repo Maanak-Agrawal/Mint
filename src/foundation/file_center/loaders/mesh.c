@@ -83,7 +83,7 @@ void* fc_make_mesh(String_View* key, void* user)
     return mesh;
 }
 
-void fc_mesh_destroy(void* ptr)
+void fc_mesh_destroy(void* ptr, b8 retain_pointer, b8 retain_resources)
 {
     Mesh* mesh = (Mesh*)ptr;
     if (mesh == NULL)
@@ -91,21 +91,24 @@ void fc_mesh_destroy(void* ptr)
         return;
     }
 
-    FILE_CENTER_TRACE(
-        "fc_mesh_destroy: mesh=%p verts=%u indices=%u",
-        mesh, (u64)mesh->vertex_count, (u64)mesh->index_count
-    );
+    FILE_CENTER_TRACE("fc_mesh_destroy: retain_pointer=%u retain_resources=%u mesh=%p verts=%u indices=%u", retain_pointer, retain_resources, mesh, (u64)mesh->vertex_count, (u64)mesh->index_count);
 
-    if (mesh->vertices != NULL)
+    if (!retain_resources)
     {
-        freelist_free(memory_context.persistent_heap, (b8*)(void*)mesh->vertices);
-        mesh->vertices = NULL;
-    }
-    if (mesh->vertex_indices != NULL)
-    {
-        freelist_free(memory_context.persistent_heap, (b8*)(void*)mesh->vertex_indices);
-        mesh->vertex_indices = NULL;
+        if (mesh->vertices != NULL)
+        {
+            freelist_free(memory_context.persistent_heap, (b8*)(void*)mesh->vertices);
+            mesh->vertices = NULL;
+        }
+        if (mesh->vertex_indices != NULL)
+        {
+            freelist_free(memory_context.persistent_heap, (b8*)(void*)mesh->vertex_indices);
+            mesh->vertex_indices = NULL;
+        }
     }
 
-    freelist_free(memory_context.persistent_heap, (b8*)mesh);
+    if (!retain_pointer)
+    {
+        freelist_free(memory_context.persistent_heap, (b8*)mesh);
+    }
 }

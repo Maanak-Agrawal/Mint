@@ -65,14 +65,11 @@ void* fc_make_shader(String_View* key, void* user)
     shader->dirty = false;
     shader->vertex = *vertex;
     shader->fragment = *fragment;
-    FILE_CENTER_TRACE(
-        "fc_make_shader: vert='%c' frag='%c'",
-        ctx->vertex_path, ctx->fragment_path
-    );
+    FILE_CENTER_TRACE("fc_make_shader: vert='%c' frag='%c'",ctx->vertex_path, ctx->fragment_path);
     return shader;
 }
 
-void fc_shader_destroy(void* ptr)
+void fc_shader_destroy(void* ptr, b8 retain_pointer, b8 retain_resources)
 {
     Shader* shader = (Shader*)ptr;
     if (shader == NULL)
@@ -80,6 +77,9 @@ void fc_shader_destroy(void* ptr)
         return;
     }
 
-    FILE_CENTER_TRACE("fc_shader_destroy: shader=%p", shader);
-    freelist_free(memory_context.persistent_heap, (b8*)shader);
+    FILE_CENTER_TRACE("fc_shader_destroy:  retain_pointer=%u retain_resources=%u shader=%p", retain_pointer, retain_resources, shader);
+    if (!retain_pointer)
+    {
+        freelist_free(memory_context.persistent_heap, (b8*)shader);
+    }
 }

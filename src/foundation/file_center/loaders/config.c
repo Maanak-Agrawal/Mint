@@ -19,8 +19,8 @@ void* fc_make_config(String_View* key, void* user)
     return config;
 }
 
-void fc_config_destroy(void* ptr)
+void fc_config_destroy(void* ptr, b8 retain_pointer, b8 retain_resources)
 {
-    FILE_CENTER_TRACE("fc_config_destroy: config=%p", ptr);
-    config_destroy((Config*)ptr);
+    FILE_CENTER_TRACE("fc_config_destroy: retain_pointer=%u retain_resources=%u config=%p", retain_pointer, retain_resources, ptr);
+    config_destroy((Config*)ptr, retain_pointer, retain_resources);
 }

@@ -4,12 +4,10 @@
 #include"data_structures/hashmap.h"
 #include"data_structures/string.h"
 
-/*
- *  Path-keyed asset registry: interned String_View* → void* plus iteration list.
- *  Used by File Center for files / configs / images / shaders / meshes.
- *  Does not free payloads unless destroy_fn is passed to asset_storage_destroy.
- */
 
+/*
+ *  Cleans up memory for an asset; passed to asset_storage_create.
+ */
 typedef void (*Asset_Destroy_Fn)(void* asset, b8 retain_pointer, b8 retain_resources);
 
 /*
