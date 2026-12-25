@@ -150,20 +150,13 @@ u64 file_size(Mint_File_Handle handle)
     {
         return 0;
     }
-    u64 current = file_tell(handle);
-
-    if (!file_seek(handle, 0, FILE_SEEK_END))
-    {
-        return 0;
-    }
-    u64 size = file_tell(handle);
-
-    if (!file_seek(handle, (i64)current, FILE_SEEK_BEGIN))
+    struct stat st;
+    if (fstat((int)handle.handle, &st) != 0)
     {
         return 0;
     }
 
-    return size;
+    return (u64)st.st_size;
 }
 
 File_Info file_info(const char* path)
@@ -181,8 +174,13 @@ File_Info file_info(const char* path)
     info.is_directory = S_ISDIR(st.st_mode);
 
     // Seconds since Unix epoch
-    info.last_write= (Mint_Time)st.st_mtim.tv_sec* 1000000000 +
-                (Mint_Time)st.st_mtim.tv_nsec;
+ #ifdef __APPLE__
+    info.last_write = (Mint_Time)st.st_mtimespec.tv_sec * 1000000000 +
+                      (Mint_Time)st.st_mtimespec.tv_nsec;
+#else
+    info.last_write = (Mint_Time)st.st_mtim.tv_sec * 1000000000 +
+                      (Mint_Time)st.st_mtim.tv_nsec;
+#endif
 
     info.path = path;
     return info;

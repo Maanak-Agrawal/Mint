@@ -68,7 +68,7 @@ Line_Pipeline line_pipeline_create(Mat3* projection, Shader* shader, Camera* cam
         .gpu_buffer = pipeline_gpu_buffer_create(shape2D_mesh, line_uniform_set, line_pipeline_link_quad_mesh, line_pipeline_link_instance_data),
     };
 
-    GRAPHICS_ASSERT(graphics_program_compile(&pipeline.program), "Line Pipeline shader compile/link Failed");
+    graphics_program_compile(&pipeline.program);
     return pipeline;
 }
 
@@ -85,12 +85,12 @@ void line_pipeline_render(Line_Pipeline* pipeline, Mint_Graphics_CPU_Storage_Reg
     GRAPHICS_ASSERT(pipeline != NULL, "cannot render a NULL line pipeline");
 
     Graphics_Program* program = &pipeline->program;
-    graphics_program_bind(program);
     if (program->shader->dirty)
     {
         GRAPHICS_INFO("Hot-reloading shader");
-        GRAPHICS_ASSERT(graphics_program_relink(program), "Hot-reload shader compile failed");
+        graphics_program_relink(program);
     }
+    graphics_program_bind(program);
 
     graphics_program_set_uniform_mat3(program, "projection", *pipeline->projection);
     graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera->zoom);

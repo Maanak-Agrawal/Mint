@@ -11,4 +11,4 @@ typedef struct
 
 String_View* fc_shader_cache_key(const char* vertex_path, const char* fragment_path);
 void* fc_make_shader(String_View* key, void* user);
-void fc_shader_destroy(void* ptr);
+void fc_shader_destroy(void* ptr, b8 retain_pointer, b8 retain_resources);

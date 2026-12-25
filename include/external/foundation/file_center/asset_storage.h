@@ -4,13 +4,11 @@
 #include"data_structures/hashmap.h"
 #include"data_structures/string.h"
 
-/*
- *  Path-keyed asset registry: interned String_View* → void* plus iteration list.
- *  Used by File Center for files / configs / images / shaders / meshes.
- *  Does not free payloads unless destroy_fn is passed to asset_storage_destroy.
- */
 
-typedef void (*Asset_Destroy_Fn)(void* asset);
+/*
+ *  Cleans up memory for an asset; passed to asset_storage_create.
+ */
+typedef void (*Asset_Destroy_Fn)(void* asset, b8 retain_pointer, b8 retain_resources);
 
 /*
  *  Build a new asset for `key`. Return NULL on failure (caller logs).
@@ -19,10 +17,11 @@ typedef void* (*Asset_Load_Fn)(String_View* key, void* user);
 
 typedef struct
 {
-    Hashmap by_key;
-    Array* all;
+    Asset_Destroy_Fn destructor;
+    Hashmap assets;
     Array* search_directories; /* Array of String_View* */
     const char* label; /* for logs, e.g. "Config", "Image" */
+    u64 asset_size;
 } Asset_Storage;
 
 /*
@@ -45,7 +44,15 @@ typedef struct
  *  separators or '|' use the key as-is. Storage owns the Array (destroyed on destroy).
  *  Shader storage keeps roots for loader-side resolution; pair keys are never joined here.
  */
-Asset_Storage asset_storage_create(u64 initial_capacity, const char* label, Array* search_directories);
+Asset_Storage asset_storage_create(u64 initial_capacity, const char* label, u64 size, u64 align, Array* search_directories, Asset_Destroy_Fn destructor);
+#define asset_storage_create_mac(cap, label, type, search_directories, destroy_fn) ( asset_storage_create(cap, label, sizeof(type), alignof(type), search_directories, destroy_fn) )
+
+
+/*
+ *  call destroy_fn on each non-NULL entry, then destroy containers.
+ *  destroy_fn may be NULL (entries are not freed — only the containers).
+ */
+void asset_storage_destroy(Asset_Storage* storage);
 
 /*
  *  Lookup by canonical path key. NULL if missing or bad args.
@@ -60,7 +67,7 @@ void* asset_storage_get(Asset_Storage* storage, String_View* key);
  *  else CWD fallback intern(key). Any relative path (incl. with '/' ) — unlike
  *  get / get_or_load bare-name-only joins. Used by shader open + hotswap.
  */
-String_View* asset_storage_resolve_under(Array* roots, String_View* key);
+String_View* asset_storage_resolve_path(Array* roots, String_View* key);
 
 /*
  *  Resolve key against storage->search_directories (any relative, not bare-only).
@@ -71,9 +78,8 @@ String_View* asset_storage_resolve_under(Array* roots, String_View* key);
 Asset_Resolved asset_storage_resolve(Asset_Storage* storage, String_View* key);
 
 /*
- *  Register asset under key. New key → append to `all`.
- *  Same key with a different pointer → replace the entry in `all` (no double-destroy).
- *  Ignores NULL storage/key/asset (logs error).
+ *  If "key" is not already registered; puts to "assets"
+ *  If "key" is present, does an in-place swap.
  */
 void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset);
 
@@ -81,15 +87,4 @@ void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset);
  *  Cache hit → return existing. Else call load(key, user); on success put + log loaded.
  *  Returns NULL if load fails (load should log details) or args are bad.
  */
-void* asset_storage_get_or_load(
-    Asset_Storage* storage,
-    String_View* key,
-    Asset_Load_Fn load,
-    void* user
-);
-
-/*
- *  Walk `all`, call destroy_fn on each non-NULL entry, then destroy containers.
- *  destroy_fn may be NULL (entries are not freed — only the containers).
- */
-void asset_storage_destroy(Asset_Storage* storage, Asset_Destroy_Fn destroy_fn);
+void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_Load_Fn load, void* user);

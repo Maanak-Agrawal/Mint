@@ -18,9 +18,9 @@ typedef enum {
  *  Cursor origin for file_seek().
  */
 typedef enum {
-    FILE_SEEK_END,
     FILE_SEEK_BEGIN,
-    FILE_SEEK_CURRENT
+    FILE_SEEK_CURRENT,
+    FILE_SEEK_END
 } File_Seek_Mode;
 
 /*
@@ -98,8 +98,8 @@ b8 file_seek(Mint_File_Handle handle, i64 offset, File_Seek_Mode mode);
 u64 file_tell(Mint_File_Handle handle);
 
 /*
- *  Returns the file byte length. Restores the prior cursor on success.
- *  Returns 0 if handle invalid or any seek/tell step fails.
+ *  Returns the file byte length.
+ *  Returns 0 if handle invalid or any OS errors
  */
 u64 file_size(Mint_File_Handle handle);
 

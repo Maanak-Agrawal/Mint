@@ -189,6 +189,7 @@ void mint_logger_hotswap()
 
     if (log_config != NULL && log_config->dirty)
     {
+        ENGINE_DEBUG("reloading logger");
         logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine");
         logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory");
         logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure");

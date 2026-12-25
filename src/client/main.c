@@ -27,6 +27,7 @@ int main()
 {
     Mint_Desc mint_descriptor = mint_desc_default();
     mint_descriptor.fps = 240;
+    mint_descriptor.hotswap_enabled = true;
     mint_init(mint_descriptor);
     Camera* cam = mint_get_camera();
 

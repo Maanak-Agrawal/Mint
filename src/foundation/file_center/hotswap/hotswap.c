@@ -1,9 +1,7 @@
-#include"file_center/log.h"
-#include"file_center/hotswap/hotswap.h"
 #ifndef MINT_ENABLE_HOT_RELOAD
 
 #define ERROR_MSG \
-    FILE_CENTER_WARNING("hotswap_register: hot reload is not enabled. To enable, compile with DEBUG flag, or define macro DEBUG."); \
+    FILE_CENTER_WARNING("hotswap_register: hot reload is not enabled. To enable, compile with: '-DMINT_ENABLE_HOT_RELOAD=ON' if using CMake."); \
     return;
 void hotswap_register(String_View* path, Asset_Type type) { ERROR_MSG }
 
@@ -13,6 +11,15 @@ void hotswap_check() { ERROR_MSG };
 
 #endif
 #ifdef MINT_ENABLE_HOT_RELOAD
+#include "core/memory_context.h"
+#include "core/types.h"
+#include "data_structures/string.h"
+#include "file_center/loaders/config.h"
+#include "file_center/loaders/file.h"
+#include"file_center/log.h"
+#include "graphics/shader.h"
+#include "platform/file.h"
+#include"file_center/hotswap/hotswap.h"
 
 #include"file_center/hotswap/hotswap.h"
 #include"file_center/file_center.h"
@@ -81,9 +88,8 @@ void hotswap_check_shader()
     }
 
     u64 n = asset_files_info->length;
-    Arena* scratch = memory_context.scratch_arena;
-    u64 mark = scratch->pos;
-    File_Info* current = arallocate_n(scratch, File_Info, n, MINT_ALLOCATION_NONE);
+    u64 mark = memory_context.scratch_arena->pos;
+    File_Info* current = arallocate_n(memory_context.scratch_arena, File_Info, n, MINT_ALLOCATION_NONE);
     FILE_CENTER_ASSERT(current != NULL, "hotswap_check_shader: failed to allocate current file infos");
 
     // One OS stat per registered path — resolve under shader_paths, then reuse below.
@@ -98,14 +104,20 @@ void hotswap_check_shader()
             continue;
         }
         current[i] = file_info(resolved.resolved->chars);
+        current[i].path = resolved.resolved->chars;
     }
 
     for (u64 i = 0; i < n; i++)
     {
+        if (!current[i].exists)
+        {
+            continue;
+        }
+
         File_Info* stored1 = (File_Info*)array_get(asset_files_info, i);
         for (u64 j = 0; j < n; j++)
         {
-            if (i == j)
+            if (!current[j].exists || i >= j)
             {
                 continue;
             }
@@ -119,79 +131,88 @@ void hotswap_check_shader()
 
             if (current[i].last_write > stored1->last_write || current[j].last_write > stored2->last_write)
             {
+                // always reload the raw files:
+                String_View path = string_view_from_cstr(current[i].path);
+                Mint_File_Handle* raw = fc_make_file(&path, (void*)(uintptr_t)(FILE_READ));
+                asset_storage_put(&file_center.resources, &path, raw);
+                path = string_view_from_cstr(current[j].path);
+                raw = fc_make_file(&path, (void*)(uintptr_t)(FILE_READ));
+                asset_storage_put(&file_center.resources, &path, raw);
+
+                // reload the shader itself (since there is nothing to reload, just mark it dirty. Reloading raw files handles everything that FC is responsible for.):
                 asset->dirty = true;
             }
         }
     }
 
+    // assume hot-reload successful
     for (u64 i = 0; i < n; i++)
     {
         File_Info* stored = (File_Info*)array_get(asset_files_info, i);
         hotswap_update_info_preserve_path(stored, &current[i]);
     }
 
-    arena_popto(scratch, mark);
+    arena_popto(memory_context.scratch_arena, mark);
 }
 
-/*
- *  Reload helpers take a resolved filesystem path (search-root join), not the
- *  bare caller key. fc_make_* opens the path as-is (no search-dir walk).
- *  Payload is swapped into the cached asset shell so pointer identity is kept.
- */
-static b8 reload_config(const char* fs_path, Config* asset)
+static b8 reload_config(const char* fs_path)
 {
-    if (asset == NULL || fs_path == NULL)
+    if (fs_path == NULL)
     {
         return false;
     }
 
     /* Fresh open so atomic editor saves (unlink+create) are visible. */
-    Mint_File_Handle owned_source = asset->source;
-    Mint_File_Handle source = file_open(fs_path, FILE_READ);
-    FILE_CENTER_ASSERT(source.valid, "Hot reload config at %c failed (open)", fs_path);
-    FILE_CENTER_ASSERT(config_reload(asset, source), "Hot reload config at %c failed", fs_path);
-    file_close(&source);
-    asset->source = owned_source;
+    String_View key = string_view_from_cstr(fs_path);
+    Config* fresh = fc_make_config(&key, NULL);
+    if (fresh == NULL)
+    {
+        FILE_CENTER_WARNING("Hot reload config at %c failed (race against editor)", fs_path);
+        return false;
+    }
+
+    fresh->dirty = true;
+    asset_storage_put(&file_center.configs, &key, fresh);
     return true;
 }
 
-static b8 reload_image(const char* fs_path, Image* asset)
+static b8 reload_image(const char* fs_path)
 {
-    if (asset == NULL || fs_path == NULL)
+    if (fs_path == NULL)
     {
         return false;
     }
 
     String_View path = string_view_from_cstr(fs_path);
-    Image* fresh = (Image*)fc_make_image(&path, NULL);
-    FILE_CENTER_ASSERT(fresh != NULL, "Hot reload image at %c failed", fs_path);
+    Image* fresh = (Image*)(fc_make_image(&path, NULL));
+    if (fresh == NULL)
+    {
+        FILE_CENTER_WARNING("Hot reload image at %c failed (race against editor)", fs_path);
+        return false;
+    }
 
-    u8* old_bytes = asset->bytes;
-    *asset = *fresh;
-    asset->dirty = true;
-    fresh->bytes = old_bytes;
-    fc_image_destroy(fresh);
+    fresh->dirty = true;
+    asset_storage_put(&file_center.images, &path, fresh);
     return true;
 }
 
-static b8 reload_mesh(const char* fs_path, Mesh* asset)
+static b8 reload_mesh(const char* fs_path)
 {
-    if (asset == NULL || fs_path == NULL)
+    if (fs_path == NULL)
     {
         return false;
     }
 
     String_View path = string_view_from_cstr(fs_path);
-    Mesh* fresh = (Mesh*)fc_make_mesh(&path, NULL);
-    FILE_CENTER_ASSERT(fresh != NULL, "Hot reload image at %c failed", fs_path);
+    Mesh* fresh = (Mesh*)(fc_make_mesh(&path, NULL));
+    if (fresh == NULL)
+    {
+        FILE_CENTER_WARNING("Hot reload mesh at %c failed (race against editor)", fs_path);
+        return false;
+    }
 
-    const f32* old_vertices = asset->vertices;
-    const u32* old_indices = asset->vertex_indices;
-    *asset = *fresh;
-    asset->dirty = true;
-    fresh->vertices = old_vertices;
-    fresh->vertex_indices = old_indices;
-    fc_mesh_destroy(fresh);
+    fresh->dirty = true;
+    asset_storage_put(&file_center.meshes, &path, fresh);
     return true;
 }
 
@@ -224,36 +245,27 @@ void hotswap_check_generic(const Asset_Type type)
         {
             continue;
         }
+        // always reload the raw file:
+        Mint_File_Handle* raw = fc_make_file(resolved.resolved, NULL);
+        asset_storage_put(&file_center.resources, resolved.resolved, raw);
 
         /*
          *  Mutate the asset keyed by the caller path (e.g. "log.json"), not a
          *  second entry under the resolved FS path. Open/reload via the resolved
          *  path so fc_make_* does not look for a bare name under CWD.
          */
-        void* asset = resolved.asset;
         b8 ok = false;
         switch (type)
         {
             case ASSET_TYPE_CONFIG:
-                if (asset == NULL)
-                {
-                    asset = fc_config_load(info->path);
-                }
-                ok = reload_config(resolved.resolved->chars, (Config*)asset);
+
+                reload_config(resolved.resolved->chars);
                 break;
             case ASSET_TYPE_IMAGE:
-                if (asset == NULL)
-                {
-                    asset = image_load(info->path);
-                }
-                ok = reload_image(resolved.resolved->chars, (Image*)asset);
+                ok = reload_image(resolved.resolved->chars);
                 break;
             case ASSET_TYPE_MESH:
-                if (asset == NULL)
-                {
-                    asset = mesh_load(info->path);
-                }
-                ok = reload_mesh(resolved.resolved->chars, (Mesh*)asset);
+                ok = reload_mesh(resolved.resolved->chars);
                 break;
             default:
                 FILE_CENTER_ASSERT(false, "hotswap_check: invalid asset type");

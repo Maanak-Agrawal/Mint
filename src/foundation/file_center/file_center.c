@@ -6,16 +6,24 @@
 #include"file_center/loaders/image.h"
 #include"file_center/loaders/shader.h"
 #include"file_center/loaders/mesh.h"
+#include "graphics/shader.h"
+#include "platform/file.h"
 #include<string.h>
 
-File_Center file_center;
+File_Center file_center = (File_Center){0};
+b8 initialized;
 
 void file_center_init(const char* config_path)
 {
+    if (initialized)
+    {
+        FILE_CENTER_WARNING("File Center already initialized. Call shutdown first.");
+        return;
+    }
     FILE_CENTER_INFO("Initializing File Center");
 
     file_center = (File_Center){
-        .resources = asset_storage_create(32, "File", NULL),
+        .resources = asset_storage_create_mac(32, "File", Mint_File_Handle, NULL, fc_file_destroy),
     };
 
     Mint_File_Handle* boot_file = fc_file_load(config_path, FILE_READ);
@@ -30,40 +38,31 @@ void file_center_init(const char* config_path)
     Array* shader_paths = fc_own_search_dirs(config_get_string_array(config, "shader_paths"));
 
     // NULL search dirs → loaders expect CWD-relative / absolute paths as given.
-    file_center.configs = asset_storage_create(32, "Config", config_paths);
-    file_center.images = asset_storage_create(32, "Image", image_paths);
-    file_center.shaders = asset_storage_create(32, "Shader", shader_paths);
-    file_center.meshes = asset_storage_create(32, "Mesh", mesh_paths);
+    file_center.configs = asset_storage_create_mac(32, "Config", Config, config_paths, fc_config_destroy);
+    file_center.images = asset_storage_create_mac(32, "Image", Image, image_paths, fc_image_destroy);
+    file_center.shaders = asset_storage_create_mac(32, "Shader", Shader, shader_paths, fc_shader_destroy);
+    file_center.meshes = asset_storage_create_mac(32, "Mesh", Mesh, mesh_paths, fc_mesh_destroy);
 
-    config_destroy(config);
+    config_destroy(config, false, false);
     fc_config_load(config_path);
+    initialized = true;
     FILE_CENTER_INFO("Finished Initialization of File Center");
 }
 
 void file_center_shutdown()
 {
+    if (!initialized)
+    {
+        FILE_CENTER_WARNING("File center never initialized. Please initialize before shutting down.");
+        return;
+    }
     FILE_CENTER_INFO("Shutting down File Center");
 
-    if (&file_center.meshes)
-    {
-        asset_storage_destroy(&file_center.meshes, fc_mesh_destroy);
-    }
-    if (&file_center.shaders)
-    {
-        asset_storage_destroy(&file_center.shaders, fc_shader_destroy);
-    }
-    if (&file_center.images)
-    {
-        asset_storage_destroy(&file_center.images, fc_image_destroy);
-    }
-    if (&file_center.configs)
-    {
-        asset_storage_destroy(&file_center.configs, fc_config_destroy);
-    }
-    if (&file_center.resources)
-    {
-        asset_storage_destroy(&file_center.resources, fc_file_destroy);
-    }
+    asset_storage_destroy(&file_center.meshes);
+    asset_storage_destroy(&file_center.shaders);
+    asset_storage_destroy(&file_center.images);
+    asset_storage_destroy(&file_center.configs);
+    asset_storage_destroy(&file_center.resources);
 
     #ifdef MINT_ENABLE_HOT_RELOAD
     for (u64 i = 0; i < ASSET_TYPE_COUNT; i++)
@@ -76,6 +75,7 @@ void file_center_shutdown()
     #endif
 
     file_center = (File_Center){0};
+    initialized = false;
 
     FILE_CENTER_INFO("File Center shutdown complete");
 }
@@ -123,13 +123,12 @@ Image* image_load(const char* path)
 
 Shader* shader_load(const char* vertex_path, const char* fragment_path)
 {
-    if (!fc_path_ok("shader_load", vertex_path, "vertex_path") || !fc_path_ok("shader_load", fragment_path, "fragment_path"))
-    {
-        return NULL;
-    }
+    // called here because validation is private to fc. fc_shader_cache_key doesn't have access to it.
+    fc_validate_path("shader_load", vertex_path, "vertex_path");
+    fc_validate_path("shader_load", fragment_path, "fragment_path");
 
     String_View* key = fc_shader_cache_key(vertex_path, fragment_path);
-    FILE_CENTER_ASSERT(key != NULL, "shader_load: failed to build cahce key (key=%p)", key);
+    FILE_CENTER_ASSERT(key != NULL, "shader_load: failed to build cache key (key=%p)", key);
     Shader_Load_Ctx ctx = {
         .vertex_path = vertex_path,
         .fragment_path = fragment_path,

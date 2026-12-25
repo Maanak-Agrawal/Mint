@@ -21,14 +21,20 @@ void* fc_make_file(String_View* key, void* user)
     return handle;
 }
 
-void fc_file_destroy(void* ptr)
+void fc_file_destroy(void* ptr, b8 retain_pointer, b8 retain_resources)
 {
     Mint_File_Handle* handle = (Mint_File_Handle*)ptr;
     if (handle == NULL)
     {
         return;
     }
-    FILE_CENTER_TRACE("fc_file_destroy: handle=%p os=%u mode=%i", handle, handle->handle, (i64)handle->mode);
-    file_close(handle);
-    freelist_free(memory_context.persistent_heap, (b8*)handle);
+    FILE_CENTER_TRACE("fc_file_destroy: retain_pointer=%u retain_resources=%u handle=%p os=%u mode=%i", retain_pointer, retain_resources, handle, handle->handle, (i64)handle->mode);
+    if (!retain_resources)
+    {
+        file_close(handle);
+    }
+    if (!retain_pointer)
+    {
+        freelist_free(memory_context.persistent_heap, (b8*)handle);
+    }
 }

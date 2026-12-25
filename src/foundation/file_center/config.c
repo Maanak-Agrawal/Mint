@@ -126,7 +126,7 @@ Config* config_parse(const void* bytes, u64 length, Generic_Allocator* allocator
     *code = config_parse_into(config, bytes, length);
     if (*code != CONFIG_OK)
     {
-        config_destroy(config);
+        config_destroy(config, true, true);
         return NULL;
     }
     FILE_CENTER_TRACE("config_parse: ok (%u bytes)", length != 0 ? length : (u64)strlen((const char*)bytes));
@@ -173,7 +173,7 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
     if (*code != CONFIG_OK)
     {
         FILE_CENTER_TRACE("config_load: parse failed, destroying config");
-        config_destroy(config);
+        config_destroy(config, true, true);
         return NULL;
     }
     FILE_CENTER_TRACE("config_load: ok");
@@ -182,26 +182,27 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
 
 /* --- destroy ------------------------------------------------------------- */
 
-void config_destroy(Config* config)
+void config_destroy(Config* config, b8 retain_pointer, b8 retain_resources)
 {
     if (config == NULL)
     {
         return;
     }
-
-    FILE_CENTER_TRACE("config_destroy: config=%p handle=%p", config, config->handle);
-
+    FILE_CENTER_TRACE("config_destroy: retain_pointer=%u retain_resources=%u config=%p handle=%p", retain_pointer, retain_resources, config, config->handle);
     Generic_Allocator allocator = config->allocator;
 
-    if (config->handle != NULL)
+    if (!retain_resources && config->handle != NULL)
     {
         yyjson_doc_free(config_doc(config));
         config->handle = NULL;
     }
 
-    if (config_allocator_ok(&allocator))
+    if (!retain_pointer)
     {
-        generic_free(&allocator, (u8*)config);
+        if (config_allocator_ok(&allocator))
+        {
+            generic_free(&allocator, (u8*)config);
+        }
     }
 }
 

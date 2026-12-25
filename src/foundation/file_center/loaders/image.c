@@ -11,9 +11,18 @@
 void* fc_make_image(String_View* key, void* user)
 {
     (void)user;
+    if (key == NULL || key->chars == NULL)
+    {
+        FILE_CENTER_WARNING("fc_make_image: bad key %p", key);
+        return NULL;
+    }
 
     Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
-    FILE_CENTER_ASSERT(source != NULL, "image_load: failed to open source for '%c'", key->chars);
+    if (source == NULL || !source->valid)
+    {
+        FILE_CENTER_WARNING("fc_make_image: failed to open source for '%c'", key->chars);
+        return NULL;
+    }
 
     u64 size = file_size(*source);
     FILE_CENTER_ASSERT(file_seek(*source, 0, FILE_SEEK_BEGIN), "image_load: failed to seek '%c' to begin", key->chars);
@@ -69,7 +78,7 @@ void* fc_make_image(String_View* key, void* user)
     return image;
 }
 
-void fc_image_destroy(void* ptr)
+void fc_image_destroy(void* ptr, b8 retain_pointer, b8 retain_resources)
 {
     Image* image = (Image*)ptr;
     if (image == NULL)
@@ -77,16 +86,16 @@ void fc_image_destroy(void* ptr)
         return;
     }
 
-    FILE_CENTER_TRACE(
-        "fc_image_destroy: image=%p %ux%u channels=%i",
-        image, (u64)image->width, (u64)image->height, (i64)image->channels
-    );
+    FILE_CENTER_TRACE("fc_image_destroy: retain_pointer=%u retain_resources=%u image=%p %ux%u channels=%i", retain_pointer, retain_resources, image, (u64)image->width, (u64)image->height, (i64)image->channels);
 
-    if (image->bytes != NULL)
+    if (!retain_resources && image->bytes != NULL)
     {
         stbi_image_free(image->bytes);
         image->bytes = NULL;
     }
 
-    freelist_free(memory_context.persistent_heap, (b8*)image);
+    if (!retain_pointer)
+    {
+        freelist_free(memory_context.persistent_heap, (b8*)image);
+    }
 }

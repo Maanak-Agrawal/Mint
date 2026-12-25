@@ -40,7 +40,7 @@ String_View* fc_shader_cache_key(const char* vertex_path, const char* fragment_p
 static Mint_File_Handle* fc_shader_open(Array* roots, const char* path)
 {
     String_View path_view = path_from_cstr(path);
-    String_View* resolved = asset_storage_resolve_under(roots, &path_view);
+    String_View* resolved = asset_storage_resolve_path(roots, &path_view);
     if (resolved == NULL || resolved->chars == NULL)
     {
         return NULL;
@@ -63,16 +63,13 @@ void* fc_make_shader(String_View* key, void* user)
     FILE_CENTER_ASSERT(shader != NULL, "shader_load: failed to allocate Shader");
 
     shader->dirty = false;
-    shader->vertex = *vertex;
-    shader->fragment = *fragment;
-    FILE_CENTER_TRACE(
-        "fc_make_shader: vert='%c' frag='%c'",
-        ctx->vertex_path, ctx->fragment_path
-    );
+    shader->vertex = vertex;
+    shader->fragment = fragment;
+    FILE_CENTER_TRACE("fc_make_shader: vert='%c' frag='%c'",ctx->vertex_path, ctx->fragment_path);
     return shader;
 }
 
-void fc_shader_destroy(void* ptr)
+void fc_shader_destroy(void* ptr, b8 retain_pointer, b8 retain_resources)
 {
     Shader* shader = (Shader*)ptr;
     if (shader == NULL)
@@ -80,6 +77,9 @@ void fc_shader_destroy(void* ptr)
         return;
     }
 
-    FILE_CENTER_TRACE("fc_shader_destroy: shader=%p", shader);
-    freelist_free(memory_context.persistent_heap, (b8*)shader);
+    FILE_CENTER_TRACE("fc_shader_destroy:  retain_pointer=%u retain_resources=%u shader=%p", retain_pointer, retain_resources, shader);
+    if (!retain_pointer)
+    {
+        freelist_free(memory_context.persistent_heap, (b8*)shader);
+    }
 }

@@ -9,6 +9,11 @@
 #include"platform/file.h"
 #include"util/path.h"
 #include<string.h>
+#include "file_center/loaders/config.h"
+#include "file_center/loaders/shader.h"
+#include "file_center/loaders/image.h"
+#include "file_center/loaders/mesh.h"
+#include "file_center/loaders/file.h"
 
 #define FIXTURE_JSON   "tests/fixtures/sample.json"
 #define FIXTURE_OBJ    "tests/fixtures/sample.obj"
@@ -88,7 +93,7 @@ static void test_config_parse(void)
     ENGINE_ASSERT(config_get_string_array(config, "missing") == NULL, "config_get_string_array missing");
     ENGINE_ASSERT(config_get_string_array(config, "name") == NULL, "config_get_string_array wrong type");
 
-    config_destroy(config);
+    config_destroy(config, true, true);
 }
 
 static void test_fc_file_and_config(void)
@@ -150,14 +155,14 @@ static void test_fc_shader(void)
 {
     Shader* shader = shader_load(FIXTURE_VERT, FIXTURE_FRAG);
     ENGINE_ASSERT(shader != NULL, "shader_load");
-    ENGINE_ASSERT(shader->vertex.valid && shader->fragment.valid, "shader handles");
+    ENGINE_ASSERT(shader->vertex->valid && shader->fragment->valid, "shader handles");
     Shader* again = shader_load(FIXTURE_VERT, FIXTURE_FRAG);
     ENGINE_ASSERT(shader == again, "shader_load cache hit");
 
     /* Relative to boot shader_paths (src/graphics/pipelines/). */
     Shader* rect = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
     ENGINE_ASSERT(rect != NULL, "shader_load under shader_paths");
-    ENGINE_ASSERT(rect->vertex.valid && rect->fragment.valid, "rectangle shader handles");
+    ENGINE_ASSERT(rect->vertex->valid && rect->fragment->valid, "rectangle shader handles");
     Shader* rect_again = shader_load("rectangle/rectangle.vert", "rectangle/rectangle.frag");
     ENGINE_ASSERT(rect == rect_again, "shader_paths relative cache hit");
     ENGINE_ASSERT(rect != shader, "fixture vs rectangle are distinct pairs");
@@ -191,7 +196,7 @@ static void test_config_reload(void)
     ENGINE_ASSERT(config->dirty == true, "config_reload sets dirty");
     ENGINE_ASSERT(config_get_u32(config, "width") == 800, "config_reload new width");
     file_close(&source);
-    config_destroy(config);
+    config_destroy(config, true, true);
 }
 
 static void test_hotswap_bare_config(void)
@@ -225,29 +230,29 @@ static void test_asset_storage_resolve(void)
     ENGINE_ASSERT(shader_root != NULL, "intern shader root");
     array_push(shader_roots, shader_root);
 
-    Asset_Storage shaders = asset_storage_create(4, "TestShader", shader_roots);
+    Asset_Storage shaders = asset_storage_create_mac(4, "TestShader", Shader, shader_roots, fc_shader_destroy);
     String_View rel = string_view_from_cstr("rectangle/rectangle.vert");
     Asset_Resolved r = asset_storage_resolve(&shaders, &rel);
     ENGINE_ASSERT(r.resolved != NULL && r.resolved->chars != NULL, "resolve relative shader");
     ENGINE_ASSERT(file_info(r.resolved->chars).exists, "resolved shader path exists");
     ENGINE_ASSERT(r.asset == NULL, "resolve without cache put");
 
-    String_View* under = asset_storage_resolve_under(shader_roots, &rel);
+    String_View* under = asset_storage_resolve_path(shader_roots, &rel);
     ENGINE_ASSERT(under != NULL && under == r.resolved, "resolve_under matches resolve path");
 
-    asset_storage_destroy(&shaders, NULL);
+    asset_storage_destroy(&shaders);
 
     Array* config_roots = arr_create_reserve(String_View, Array_Value, 1);
     String_View* config_root = path_intern_key(path_from_cstr("data/configs/"));
     ENGINE_ASSERT(config_root != NULL, "intern config root");
     array_push(config_roots, config_root);
 
-    Asset_Storage configs = asset_storage_create(4, "TestConfig", config_roots);
+    Asset_Storage configs = asset_storage_create_mac(4, "TestConfig", Config, config_roots, fc_config_destroy);
     String_View bare = string_view_from_cstr(FC_BOOT_BARE);
     Asset_Resolved bare_r = asset_storage_resolve(&configs, &bare);
     ENGINE_ASSERT(bare_r.resolved != NULL, "resolve bare config");
     ENGINE_ASSERT(file_info(bare_r.resolved->chars).exists, "resolved bare config exists");
-    asset_storage_destroy(&configs, NULL);
+    asset_storage_destroy(&configs);
 }
 
 static void test_hotswap_relative_shader(void)

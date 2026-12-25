@@ -59,7 +59,7 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
  *  Free yyjson doc and the Config object via the stored allocator. Safe on NULL.
  *  Does not close source.
  */
-void config_destroy(Config* config);
+void config_destroy(Config* config, b8 retain_pointer, b8 retain_resources);
 
 /*
  *  Re-read `source` and replace the yyjson doc on an existing Config (same pointer).
