@@ -1,3 +1,6 @@
+#include"file_center/file_center.h"
+#include"file_center/log.h"
+
 #ifndef MINT_ENABLE_HOT_RELOAD
 
 #define ERROR_MSG \
@@ -11,24 +14,20 @@ void hotswap_check() { ERROR_MSG };
 
 #endif
 #ifdef MINT_ENABLE_HOT_RELOAD
-#include "core/memory_context.h"
-#include "core/types.h"
-#include "data_structures/string.h"
+#include"file_center/hotswap/hotswap.h"
+#include"file_center/internal/file_center_priv.h"
 #include "file_center/loaders/config.h"
 #include "file_center/loaders/file.h"
-#include"file_center/log.h"
-#include "graphics/shader.h"
-#include "platform/file.h"
-#include"file_center/hotswap/hotswap.h"
-
-#include"file_center/hotswap/hotswap.h"
-#include"file_center/file_center.h"
-#include"file_center/internal/file_center_priv.h"
-#include"file_center/asset_storage.h"
 #include"file_center/loaders/shader.h"
 #include"file_center/loaders/mesh.h"
 #include"file_center/loaders/image.h"
+#include"file_center/asset_storage.h"
 #include"file_center/config.h"
+#include "platform/file.h"
+#include "core/types.h"
+#include "core/memory_context.h"
+#include "data_structures/string.h"
+#include "graphics/shader.h"
 #include"util/path.h"
 
 

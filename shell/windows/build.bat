@@ -7,6 +7,8 @@ cmake -B build\release -G Ninja ^
     -DCMAKE_C_COMPILER=gcc ^
     -DCMAKE_BUILD_TYPE=Release ^
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    -DMINT_ENABLE_HOT_RELOAD=OFF ^
+    -DMINT_ENABLE_LOG_ALWAYS_FLUSH=OFF
 
 ninja -C build\release
 
