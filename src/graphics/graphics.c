@@ -23,6 +23,7 @@
 typedef struct 
 {
     b8 valid;
+    Config* config;
     u32 win_height;
     u32 win_width;
     Camera camera;
@@ -47,15 +48,20 @@ void mint_graphics_init(const char* config_path)
     GRAPHICS_ASSERT(gladLoadGL(), "Failed to load OpenGL via GLAD");
     glEnable(GL_DEPTH_TEST); 
 
-    Config* config = fc_config_load(config_path);
-    if (config != NULL) 
+    graphics.config = fc_config_load(config_path);
+    if (graphics.config != NULL)
     {
-        if (config_get_bool(config, "logging"))
+        if (config_get_bool(graphics.config, "logging"))
         {
-            mint_logger_register_channel(mint_default_logger(), MINT_LOG_GRAPHICS, config_get_string(config, "log_level").chars);
+            mint_logger_register_channel(mint_default_logger(), MINT_LOG_GRAPHICS, config_get_string(graphics.config, "log_level").chars);
         }
 
-        graphics.camera = camera_create(config_get_vec2(config, "camera_start_pos"), config_get_f32(config, "camera_zoom"));
+        graphics.camera = camera_create(config_get_vec2(graphics.config, "camera_start_pos"), config_get_f32(graphics.config, "camera_zoom"));
+
+        #ifdef MINT_ENABLE_HOT_RELOAD
+            String_View conf_path_sv = string_view_from_cstr(config_path);
+            hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
+        #endif
     }
     else
     {
@@ -78,20 +84,26 @@ void mint_graphics_init(const char* config_path)
     String_View rectangle_fragment_path = string_view_from_cstr("shape/rectangle.frag");
     Shader* rectangle_shader = shader_load(shape2D_vertex_path.chars, rectangle_fragment_path.chars);
     GRAPHICS_ASSERT(rectangle_shader != NULL, "Failed to load rectangle shaders");
-    hotswap_register_shader(&shape2D_vertex_path, &rectangle_fragment_path);
+    #ifdef MINT_ENABLE_HOT_RELOAD
+        hotswap_register_shader(&shape2D_vertex_path, &rectangle_fragment_path);
+    #endif
     graphics.rectangle_pipeline = shape2D_pipeline_create(&graphics.projection_mat, rectangle_shader, &graphics.camera);
 
     String_View circle_fragment_path = string_view_from_cstr("shape/circle.frag");
     Shader* circle_shader = shader_load(shape2D_vertex_path.chars, circle_fragment_path.chars);
     GRAPHICS_ASSERT(circle_shader != NULL, "Failed to load circle shaders");
-    hotswap_register_shader(&shape2D_vertex_path, &circle_fragment_path);
+    #ifdef MINT_ENABLE_HOT_RELOAD
+        hotswap_register_shader(&shape2D_vertex_path, &circle_fragment_path);
+    #endif
     graphics.circle_pipeline = shape2D_pipeline_create(&graphics.projection_mat, circle_shader, &graphics.camera);
 
     String_View line_vertex_path = string_view_from_cstr("line/line.vert");
     String_View line_fragment_path = string_view_from_cstr("line/line.frag");
     Shader* line_shader = shader_load(line_vertex_path.chars, line_fragment_path.chars);
     GRAPHICS_ASSERT(line_shader != NULL, "Failed to load line shaders");
-    hotswap_register_shader(&line_vertex_path, &line_fragment_path);
+    #ifdef MINT_ENABLE_HOT_RELOAD
+        hotswap_register_shader(&line_vertex_path, &line_fragment_path);
+    #endif
     graphics.line_pipeline = line_pipeline_create(&graphics.projection_mat, line_shader, &graphics.camera);
 
     // ECS system creation:
@@ -112,6 +124,30 @@ void mint_graphics_shutdown()
     line_pipeline_destroy(&graphics.line_pipeline);
     graphics = (Graphics){0};
     ENGINE_INFO("Shutdown Mint Graphics");
+}
+
+void mint_graphics_hotswap()
+{
+    if (!graphics.valid)
+    {
+        GRAPHICS_WARNING("mint_graphics_hotswap: Graphics not initialized");
+        return;
+    }
+    if (graphics.config == NULL || !graphics.config->dirty)
+    {
+        return;
+    }
+
+    graphics.config->dirty = false;
+    if (config_get_bool(graphics.config, "logging"))
+    {
+        mint_logger_enable_channel(MINT_LOG_GRAPHICS);
+        mint_logger_set_level(MINT_LOG_GRAPHICS, config_get_string(graphics.config, "log_level").chars);
+    }
+    else
+    {
+        mint_logger_disable_channel(MINT_LOG_GRAPHICS);
+    }
 }
 
 void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform)
