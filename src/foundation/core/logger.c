@@ -22,21 +22,31 @@ static void copy_str(char* buffer, u64 offset, String_View sv)
 
 static Mint_Log_Level log_level_from_str(const char* str)
 {
-    switch (*str)
+    const String_View trace_sv = string_view_from_cstr("trace");
+    const String_View debug_sv = string_view_from_cstr("debug");
+    const String_View info_sv = string_view_from_cstr("info");
+    const String_View warning_sv = string_view_from_cstr("warning");
+    const String_View error_sv = string_view_from_cstr("error");
+    String_View in = string_view_from_cstr(str);
+
+    if (string_view_equals(in, trace_sv))
     {
-        case 't':
-            return MINT_LOG_TRACE;
-        case 'd':
-            return MINT_LOG_DEBUG;
-        case 'i':
-            return MINT_LOG_INFO;
-        case 'w':
-            return MINT_LOG_WARN;
-        case 'e':
-            return MINT_LOG_ERROR;
-        default:
-            return (Mint_Log_Level)-1;
+        return MINT_LOG_TRACE;
     }
+    else if (string_view_equals(in, debug_sv))
+    {
+        return MINT_LOG_DEBUG;
+    }
+    else if (string_view_equals(in, warning_sv))
+    {
+        return MINT_LOG_WARN;
+    }
+    else if (string_view_equals(in, error_sv))
+    {
+        return MINT_LOG_ERROR;
+    }
+
+    return (Mint_Log_Level)-1;
 }
 
 // This is FOR NOW just going to be engine only. Wed have a second 'client' version using dynamic arrays

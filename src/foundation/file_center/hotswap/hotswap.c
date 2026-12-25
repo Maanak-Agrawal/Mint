@@ -257,8 +257,7 @@ void hotswap_check_generic(const Asset_Type type)
         switch (type)
         {
             case ASSET_TYPE_CONFIG:
-
-                reload_config(resolved.resolved->chars);
+                ok = reload_config(resolved.resolved->chars);
                 break;
             case ASSET_TYPE_IMAGE:
                 ok = reload_image(resolved.resolved->chars);
