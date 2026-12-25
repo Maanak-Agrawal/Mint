@@ -185,7 +185,7 @@ Asset_Resolved asset_storage_resolve(Asset_Storage* storage, String_View* key)
         asset = joined_asset;
     }
 
-    FILE_CENTER_TRACE("%c: resolve '%c' → '%sv' asset=%p", storage->label, key, resolved->chars, asset);
+    FILE_CENTER_TRACE("%c: resolve '%c' → '%sv' asset=%p", storage->label, *key, resolved->chars, asset);
     return (Asset_Resolved){ .asset = asset, .resolved = resolved };
 }
 
@@ -235,7 +235,7 @@ void* asset_storage_get(Asset_Storage* storage, String_View* key)
         asset = hashmap_get(&storage->assets, joined_key);
         if (asset != NULL)
         {
-            FILE_CENTER_TRACE("%c: get '%c' hit via search root '%sv'", storage->label, key, *sd);
+            FILE_CENTER_TRACE("%c: get '%c' hit via search root '%sv'", storage->label, *key, *sd);
             return asset;
         }
     }
@@ -250,6 +250,11 @@ void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset)
     void* existing = hashmap_get(&storage->assets, key);
     if (existing != NULL)
     {
+        if (existing == asset)
+        {
+            FILE_CENTER_WARNING("%c: Same asset put (no-op)", storage->label); 
+            return;
+        }
         // in place swap:
         storage->destructor(existing, true, false);
         memcpy(
@@ -257,12 +262,12 @@ void asset_storage_put(Asset_Storage* storage, String_View* key, void* asset)
             asset, storage->asset_size
         );
         storage->destructor(asset, false, true);
-        FILE_CENTER_TRACE("%c: replaced asset at %sv in hashmap.", storage->label, key);
+        FILE_CENTER_TRACE("%c: replaced asset at %sv in hashmap.", storage->label, *key);
     }
     else
     {
         hashmap_put(&storage->assets, key, asset, NULL);
-        FILE_CENTER_TRACE("%c: put new asset from '%sv' into hashmap.", storage->label, key);
+        FILE_CENTER_TRACE("%c: put new asset from '%sv' into hashmap.", storage->label, *key);
     }
 }
 
@@ -273,11 +278,11 @@ void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_
     void* existing = asset_storage_get(storage, key);
     if (existing != NULL)
     {
-        FILE_CENTER_TRACE("%c: cache hit '%sv'", storage->label, key);
+        FILE_CENTER_TRACE("%c: cache hit '%sv'", storage->label, *key);
         return existing;
     }
 
-    FILE_CENTER_TRACE("%c: cache miss '%sv' — loading", storage->label, key);
+    FILE_CENTER_TRACE("%c: cache miss '%sv' — loading", storage->label, *key);
     void* asset = NULL;
     if (asset_key_is_bare(key) && storage->search_directories != NULL)
     {
@@ -294,7 +299,7 @@ void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_
             string_destroy(&path);
             if (asset != NULL)
             {
-                FILE_CENTER_TRACE("%c: loaded '%sv' from '%sv'", storage->label, key, *sd);
+                FILE_CENTER_TRACE("%c: loaded '%sv' from '%sv'", storage->label, *key, *sd);
                 break;
             }
         }
@@ -306,12 +311,12 @@ void* asset_storage_get_or_load(Asset_Storage* storage, String_View* key, Asset_
 
     if (asset == NULL)
     {
-        FILE_CENTER_TRACE("%c: load failed for '%sv'", storage->label, key);
+        FILE_CENTER_TRACE("%c: load failed for '%sv'", storage->label, *key);
         return NULL;
     }
 
     asset_storage_put(storage, key, asset);
-    FILE_CENTER_INFO("%c: loaded '%sv'", storage->label, key);
+    FILE_CENTER_INFO("%c: loaded '%sv'", storage->label, *key);
     return asset;
 }
 

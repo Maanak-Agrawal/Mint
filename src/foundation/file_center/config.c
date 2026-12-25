@@ -126,7 +126,7 @@ Config* config_parse(const void* bytes, u64 length, Generic_Allocator* allocator
     *code = config_parse_into(config, bytes, length);
     if (*code != CONFIG_OK)
     {
-        config_destroy(config);
+        config_destroy(config, true, true);
         return NULL;
     }
     FILE_CENTER_TRACE("config_parse: ok (%u bytes)", length != 0 ? length : (u64)strlen((const char*)bytes));
@@ -173,7 +173,7 @@ Config* config_load(Mint_File_Handle source, Generic_Allocator* allocator, Confi
     if (*code != CONFIG_OK)
     {
         FILE_CENTER_TRACE("config_load: parse failed, destroying config");
-        config_destroy(config);
+        config_destroy(config, true, true);
         return NULL;
     }
     FILE_CENTER_TRACE("config_load: ok");

@@ -10,6 +10,6 @@
 typedef struct
 {
     b8 dirty;
-    Mint_File_Handle vertex;
-    Mint_File_Handle fragment;
+    Mint_File_Handle* vertex;
+    Mint_File_Handle* fragment;
 } Shader;

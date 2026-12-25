@@ -187,7 +187,6 @@ void mint_logger_hotswap()
         return;
     }
 
-    ENGINE_INFO("%u", log_config->dirty);
     if (log_config != NULL && log_config->dirty)
     {
         ENGINE_DEBUG("reloading logger");

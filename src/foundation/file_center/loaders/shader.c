@@ -63,8 +63,8 @@ void* fc_make_shader(String_View* key, void* user)
     FILE_CENTER_ASSERT(shader != NULL, "shader_load: failed to allocate Shader");
 
     shader->dirty = false;
-    shader->vertex = *vertex;
-    shader->fragment = *fragment;
+    shader->vertex = vertex;
+    shader->fragment = fragment;
     FILE_CENTER_TRACE("fc_make_shader: vert='%c' frag='%c'",ctx->vertex_path, ctx->fragment_path);
     return shader;
 }

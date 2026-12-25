@@ -4,11 +4,11 @@
 #include"file_center/log.h"
 #include"core/memory_context.h"
 #include"allocators/generic_allocator.h"
+#include "platform/file.h"
 
 void* fc_make_config(String_View* key, void* user)
 {
-    (void)user;
-
+    FC_Config_Loader* loader = (FC_Config_Loader*)(user);
     Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
 
     Config_Code code;

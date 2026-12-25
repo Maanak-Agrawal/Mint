@@ -1,4 +1,5 @@
 #include"graphics/gpu/graphics_program.h"
+#include "core/logger.h"
 #include "data_structures/string.h"
 #include "allocators/arena.h"
 #include"platform/file.h"
@@ -106,7 +107,7 @@ void graphics_program_compile(Graphics_Program* program)
     u64 mark = program->allocator->pos;
 
     // make sure the vertex file is accessible
-    Mint_File_Handle vertex_file = program->shader->vertex;
+    Mint_File_Handle vertex_file = *program->shader->vertex;
     GRAPHICS_ASSERT(vertex_file.valid, "Invalid vertex shader file %u", vertex_file);
     GRAPHICS_ASSERT(file_seek(vertex_file, 0, FILE_SEEK_BEGIN), "Failed to seek vertex shader (file %u) to beginning", vertex_file);
 
@@ -126,7 +127,7 @@ void graphics_program_compile(Graphics_Program* program)
     compile_errors(vertex_shader, "VERTEX");
 
     // make sure the fragment file is accessible
-    Mint_File_Handle fragment_file = program->shader->fragment;
+    Mint_File_Handle fragment_file = *program->shader->fragment;
     GRAPHICS_ASSERT(fragment_file.valid, "Invalid fragment shader file %u", fragment_file);
     GRAPHICS_ASSERT(file_seek(fragment_file, 0, FILE_SEEK_BEGIN), "Failed to seek fragment shader (file %u) to beginning", fragment_file);
 

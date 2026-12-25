@@ -128,7 +128,7 @@ Shader* shader_load(const char* vertex_path, const char* fragment_path)
     fc_validate_path("shader_load", fragment_path, "fragment_path");
 
     String_View* key = fc_shader_cache_key(vertex_path, fragment_path);
-    FILE_CENTER_ASSERT(key != NULL, "shader_load: failed to build cahce key (key=%p)", key);
+    FILE_CENTER_ASSERT(key != NULL, "shader_load: failed to build cache key (key=%p)", key);
     Shader_Load_Ctx ctx = {
         .vertex_path = vertex_path,
         .fragment_path = fragment_path,
