@@ -42,7 +42,7 @@ int main()
     MINT_ADD_COMPONENT(player, Velocity);
     MINT_ADD_COMPONENT(player, Acceleration);
     MINT_ADD_COMPONENT(player, Gravity, 0.0);
-//    MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
+    // MINT_ADD_COMPONENT(player, Collision, .filter = MINT_COLLISION_WORLD);
 
     b8 running = true;
     while (running)
@@ -101,6 +101,10 @@ int main()
             }
             MINT_ADD_COMPONENT(e, Collision, .filter = MINT_COLLISION_WORLD, .source = MINT_COLLISION_WORLD);
             MINT_ADD_COMPONENT(e, Body_Type, .body_type = MINT_BODY_DYNAMIC);
+            MINT_ADD_COMPONENT(e, Velocity);
+            MINT_ADD_COMPONENT(e, Acceleration);
+            // Gravity currently disabled. To enable, just change the gravity scalar.
+            MINT_ADD_COMPONENT(e, Gravity, 0.0f);
         }
 
         f32 dt = mint_dt();
