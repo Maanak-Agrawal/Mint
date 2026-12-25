@@ -85,7 +85,7 @@ int main()
             continue;
         }
 
-        if (input_button_pressed(MB_LEFT) || input_key_down(MK_U))
+        if (input_button_pressed(MOUSE_LEFT) || input_key_down(MK_U))
         {
             Entity e = mint_entity();
             MINT_ADD_COMPONENT(e, Transform, .pos = MINT_COMPONENT(player, Transform)->pos, .rotation = 0.0f);

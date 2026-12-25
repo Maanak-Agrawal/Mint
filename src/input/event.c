@@ -112,11 +112,11 @@ static Button glfw_to_mouse_button(int button)
 {
     switch(button)
     {
-        case GLFW_MOUSE_BUTTON_LEFT: return MB_LEFT;
-        case GLFW_MOUSE_BUTTON_RIGHT: return MB_RIGHT;
-        case GLFW_MOUSE_BUTTON_MIDDLE: return MB_MIDDLE;
-        case GLFW_MOUSE_BUTTON_4: return MB_SIDE1;
-        case GLFW_MOUSE_BUTTON_5: return MB_SIDE2;
+        case GLFW_MOUSE_BUTTON_LEFT: return MOUSE_LEFT;
+        case GLFW_MOUSE_BUTTON_RIGHT: return MOUSE_RIGHT;
+        case GLFW_MOUSE_BUTTON_MIDDLE: return MOUSE_MIDDLE;
+        case GLFW_MOUSE_BUTTON_4: return MOUSE_SIDE1;
+        case GLFW_MOUSE_BUTTON_5: return MOUSE_SIDE2;
     }
 
     return MB_COUNT;

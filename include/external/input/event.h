@@ -108,11 +108,11 @@ typedef enum
 
 typedef enum
 {
-    MB_LEFT,
-    MB_RIGHT,
-    MB_MIDDLE,
-    MB_SIDE1,
-    MB_SIDE2,
+    MOUSE_LEFT,
+    MOUSE_RIGHT,
+    MOUSE_MIDDLE,
+    MOUSE_SIDE1,
+    MOUSE_SIDE2,
 
     CONTROLLER_A,
     CONTROLLER_B,
