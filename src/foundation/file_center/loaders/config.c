@@ -8,14 +8,26 @@
 
 void* fc_make_config(String_View* key, void* user)
 {
-    FC_Config_Loader* loader = (FC_Config_Loader*)(user);
+    (void)(user);
+    if (key == NULL || key->chars == NULL)
+    {
+        return NULL;
+    }
     Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
+    if (source == NULL)
+    {
+        return NULL;
+    }
 
     Config_Code code;
     Generic_Allocator heap = memory_context.persistent_heap_generic;
     Config* config = config_load(*source, &heap, &code);
 
-    FILE_CENTER_ASSERT(config != NULL, "fc_config_load: failed to load config '%c' (code %i)", key->chars, (i64)code);
+    if (config == NULL)
+    {
+        return NULL;
+    }
+
     return config;
 }
 

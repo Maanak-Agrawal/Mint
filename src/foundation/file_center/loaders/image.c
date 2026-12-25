@@ -11,9 +11,18 @@
 void* fc_make_image(String_View* key, void* user)
 {
     (void)user;
+    if (key == NULL || key->chars == NULL)
+    {
+        FILE_CENTER_WARNING("fc_make_image: bad key %p", key);
+        return NULL;
+    }
 
     Mint_File_Handle* source = fc_file_load(key->chars, FILE_READ);
-    FILE_CENTER_ASSERT(source != NULL, "image_load: failed to open source for '%c'", key->chars);
+    if (source == NULL || !source->valid)
+    {
+        FILE_CENTER_WARNING("fc_make_image: failed to open source for '%c'", key->chars);
+        return NULL;
+    }
 
     u64 size = file_size(*source);
     FILE_CENTER_ASSERT(file_seek(*source, 0, FILE_SEEK_BEGIN), "image_load: failed to seek '%c' to begin", key->chars);
