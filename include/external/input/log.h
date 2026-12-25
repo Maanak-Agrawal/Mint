@@ -2,15 +2,15 @@
 #include"core/logger.h"
 
 /*
- *  Input-channel log macros (mint.log via mint_log_default).
+ *  Input-channel log macros (mint.log via mint_default_logger).
  *  Filtered by MINT_LOG_INPUT; bootload default level is INFO.
  *  With MintConfig DEBUG on, TRACE/DEBUG macros are compiled in.
  */
-#define INPUT_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_INPUT, MINT_LOG_TRACE, __VA_ARGS__))
-#define INPUT_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_INPUT, MINT_LOG_DEBUG, __VA_ARGS__))
-#define INPUT_INFO(...) (mint_log(mint_log_default(), MINT_LOG_INPUT, MINT_LOG_INFO, __VA_ARGS__))
-#define INPUT_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_INPUT, MINT_LOG_WARN, __VA_ARGS__))
-#define INPUT_ERROR(...) do { mint_log(mint_log_default(), MINT_LOG_INPUT, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
+#define INPUT_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_INPUT, MINT_LOG_TRACE, __VA_ARGS__))
+#define INPUT_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_INPUT, MINT_LOG_DEBUG, __VA_ARGS__))
+#define INPUT_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_INPUT, MINT_LOG_INFO, __VA_ARGS__))
+#define INPUT_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_INPUT, MINT_LOG_WARN, __VA_ARGS__))
+#define INPUT_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_INPUT, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
 
 /*
  *  Log ERROR and abort() if expression is false.

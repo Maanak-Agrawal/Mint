@@ -10,34 +10,34 @@
  */
 
 /*
- *  ENGINE_* → mint_log(mint_log_default(), MINT_LOG_ENGINE, LEVEL, …).
+ *  ENGINE_* → mint_log(mint_default_logger(), MINT_LOG_ENGINE, LEVEL, …).
  *  ENGINE_ASSERT logs ERROR then abort() when expression is false.
  */
-#define ENGINE_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_TRACE, __VA_ARGS__))
-#define ENGINE_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_DEBUG, __VA_ARGS__))
-#define ENGINE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_INFO, __VA_ARGS__))
-#define ENGINE_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_WARN, __VA_ARGS__))
-#define ENGINE_ERROR(...) do { mint_log(mint_log_default(), MINT_LOG_ENGINE, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
+#define ENGINE_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_TRACE, __VA_ARGS__))
+#define ENGINE_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_DEBUG, __VA_ARGS__))
+#define ENGINE_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_INFO, __VA_ARGS__))
+#define ENGINE_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_WARN, __VA_ARGS__))
+#define ENGINE_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
 #define ENGINE_ASSERT(expression, ...) do { if (!(expression)) { ENGINE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 /*
  *  MEMORY_* → MINT_LOG_MEMORY channel on the default destination.
  */
-#define MEMORY_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_TRACE, __VA_ARGS__))
-#define MEMORY_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_DEBUG, __VA_ARGS__))
-#define MEMORY_INFO(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_INFO, __VA_ARGS__))
-#define MEMORY_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_WARN, __VA_ARGS__))
-#define MEMORY_ERROR(...) do { mint_log(mint_log_default(), MINT_LOG_MEMORY, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
+#define MEMORY_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_TRACE, __VA_ARGS__))
+#define MEMORY_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_DEBUG, __VA_ARGS__))
+#define MEMORY_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_INFO, __VA_ARGS__))
+#define MEMORY_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_WARN, __VA_ARGS__))
+#define MEMORY_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
 #define MEMORY_ASSERT(expression, ...) do { if (!(expression)) { MEMORY_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 /*
  *  DATASTRUCTURE_* → MINT_LOG_DATASTRUCTURE channel on the default destination.
  */
-#define DATASTRUCTURE_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_TRACE, __VA_ARGS__))
-#define DATASTRUCTURE_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_DEBUG, __VA_ARGS__))
-#define DATASTRUCTURE_INFO(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_INFO, __VA_ARGS__))
-#define DATASTRUCTURE_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_WARN, __VA_ARGS__))
-#define DATASTRUCTURE_ERROR(...) do { mint_log(mint_log_default(), MINT_LOG_DATASTRUCTURE, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
+#define DATASTRUCTURE_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_TRACE, __VA_ARGS__))
+#define DATASTRUCTURE_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_DEBUG, __VA_ARGS__))
+#define DATASTRUCTURE_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_INFO, __VA_ARGS__))
+#define DATASTRUCTURE_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_WARN, __VA_ARGS__))
+#define DATASTRUCTURE_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
 #define DATASTRUCTURE_ASSERT(expression, ...) do { if (!(expression)) { DATASTRUCTURE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 /*
@@ -76,7 +76,8 @@ typedef i64 Mint_Log_Handle;
 /*
  *  Opens data/logs/mint.log (FILE_READ_WRITE), truncates, installs default
  *  destination (all channels enabled at INFO, log_limit=1000). Idempotent.
- *  Does not create parent directories. Gates mint_log_default() / early writes.
+ *  Creates and sets up the worker thread so logs can be processed
+ *  Does not create parent directories. Gates mint_default_logger() / early writes.
  */
 void mint_logger_bootload();
 
@@ -87,8 +88,8 @@ void mint_logger_bootload();
 void mint_logger_init(const char* config);
 
 /*
- *  Clears initialized + bootloaded; closes the default file if valid.
- *  Does not zero destination ring metadata.
+ *  Clears initialized + bootloaded; closes the default file if valid
+ *  Cleans up thread resources
  */
 void mint_logger_shutdown();
 
@@ -98,7 +99,7 @@ void mint_logger_hotswap();
 /*
  *  Register an additional destination (requires mint_logger_init).
  *  Returns existing handle if `file` is already registered; else a new index.
- *  Returns -1 if not initialized. Multi-file capacity is currently limited.
+ *  Returns -1 if not initialized. Multi-file capacity is currently limited (to 1, the default file that is bootloaded).
  */
 Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file);
 
@@ -125,7 +126,7 @@ void mint_logger_enable_channel(Mint_Log_Channel channel);
 
 /*
  *  Cap accepted mint_log calls for one destination (0 = unlimited).
- *  Clamped to max_log_entries (100000). Trims immediately via drop-oldest.
+ *  Clamped to max_log_entries (100000). Trims on next file write
  *  No-op if !initialized.
  */
 void mint_log_set_limit(Mint_Log_Handle log, u64 log_limit);
@@ -138,12 +139,12 @@ Mint_Log_Handle mint_find_log(Mint_File_Handle* file);
 /*
  *  Handle 0 after bootload; -1 otherwise. Used by ENGINE_*, MEMORY_*, and related macros.
  */
-Mint_Log_Handle mint_log_default();
+Mint_Log_Handle mint_default_logger();
 
 /*
  *  Write one log line to destination `log` if channel enabled and level ok.
  *  Drop-oldest while at log_limit. Prefix: wall date + [CHANNEL] + [LEVEL].
- *  Specifiers: %i i64, %u u64, %f f64, %p void*, %h u64, %c char*, %s String, %sv String_View.
+ *  Specifiers: %i i64, %u u64, %f f64, %p void*, %h u64, %c char*, %s String, %sv String_View, %v2 Vec2, %v3 Vec3, %gr Rectangle_Geometry, %gc Circle_Geometry, %ec Component Enum
  *  Does not check file->valid. NULL %c/%s is undefined.
  */
 void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...);

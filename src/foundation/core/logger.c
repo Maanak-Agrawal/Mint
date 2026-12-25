@@ -184,12 +184,13 @@ void mint_logger_hotswap()
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_logger_hotswap: logger not initialized yet.");
         return;
     }
 
     if (log_config != NULL && log_config->dirty)
     {
-        ENGINE_DEBUG("reloading logger");
+        ENGINE_INFO("reloading logger config");
         logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine");
         logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory");
         logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure");
@@ -208,6 +209,7 @@ Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_logger_register_file: logger not initialized yet.");
         return -1;
     }
 
@@ -236,6 +238,7 @@ void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel chann
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_logger_register_channel: logger not initialized yet.");
         return;
     }
     Mint_Logger* view = &logs[logger];
@@ -247,6 +250,7 @@ void mint_logger_set_level(Mint_Log_Channel channel, const char* level)
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_logger_set_level: logger not initialized yet.");
         return;
     }
     for (u32 i = 0; i < num_log_files; i++)
@@ -260,6 +264,7 @@ void mint_logger_disable_channel(Mint_Log_Channel channel)
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_logger_disable_channel: logger not initialized yet.");
         return;
     }
     for (u32 i = 0; i < num_log_files; i++)
@@ -272,6 +277,7 @@ void mint_logger_enable_channel(Mint_Log_Channel channel)
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_logger_enable_channel: logger not initialized yet.");
         return;
     }
     for (u32 i = 0; i < num_log_files; i++)
@@ -280,10 +286,11 @@ void mint_logger_enable_channel(Mint_Log_Channel channel)
     }
 }
 
-Mint_Log_Handle mint_find_log(Mint_File_Handle* file)
+Mint_Log_Handle mint_find_logger(Mint_File_Handle* file)
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_find_log: logger not initialized yet.");
         return -1;
     }
     for (u32 i = 0; i < num_log_files; i++)
@@ -296,7 +303,7 @@ Mint_Log_Handle mint_find_log(Mint_File_Handle* file)
     return -1;
 }
 
-Mint_Log_Handle mint_log_default()
+Mint_Log_Handle mint_default_logger()
 {
     if (bootloaded)
     {
@@ -305,12 +312,11 @@ Mint_Log_Handle mint_log_default()
     return -1;
 }
 
-static void mint_log_drop_oldest(Mint_Logger* view);
-
 void mint_log_set_limit(Mint_Log_Handle log, u64 log_limit)
 {
     if (!initialized)
     {
+        ENGINE_WARNING("mint_log_set_limit: logger not initialized yet.");
         return;
     }
     if (log_limit > max_log_entries)
@@ -318,78 +324,6 @@ void mint_log_set_limit(Mint_Log_Handle log, u64 log_limit)
         log_limit = max_log_entries;
     }
     logs[log].log_limit = log_limit;
-    if (log_limit != 0)
-    {
-        while (logs[log].entry_count > log_limit)
-        {
-            mint_log_drop_oldest(&logs[log]);
-        }
-    }
-}
-
-// Removes the oldest mint_log entry (full call byte range) and leaves the cursor at EOF.
-// refactor so that we will drop everything up until the entry_count <= log_limit, and we do it in 1 write (as opposed to entry_count - log_limit writes, which is usually just 1, but will be a much larger amount with the new batching approach)
-static void mint_log_drop_oldest(Mint_Logger* view)
-{
-    if (view->entry_count == 0)
-    {
-        return;
-    }
-
-    Mint_File_Handle f = *view->file;
-    u64 drop = view->entry_bytes[view->entry_head];
-    u64 size = file_size(f);
-
-    view->entry_head = (view->entry_head + 1) % max_log_entries;
-    view->entry_count--;
-    view->logs_written = view->entry_count;
-
-    if (drop == 0 || size == 0)
-    {
-        return;
-    }
-    if (drop >= size)
-    {
-        file_truncate(f, 0);
-        file_seek(f, 0, FILE_SEEK_BEGIN);
-        return;
-    }
-
-    u64 keep_len = size - drop;
-    char chunk[4096];
-    u64 rd = drop;
-    u64 wr = 0;
-    while (rd < size)
-    {
-        u64 to_read = sizeof(chunk);
-        if (to_read > size - rd)
-        {
-            to_read = size - rd;
-        }
-
-        file_seek(f, (i64)rd, FILE_SEEK_BEGIN);
-        u64 n = file_read(f, chunk, to_read);
-        if (n == 0)
-        {
-            break;
-        }
-
-        file_seek(f, (i64)wr, FILE_SEEK_BEGIN);
-        file_write(f, chunk, n);
-        rd += n;
-        wr += n;
-    }
-
-    file_truncate(f, keep_len);
-    file_seek(f, (i64)keep_len, FILE_SEEK_BEGIN);
-}
-
-static void mint_log_remember_entry(Mint_Logger* view, u64 bytes)
-{
-    u32 slot = (view->entry_head + view->entry_count) % max_log_entries;
-    view->entry_bytes[slot] = bytes;
-    view->entry_count++;
-    view->logs_written = view->entry_count;
 }
 
 void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...)

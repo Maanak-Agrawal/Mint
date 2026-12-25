@@ -6,9 +6,9 @@
  *  No-op usefully until the logger is bootloaded. file_center_init registers the
  *  channel at TRACE (matches bootload default). ASSERT logs then abort().
  */
-#define FILE_CENTER_TRACE(...) (mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_TRACE, __VA_ARGS__))
-#define FILE_CENTER_DEBUG(...) (mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_DEBUG, __VA_ARGS__))
-#define FILE_CENTER_INFO(...) (mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_INFO, __VA_ARGS__))
-#define FILE_CENTER_WARNING(...) (mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_WARN, __VA_ARGS__))
-#define FILE_CENTER_ERROR(...) do { mint_log(mint_log_default(), MINT_LOG_FILE_CENTER, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false);
+#define FILE_CENTER_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_FILE_CENTER, MINT_LOG_TRACE, __VA_ARGS__))
+#define FILE_CENTER_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_FILE_CENTER, MINT_LOG_DEBUG, __VA_ARGS__))
+#define FILE_CENTER_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_FILE_CENTER, MINT_LOG_INFO, __VA_ARGS__))
+#define FILE_CENTER_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_FILE_CENTER, MINT_LOG_WARN, __VA_ARGS__))
+#define FILE_CENTER_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_FILE_CENTER, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false);
 #define FILE_CENTER_ASSERT(expression, ...) do { if (!(expression)) { FILE_CENTER_ERROR(__VA_ARGS__); abort(); } } while(0)

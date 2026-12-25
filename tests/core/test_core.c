@@ -24,8 +24,8 @@ static void test_logger_policy(void)
     mint_logger_enable_channel(MINT_LOG_DATASTRUCTURE);
     mint_logger_set_level(MINT_LOG_ENGINE, "error");
 
-    Mint_Log_Handle def = mint_log_default();
-    ENGINE_ASSERT(def >= 0, "mint_log_default after boot");
+    Mint_Log_Handle def = mint_default_logger();
+    ENGINE_ASSERT(def >= 0, "mint_default_logger after boot");
 
     mint_log_set_limit(def, 100);
     ENGINE_INFO("logger policy exercised");

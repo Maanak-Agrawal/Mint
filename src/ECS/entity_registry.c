@@ -5,6 +5,7 @@
 #include "ECS/entity.h"
 #include "ECS/view.h"
 #include "allocators/arena.h"
+#include "core/logger.h"
 #include "core/memory.h"
 #include "core/memory_context.h"
 #include "core/types.h"
@@ -32,12 +33,12 @@ void mint_ECS_init(const char* config_path)
     {
         if (config_get_bool(config, "logging"))
         {
-            mint_logger_register_channel(mint_log_default(), MINT_LOG_ECS, config_get_string(config, "log_level").chars);
+            mint_logger_register_channel(mint_default_logger(), MINT_LOG_ECS, config_get_string(config, "log_level").chars);
         }
     }
     else
     {
-        mint_logger_register_channel(mint_log_default(), MINT_LOG_ECS, "info");
+        mint_logger_register_channel(mint_default_logger(), MINT_LOG_ECS, "info");
     }
 
     registry = (ECS_Registry){

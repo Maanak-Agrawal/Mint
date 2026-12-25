@@ -52,14 +52,14 @@ void mint_graphics_init(const char* config_path)
     {
         if (config_get_bool(config, "logging"))
         {
-            mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, config_get_string(config, "log_level").chars);
+            mint_logger_register_channel(mint_default_logger(), MINT_LOG_GRAPHICS, config_get_string(config, "log_level").chars);
         }
 
         graphics.camera = camera_create(config_get_vec2(config, "camera_start_pos"), config_get_f32(config, "camera_zoom"));
     }
     else
     {
-        mint_logger_register_channel(mint_log_default(), MINT_LOG_GRAPHICS, "info");
+        mint_logger_register_channel(mint_default_logger(), MINT_LOG_GRAPHICS, "info");
         graphics.camera = camera_create(vec2(0.0, 0.0), 1.0);
     }
 
