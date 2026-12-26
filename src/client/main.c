@@ -28,6 +28,14 @@
 int main()
 {
     Mint_Desc mint_descriptor = mint_desc_default();
+    
+    mint_descriptor.file_center_config.config = "data/configs/file_center.json";
+    mint_descriptor.logger_config.config = "data/configs/log.json";
+    mint_descriptor.ecs_config.config = "data/configs/ecs.json";
+    mint_descriptor.window_config.config = "data/configs/window.json";
+    mint_descriptor.graphics_config.config = "data/configs/graphics.json";
+    mint_descriptor.input_config.config = "data/configs/input.json";
+
     mint_descriptor.fps = 240;
     mint_descriptor.hotswap_enabled = true;
     mint_init(mint_descriptor);
