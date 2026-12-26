@@ -158,6 +158,7 @@ void mint_logger_bootload()
 
 void mint_logger_init(const char* config)
 {
+    if (!bootloaded) { mint_logger_bootload(); }
     initialized = true;
     for (u8 i = 0; i < MINT_LOG_CHANNEL_COUNT; i++)
     {
@@ -167,10 +168,10 @@ void mint_logger_init(const char* config)
     log_config = fc_config_load(config);
     if (log_config != NULL)
     {
-        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine");
-        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory");
-        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure");
-        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center");
+        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine_logging");
+        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory_logging");
+        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure_logging");
+        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center_logging");
         logs[0].log_limit = config_get_u64(log_config, "log_limit");
 
         logs[0].channel_levels[MINT_LOG_ENGINE] = log_level_from_str(config_get_string(log_config, "engine_level").chars);
@@ -199,6 +200,14 @@ void mint_logger_shutdown()
     cond_destroy(&log_queue.is_empty);
     cond_destroy(&log_queue.is_full);
 
+    for (u8 i = 0; i < cur_log_idx; i++)
+    {
+        for (u8 j = 0; j < MINT_LOG_CHANNEL_COUNT; j++)
+        {
+            hashmap_destroy(&logs[i].channel_source_levels[j]);
+        }
+    }
+
     initialized = false;
     bootloaded = false;
     if (def_log_f.valid) { file_close(&def_log_f); }
@@ -216,10 +225,10 @@ void mint_logger_hotswap()
     if (log_config != NULL && log_config->dirty)
     {
         ENGINE_INFO("reloading logger config");
-        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine");
-        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory");
-        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure");
-        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center");
+        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine_logging");
+        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory_logging");
+        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure_logging");
+        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center_logging");
         logs[0].log_limit = config_get_u64(log_config, "log_limit");
 
         logs[0].channel_levels[MINT_LOG_ENGINE] = log_level_from_str(config_get_string(log_config, "engine_level").chars);

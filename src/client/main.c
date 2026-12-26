@@ -1,8 +1,6 @@
-#include "util/path.h"
 #include "Mint/mint.h"
 #include "core/frame.h"
 #include "core/logger.h"
-#include "data_structures/string.h"
 #include "job/worker_pool.h"
 #include "graphics/graphics.h"
 #include "input/input.h"
@@ -28,7 +26,7 @@
 int main()
 {
     Mint_Desc mint_descriptor = mint_desc_default();
-    
+
     mint_descriptor.file_center_config.config = "data/configs/file_center.json";
     mint_descriptor.logger_config.config = "data/configs/log.json";
     mint_descriptor.ecs_config.config = "data/configs/ecs.json";
