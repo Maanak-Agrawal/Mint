@@ -1,24 +1,33 @@
 {
     "mint_root": "home/maanak-agrawal/Mint",
-    "engine_logging": true,
-    "engine_level": "debug",
-    "engine_relative_paths": ["src/"],
-    "engine_source_levels": [],
 
-    "memory_logging": true,
-    "memory_level": "info",
-    "memory_relative_paths": ["src/foundation/allocators/"],
-    "memory_source_levels": [],
+    "engine": {
+        "logging": true,
+        "log_level": "debug",
+        "relative_paths": ["src/"],
+        "source_levels": []
+    },
 
-    "datastructure_logging": true,
-    "datastructure_level": "info",
-    "datastructure_relative_paths": ["src/foundation/data_structures/"],
-    "datastructure_source_levels": [],
+    "memory": {
+        "logging": true,
+        "log_level": "info",
+        "relative_paths": ["src/foundation/allocators/"],
+        "source_levels": []
+    },
 
-    "file_center_logging": true,
-    "file_center_level": "info",
-    "file_center_relative_paths": ["src/foundation/file_center/"],
-    "file_center_source_levels": [],
+    "data_structures": {
+        "logging": true,
+        "log_level": "info",
+        "relative_paths": ["src/foundation/data_structures/"],
+        "source_levels": []
+    },
+
+    "file_center": {
+        "logging": true,
+        "log_level": "info",
+        "relative_paths": ["src/foundation/file_center/"],
+        "source_levels": []
+    },
 
     "log_limit": 10000
 }

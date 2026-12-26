@@ -168,16 +168,23 @@ void mint_logger_init(const char* config)
     log_config = fc_config_load(config);
     if (log_config != NULL)
     {
-        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine_logging");
-        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory_logging");
-        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure_logging");
-        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center_logging");
-        logs[0].log_limit = config_get_u64(log_config, "log_limit");
+        Config* channel_config = config_get_object(log_config, "engine");
+        mint_logger_register_channel_config(0, MINT_LOG_ENGINE, channel_config);
+        config_destroy(channel_config, false, false);
 
-        logs[0].channel_levels[MINT_LOG_ENGINE] = log_level_from_str(config_get_string(log_config, "engine_level").chars);
-        logs[0].channel_levels[MINT_LOG_MEMORY] = log_level_from_str(config_get_string(log_config, "memory_level").chars);
-        logs[0].channel_levels[MINT_LOG_DATASTRUCTURE] = log_level_from_str(config_get_string(log_config, "datastructure_level").chars);
-        logs[0].channel_levels[MINT_LOG_FILE_CENTER] = log_level_from_str(config_get_string(log_config, "file_center_level").chars);
+        channel_config = config_get_object(log_config, "memory");
+        mint_logger_register_channel_config(0, MINT_LOG_MEMORY, channel_config);
+        config_destroy(channel_config, false, false);
+
+        channel_config = config_get_object(log_config, "data_structures");
+        mint_logger_register_channel_config(0, MINT_LOG_DATASTRUCTURE, channel_config);
+        config_destroy(channel_config, false, false);
+
+        channel_config = config_get_object(log_config, "file_center");
+        mint_logger_register_channel_config(0, MINT_LOG_FILE_CENTER, channel_config);
+        config_destroy(channel_config, false, false);
+
+        logs[0].log_limit = config_get_u64(log_config, "log_limit");
 
         #ifdef MINT_ENABLE_HOT_RELOAD
 
@@ -222,20 +229,32 @@ void mint_logger_hotswap()
         return;
     }
 
-    if (log_config != NULL && log_config->dirty)
+    if (log_config == NULL || !log_config->dirty)
     {
-        ENGINE_INFO("reloading logger config");
-        logs[0].enabled_channels[MINT_LOG_ENGINE] = config_get_bool(log_config, "engine_logging");
-        logs[0].enabled_channels[MINT_LOG_MEMORY] = config_get_bool(log_config, "memory_logging");
-        logs[0].enabled_channels[MINT_LOG_DATASTRUCTURE] = config_get_bool(log_config, "datastructure_logging");
-        logs[0].enabled_channels[MINT_LOG_FILE_CENTER] = config_get_bool(log_config, "file_center_logging");
-        logs[0].log_limit = config_get_u64(log_config, "log_limit");
+        return;
+    }
+    ENGINE_INFO("reloading logger config");
+    log_config->dirty = false;
 
-        logs[0].channel_levels[MINT_LOG_ENGINE] = log_level_from_str(config_get_string(log_config, "engine_level").chars);
-        logs[0].channel_levels[MINT_LOG_MEMORY] = log_level_from_str(config_get_string(log_config, "memory_level").chars);
-        logs[0].channel_levels[MINT_LOG_DATASTRUCTURE] = log_level_from_str(config_get_string(log_config, "datastructure_level").chars);
-        logs[0].channel_levels[MINT_LOG_FILE_CENTER] = log_level_from_str(config_get_string(log_config, "file_center_level").chars);
-        log_config->dirty = false;
+    Config* channel_config = config_get_object(log_config, "engine");
+    mint_logger_register_channel_config(0, MINT_LOG_ENGINE, channel_config);
+    config_destroy(channel_config, false, false);
+
+    channel_config = config_get_object(log_config, "memory");
+    mint_logger_register_channel_config(0, MINT_LOG_MEMORY, channel_config);
+    config_destroy(channel_config, false, false);
+
+    channel_config = config_get_object(log_config, "data_structures");
+    mint_logger_register_channel_config(0, MINT_LOG_DATASTRUCTURE, channel_config);
+    config_destroy(channel_config, false, false);
+
+    channel_config = config_get_object(log_config, "file_center");
+    mint_logger_register_channel_config(0, MINT_LOG_FILE_CENTER, channel_config);
+    config_destroy(channel_config, false, false);
+
+    for (u8 i = 0; i < num_log_files; i++)
+    {
+        logs[i].log_limit = config_get_u64(log_config, "log_limit");
     }
 }
 

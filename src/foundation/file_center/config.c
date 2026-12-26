@@ -31,18 +31,13 @@ static yyjson_doc* config_doc(const Config* config)
 
 static yyjson_val* config_root_obj(const Config* config)
 {
-    yyjson_doc* doc = config_doc(config);
-    if (doc == NULL)
+    if (config == NULL)
     {
         return NULL;
     }
 
-    yyjson_val* root = yyjson_doc_get_root(doc);
-    if (!yyjson_is_obj(root))
-    {
-        return NULL;
-    }
-    return root;
+    yyjson_val* root = (yyjson_val*)(config->root);
+    return yyjson_is_obj(root) ? root : NULL;
 }
 
 static yyjson_val* config_key(const Config* config, const char* key)
@@ -97,6 +92,8 @@ static Config_Code config_parse_into(Config* config, const void* bytes, u64 leng
     }
 
     config->handle = doc;
+    config->root = root;
+    config->owns_document = true;
     config->dirty = false;
     FILE_CENTER_TRACE("config: parsed root object (%u top-level keys)", (u64)yyjson_obj_size(root));
     return CONFIG_OK;
@@ -188,10 +185,10 @@ void config_destroy(Config* config, b8 retain_pointer, b8 retain_resources)
     {
         return;
     }
-    FILE_CENTER_TRACE("config_destroy: retain_pointer=%u retain_resources=%u config=%p handle=%p", retain_pointer, retain_resources, config, config->handle);
+    FILE_CENTER_TRACE("config_destroy: retain_pointer=%u retain_resources=%u config=%p handle=%p root=%p owns_document=%u", retain_pointer, retain_resources, config, config->handle, config->root, config->owns_document);
     Generic_Allocator allocator = config->allocator;
 
-    if (!retain_resources && config->handle != NULL)
+    if (!retain_resources && config->handle != NULL && config->owns_document)
     {
         yyjson_doc_free(config_doc(config));
         config->handle = NULL;
@@ -210,7 +207,7 @@ void config_destroy(Config* config, b8 retain_pointer, b8 retain_resources)
 
 b8 config_reload(Config* config, Mint_File_Handle source)
 {
-    FILE_CENTER_ASSERT(config != NULL && source.valid && config_allocator_ok(&config->allocator), "config reload; invalid config/source");
+    FILE_CENTER_ASSERT(config != NULL && config->owns_document && source.valid && config_allocator_ok(&config->allocator), "config reload; invalid config/source");
 
     u64 size = file_size(source);
     FILE_CENTER_TRACE("config_reload: reading %u bytes", size);
@@ -418,4 +415,27 @@ Vec2 config_get_vec2(const Config* config, const char* key)
     Vec2 vec = vec2(*(f32*)array_get(v, 0), *(f32*)array_get(v, 1));
     array_destroy(v);
     return  vec;
+}
+
+Config* config_get_object(const Config* config, const char* key)
+{
+    yyjson_val* val = config_key(config, key);
+    if (!yyjson_is_obj(val))
+    {
+        return NULL;
+    }
+    Generic_Allocator allocator = config->allocator;
+    Config* nested = allocate(&allocator, Config, MINT_ALLOCATION_ZERO);
+    if (nested == NULL)
+    {
+        return NULL;
+    }
+
+    nested->source = config->source;
+    nested->dirty = config->dirty;
+    nested->handle = config->handle;
+    nested->root = val;
+    nested->owns_document = false;
+    nested->allocator = allocator;
+    return nested;
 }

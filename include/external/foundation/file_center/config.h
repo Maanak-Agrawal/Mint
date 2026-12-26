@@ -37,6 +37,8 @@ typedef struct
     Mint_File_Handle source; /* by value; authoritative open may live in FC resources */
     b8 dirty;                /* true after successful config_reload / hotswap; consumers clear */
     void* handle;            /* yyjson_doc*; opaque to callers */
+    void* root;              /* yyjson_val*; object represented by this Config */
+    b8 owns_document;
     Generic_Allocator allocator;
 } Config;
 
@@ -99,3 +101,16 @@ Array* config_get_string_array(const Config* config, const char* key);
 
 Array* config_get_float_array(const Config* config, const char* key);
 Vec2 config_get_vec2(const Config* config, const char* key);
+
+/*
+ *  Retrieve a nested JSON object as a new Config view.
+ *  The returned Config shares the parent's yyjson document.
+ *  Does not own the document; caller owns the Config wrapper.
+ *
+ *  Parent must remain alive and must not be reloaded while the
+ *  nested Config is in use.
+ *
+ *  Missing key / wrong type / NULL config → NULL.
+ *  Caller must config_destroy() the returned Config.
+ */
+Config* config_get_object(const Config* config, const char* key);
