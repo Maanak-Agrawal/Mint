@@ -1,6 +1,7 @@
 #pragma once
 #include "ECS/entity.h"
 #include "ECS/view.h"
+#include "file_center/config.h"
 #include <stdalign.h>
 
 /*
@@ -58,6 +59,7 @@ typedef enum
 
 typedef struct
 {
+    Config* config;
     Mint_Component_Pool component_pool[Component_Count];
 
     // Set by config files (in future), for now we are just going to use macro that will register with a default.
@@ -70,6 +72,7 @@ typedef struct
 
 void mint_ECS_init(const char* config_path);
 void mint_ECS_shutdown();
+void mint_ECS_hotswap();
 
 // Registers a Pool With space for 5000 components.
 #define mint_ECS_REGISTER_COMPONENT_POOL_DEFAULT(component, component_size, component_align) (ECS_register_component_pool(component, component_size, component_align, 5000))

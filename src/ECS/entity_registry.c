@@ -11,6 +11,7 @@
 #include "core/types.h"
 #include "data_structures/buffer.h"
 #include "ECS/components/transform.h"
+#include "file_center/hotswap/hotswap.h"
 #include "graphics/components/rectangle_drawable.h"
 #include "graphics/components/rectangle_uniform.h"
 #include "graphics/components/circle_drawable.h"
@@ -28,22 +29,25 @@ static b8 initialized;
 void mint_ECS_init(const char* config_path)
 {
     initialized = true;
-    Config* config = fc_config_load(config_path);
-    if (config != NULL)
+    registry = (ECS_Registry){0};
+    registry.config = fc_config_load(config_path);
+    if (registry.config != NULL)
     {
-        if (config_get_bool(config, "logging"))
+        if (config_get_bool(registry.config, "logging"))
         {
-            mint_logger_register_channel(mint_default_logger(), MINT_LOG_ECS, config_get_string(config, "log_level").chars);
+            mint_logger_register_channel(mint_default_logger(), MINT_LOG_ECS, config_get_string(registry.config, "log_level").chars);
         }
+
+        #ifdef MINT_ENABLE_HOT_RELOAD
+            String_View conf_path_sv = string_view_from_cstr(config_path);
+            hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
+        #endif
     }
     else
     {
         mint_logger_register_channel(mint_default_logger(), MINT_LOG_ECS, "info");
     }
 
-    registry = (ECS_Registry){
-        .cur_entity = 0,
-    };
     buffer_create(registry.entity_freelist, memory_context.persistent_heap);
     buffer_reserve(registry.entity_freelist, 8192);
 
@@ -74,6 +78,32 @@ void mint_ECS_shutdown()
         }
     }
     buffer_destroy(registry.entity_freelist);
+}
+
+void mint_ECS_hotswap()
+{
+    if (!initialized)
+    {
+        ECS_WARNING("mint_ECS_hotswap: ECS not initialized");
+        return;
+    }
+    if (registry.config == NULL || !registry.config->dirty)
+    {
+        return;
+    }
+
+    ECS_INFO("Reloading ECS Config");
+    registry.config->dirty = false;
+    if (config_get_bool(registry.config, "logging"))
+    {
+        mint_logger_enable_channel(MINT_LOG_ECS);
+        mint_logger_set_level(MINT_LOG_ECS, config_get_string(registry.config, "log_level").chars);
+    }
+    else
+    {
+        mint_logger_disable_channel(MINT_LOG_ECS);
+    }
+
 }
 
 void mint_ECS_register_component_pool(Mint_Components component, u64 component_size, u64 component_align, u64 max_components)

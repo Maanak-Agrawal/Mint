@@ -1,3 +1,8 @@
+#include <errno.h>
+#include <string.h>
+#include <stdio.h>
+
+
 #include<fcntl.h>
 #include<unistd.h>
 #include<sys/stat.h>
@@ -153,6 +158,10 @@ u64 file_size(Mint_File_Handle handle)
     struct stat st;
     if (fstat((int)handle.handle, &st) != 0)
     {
+        // noticing an incredibly weird bug with config reloads, where fstat returns 0 for no reason. Running from shell via GDB returns the proper value. Leaving this here so that I can run and get some output when it eventually fails and I come back to this issue.
+        fprintf(stderr,
+            "[FILE] fstat failed: fd=%d, errno=%d (%s)\n",
+            (int)handle.handle, errno, strerror(errno));
         return 0;
     }
 

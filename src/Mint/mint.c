@@ -136,6 +136,10 @@ void mint_begin()
         {
             mint_graphics_hotswap();
         }
+        if (mint_desc.ecs_config.enabled)
+        {
+            mint_ECS_hotswap();
+        }
     }
     if (mint_desc.input_config.enabled)
     {

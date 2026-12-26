@@ -37,6 +37,10 @@ static Mint_Log_Level log_level_from_str(const char* str)
     {
         return MINT_LOG_DEBUG;
     }
+    else if (string_view_equals(in, info_sv))
+    {
+        return MINT_LOG_INFO;
+    }
     else if (string_view_equals(in, warning_sv))
     {
         return MINT_LOG_WARN;
