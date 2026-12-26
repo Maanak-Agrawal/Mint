@@ -1,5 +1,9 @@
 #include"window/window.h"
-#include"core/logger.h"
+#include "core/logger.h"
+#include "file_center/config.h"
+#include "file_center/file_center.h"
+#include "file_center/hotswap/hotswap.h"
+#include"window/log.h"
 #include"GLFW/glfw3.h"
 
 typedef struct
@@ -17,6 +21,7 @@ typedef struct
 
 // u8 max value is 255
 #define MAX_WINDOWS 255
+static Config* logger_config;
 static Window_Data windows[MAX_WINDOWS];
 static u8 cur_idx;
 static b8 initialized;
@@ -51,17 +56,88 @@ static void mint_window_fbs_callback(GLFWwindow* window, int width, int height)
     windows[id].height = (u32)height;
 }
 
+void mint_window_init(const char* config)
+{
+    if (!glfwInit())
+    {
+        WINDOW_ERROR("Failed to initialize Window API");
+        return;
+    }
+
+    logger_config = fc_config_load(config);
+    if (logger_config != NULL)
+    {
+        if (config_get_bool(logger_config, "logging"))
+        {
+            mint_logger_register_channel(mint_default_logger(), MINT_LOG_WINDOW, config_get_string(logger_config, "log_level").chars);
+        }
+
+        #ifdef MINT_ENABLE_HOT_RELOAD
+            String_View conf_path_sv = string_view_from_cstr(config);
+            hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
+        #endif
+    }
+    else
+    {
+        mint_logger_register_channel(mint_default_logger(), MINT_LOG_WINDOW, "info");
+    }
+    initialized = true;
+
+    // Graphics backend requires this.
+    glfwWindowHint(GLFW_DEPTH_BITS, 24);
+    WINDOW_INFO("Initialized Window API");
+    return;
+}
+
+void mint_window_shutdown()
+{
+    WINDOW_INFO("Destroying windows and turning off Window API");
+
+    for (i16 i = cur_idx - 1; i >= 0; i--)
+    {
+        mint_window_close(i);
+    }
+
+    glfwTerminate();
+}
+
+void mint_window_hotswap()
+{
+    if (!initialized)
+    {
+        WINDOW_WARNING("Cannot hotswap window until initialized");
+        return;
+    }
+
+    if (logger_config == NULL || logger_config->dirty)
+    {
+        return;
+    }
+
+    WINDOW_INFO("Reloading Window Config");
+    logger_config->dirty = false;
+    if (config_get_bool(logger_config, "logging"))
+    {
+        mint_logger_set_level(MINT_LOG_WINDOW, config_get_string(logger_config, "log_level").chars);
+    }
+    else
+    {
+        mint_logger_disable_channel(MINT_LOG_WINDOW);
+    }
+
+}
+
 Mint_Window mint_window_create(Window_Desc description)
 {
     if (!initialized)
     {
-        ENGINE_ERROR("Cannot create window without first initializing window.");
+        WINDOW_ERROR("Cannot create window without first initializing window.");
         return -1;
     }
 
     if (description.height <= 0 || description.width <= 0)
     {
-        ENGINE_ERROR("Cannot create window with width (%u) or height (%u) less than or equal to 0."
+        WINDOW_ERROR("Cannot create window with width (%u) or height (%u) less than or equal to 0."
             ,description.width, description.height
         );
         return -1;
@@ -69,7 +145,7 @@ Mint_Window mint_window_create(Window_Desc description)
 
     if (description.title == NULL)
     {
-        ENGINE_ERROR("Cannot create window with no title.");
+        WINDOW_ERROR("Cannot create window with no title.");
         return -1;
     }
 
@@ -79,7 +155,7 @@ Mint_Window mint_window_create(Window_Desc description)
 
     if (description.major > 4 || (description.major == 4 && description.minor > 1))
     {
-        ENGINE_ERROR("Mac OS Deprecated OPENGL. Cannot create window past version 4.1");
+        WINDOW_ERROR("Mac OS Deprecated OPENGL. Cannot create window past version 4.1");
         return -1;
     }
 #endif
@@ -126,7 +202,7 @@ void mint_window_close(Mint_Window window)
     Window_Data* data = &windows[window];
     if (data->handle == NULL)
     {
-        ENGINE_WARNING("Cannot close non-existant window. Handle: %u", window);
+        WINDOW_WARNING("Cannot close non-existant window. Handle: %u", window);
         return;
     }
 
@@ -139,42 +215,14 @@ Mint_Window mint_window_main()
 {
     if (!initialized)
     {
-        ENGINE_ERROR("Windows API Not Initialized.");
+        WINDOW_ERROR("Windows API Not Initialized.");
     }
     if (cur_idx == 0)
     {
-        ENGINE_ERROR("No Windows Created.");
+        WINDOW_ERROR("No Windows Created.");
     }
 
     return 0;
-}
-
-void mint_window_init()
-{
-    if (!glfwInit())
-    {
-        ENGINE_ERROR("Failed to initialize Window API");
-        return;
-    }
-
-    initialized = true;
-
-    // Graphics backend requires this.
-    glfwWindowHint(GLFW_DEPTH_BITS, 24);
-    ENGINE_INFO("Initialized Window API");
-    return;
-}
-
-void mint_window_shutdown()
-{    ENGINE_INFO("Destroying windows and turning off Window API");
-
-
-    for (i16 i = cur_idx - 1; i >= 0; i--)
-    {
-        mint_window_close(i);
-    }
-
-    glfwTerminate();
 }
 
 b8 mint_window_should_close(Mint_Window window)

@@ -37,6 +37,10 @@ Mint_Desc mint_desc_default()
         .config = "data/defaults/configs/input.json",
         .enabled = true
     };
+    desc.window_config = (Mint_Subsystem_Configuration){
+        .config = "data/defaults/configs/window.json",
+        .enabled = true
+    };
 
     desc.window_desc = (Window_Desc){
         .width = 800,
@@ -46,6 +50,7 @@ Mint_Desc mint_desc_default()
         .minor = 4,
         .profile = MINT_GRAPHICS_PROFILE_CORE 
     };
+
     desc.fps = 60;
     desc.physics_on = true;
     desc.hotswap_enabled = false;
@@ -74,9 +79,14 @@ void mint_init(Mint_Desc desc)
     {
         mint_ECS_init(desc.ecs_config.config);
     }
+    if (desc.window_config.enabled)
+    {
+        mint_window_init(desc.window_config.config);
+    }
     if (desc.graphics_config.enabled)
     {
-        mint_window_init();
+        ENGINE_ASSERT(desc.window_config.enabled, "Cannot enable graphics without window API.");
+
         // required because graphics needs to know about screen.
         Mint_Window win = mint_window_create(desc.window_desc);
         ENGINE_ASSERT(win != -1, "Cannot create window due to invalid window description. Window_Desc must be valid when a graphics_config is present.");
@@ -85,11 +95,7 @@ void mint_init(Mint_Desc desc)
     }
     if (desc.input_config.enabled)
     {
-        if (!desc.graphics_config.config)
-        {
-            // necessary to initialize GLFW
-            mint_window_init();
-        }
+        ENGINE_ASSERT(desc.window_config.enabled, "Cannot enable input without window API.");
         input_init(desc.input_config.config);
     }
     if (desc.physics_on)
@@ -131,6 +137,10 @@ void mint_begin()
         if (mint_desc.logger_config.enabled)
         {
             mint_logger_hotswap();
+        }
+        if (mint_desc.window_config.enabled)
+        {
+            mint_window_hotswap();
         }
         if (mint_desc.graphics_config.enabled)
         {

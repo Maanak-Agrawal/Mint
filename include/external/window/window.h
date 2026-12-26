@@ -20,14 +20,17 @@ typedef struct
 } Window_Desc;
 
 /*
- *  Initializes Window API 
+ *  Initializes Window API.
+ *  config should be a path to a json that configures the logging.
  */
-void mint_window_init();
+void mint_window_init(const char* config);
 
 /*
  *  Destroys the window if present and calls glfwTerminate.
  */
 void mint_window_shutdown();
+
+void mint_window_hotswap();
 
 void mint_window_close(Mint_Window window);
 

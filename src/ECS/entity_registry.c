@@ -96,7 +96,6 @@ void mint_ECS_hotswap()
     registry.config->dirty = false;
     if (config_get_bool(registry.config, "logging"))
     {
-        mint_logger_enable_channel(MINT_LOG_ECS);
         mint_logger_set_level(MINT_LOG_ECS, config_get_string(registry.config, "log_level").chars);
     }
     else

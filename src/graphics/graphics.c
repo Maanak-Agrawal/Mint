@@ -43,7 +43,6 @@ static Graphics graphics;
 
 void mint_graphics_init(const char* config_path)
 {
-
     graphics = (Graphics){0};
     GRAPHICS_ASSERT(gladLoadGL(), "Failed to load OpenGL via GLAD");
     glEnable(GL_DEPTH_TEST); 
@@ -110,6 +109,7 @@ void mint_graphics_init(const char* config_path)
     graphics.rectangle_ecs_system = rectangle_system_create();
     graphics.circle_ecs_system = circle_system_create();
 
+    GRAPHICS_INFO("Graphics initialized!");
     graphics.valid = true;
 }
 
@@ -123,7 +123,7 @@ void mint_graphics_shutdown()
     shape2D_pipeline_destroy(&graphics.circle_pipeline);
     line_pipeline_destroy(&graphics.line_pipeline);
     graphics = (Graphics){0};
-    ENGINE_INFO("Shutdown Mint Graphics");
+    GRAPHICS_INFO("Shutdown Mint Graphics");
 }
 
 void mint_graphics_hotswap()
@@ -141,7 +141,6 @@ void mint_graphics_hotswap()
     graphics.config->dirty = false;
     if (config_get_bool(graphics.config, "logging"))
     {
-        mint_logger_enable_channel(MINT_LOG_GRAPHICS);
         mint_logger_set_level(MINT_LOG_GRAPHICS, config_get_string(graphics.config, "log_level").chars);
     }
     else

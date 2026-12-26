@@ -1,10 +1,12 @@
 #include"core/logger.h"
 #include"core/types.h"
+#include "data_structures/hashmap.h"
 #include"file_center/config.h"
 #include"file_center/file_center.h"
 #include"file_center/hotswap/hotswap.h"
 #include"platform/time.h"
 #include"platform/file.h"
+#include "util/path.h"
 #include"util/to_string.h"
 #include"data_structures/string.h"
 #include<stdarg.h>
@@ -65,8 +67,12 @@ static Mint_Log_Level log_level_from_str(const char* str)
 typedef struct
 {
     Mint_File_Handle*   file;
-    b8                  enabled_channels[MINT_LOG_COUNT];
-    Mint_Log_Level      channel_levels[MINT_LOG_COUNT];
+    b8                  enabled_channels[MINT_LOG_CHANNEL_COUNT];
+
+    // File specific overrides ** Inaccesible from bootload; only available after init **
+    Hashmap             channel_source_levels[MINT_LOG_CHANNEL_COUNT];
+    Mint_Log_Level      channel_levels[MINT_LOG_CHANNEL_COUNT];
+
     b8                  enabled;
     u64                 logs_written;
     u64                 log_limit;
@@ -122,6 +128,7 @@ void mint_logger_bootload()
     file_seek(def_log_f, 0, FILE_SEEK_BEGIN);
     logs[cur_log_idx++] = (Mint_Logger){
         .file = &def_log_f,
+        .channel_source_levels = {0},
         .channel_levels = {
             [MINT_LOG_ENGINE] = MINT_LOG_INFO,
             [MINT_LOG_MEMORY] = MINT_LOG_INFO,
@@ -152,6 +159,10 @@ void mint_logger_bootload()
 void mint_logger_init(const char* config)
 {
     initialized = true;
+    for (u8 i = 0; i < MINT_LOG_CHANNEL_COUNT; i++)
+    {
+        logs[0].channel_source_levels[i] = hmap_create(String_View, Mint_Log_Level, Hashmap_Owned, hash_path, path_view_equals);
+    }
 
     log_config = fc_config_load(config);
     if (log_config != NULL)
@@ -245,6 +256,10 @@ Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
         .entry_head = 0,
         .entry_count = 0,
     };
+    for (u8 i = 0; i < MINT_LOG_CHANNEL_COUNT; i++)
+    {
+        logs[cur_log_idx].channel_source_levels[i] = hmap_create(String_View, Mint_Log_Level, Hashmap_Owned, hash_path, path_view_equals);
+    }
     return cur_log_idx++;
 }
 

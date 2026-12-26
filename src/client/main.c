@@ -1,6 +1,8 @@
+#include "util/path.h"
 #include "Mint/mint.h"
 #include "core/frame.h"
 #include "core/logger.h"
+#include "data_structures/string.h"
 #include "job/worker_pool.h"
 #include "graphics/graphics.h"
 #include "input/input.h"

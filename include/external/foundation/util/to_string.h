@@ -181,6 +181,8 @@ static inline String_View log_channel_to_str(Mint_Log_Channel channel)
             return string_view_from_cstr("[FILE-CENTER]");
         case MINT_LOG_ECS:
             return string_view_from_cstr("[ECS]");
+        case MINT_LOG_WINDOW:
+            return string_view_from_cstr("[WINDOW]");
         default:
             return string_view_from_cstr("[UNKNOWN]");
     }
