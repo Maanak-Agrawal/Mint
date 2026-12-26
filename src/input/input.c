@@ -1,4 +1,5 @@
 #include"input/input.h"
+#include "core/logger.h"
 #include "data_structures/hashmap.h"
 #include "file_center/config.h"
 #include "file_center/hotswap/hotswap.h"
@@ -34,11 +35,7 @@ void input_init(const char* config_path)
     input_config = fc_config_load(config_path);
     if (input_config != NULL)
     {
-        if (config_get_bool(input_config, "logging"))
-        {
-            mint_logger_register_channel(mint_default_logger(), MINT_LOG_INPUT, config_get_string(input_config, "log_level").chars);
-        }
-
+        mint_logger_register_channel_config(mint_default_logger(), MINT_LOG_INPUT, input_config);
         #ifdef MINT_ENABLE_HOT_RELOAD
             String_View conf_path_sv = string_view_from_cstr(config_path);
             hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
@@ -68,14 +65,7 @@ void input_hotswap(void)
 
     INPUT_INFO("Reloading Input Config");
     input_config->dirty = false;
-    if (config_get_bool(input_config, "logging"))
-    {
-        mint_logger_set_level(MINT_LOG_INPUT, config_get_string(input_config, "log_level").chars);
-    }
-    else
-    {
-        mint_logger_disable_channel(MINT_LOG_INPUT);
-    }
+    mint_logger_update_channel_config(MINT_LOG_INPUT, input_config);
 }
 
 void input_update(void)

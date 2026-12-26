@@ -50,11 +50,7 @@ void mint_graphics_init(const char* config_path)
     graphics.config = fc_config_load(config_path);
     if (graphics.config != NULL)
     {
-        if (config_get_bool(graphics.config, "logging"))
-        {
-            mint_logger_register_channel(mint_default_logger(), MINT_LOG_GRAPHICS, config_get_string(graphics.config, "log_level").chars);
-        }
-
+        mint_logger_register_channel_config(mint_default_logger(), MINT_LOG_GRAPHICS, graphics.config);
         graphics.camera = camera_create(config_get_vec2(graphics.config, "camera_start_pos"), config_get_f32(graphics.config, "camera_zoom"));
 
         #ifdef MINT_ENABLE_HOT_RELOAD
@@ -138,15 +134,9 @@ void mint_graphics_hotswap()
         return;
     }
 
+    GRAPHICS_INFO("Reloading Graphcis Config");
     graphics.config->dirty = false;
-    if (config_get_bool(graphics.config, "logging"))
-    {
-        mint_logger_set_level(MINT_LOG_GRAPHICS, config_get_string(graphics.config, "log_level").chars);
-    }
-    else
-    {
-        mint_logger_disable_channel(MINT_LOG_GRAPHICS);
-    }
+    mint_logger_update_channel_config(MINT_LOG_GRAPHICS, graphics.config);
 }
 
 void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform)

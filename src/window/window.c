@@ -67,11 +67,7 @@ void mint_window_init(const char* config)
     logger_config = fc_config_load(config);
     if (logger_config != NULL)
     {
-        if (config_get_bool(logger_config, "logging"))
-        {
-            mint_logger_register_channel(mint_default_logger(), MINT_LOG_WINDOW, config_get_string(logger_config, "log_level").chars);
-        }
-
+        mint_logger_register_channel_config(mint_default_logger(), MINT_LOG_WINDOW, logger_config);
         #ifdef MINT_ENABLE_HOT_RELOAD
             String_View conf_path_sv = string_view_from_cstr(config);
             hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
@@ -116,15 +112,7 @@ void mint_window_hotswap()
 
     WINDOW_INFO("Reloading Window Config");
     logger_config->dirty = false;
-    if (config_get_bool(logger_config, "logging"))
-    {
-        mint_logger_set_level(MINT_LOG_WINDOW, config_get_string(logger_config, "log_level").chars);
-    }
-    else
-    {
-        mint_logger_disable_channel(MINT_LOG_WINDOW);
-    }
-
+    mint_logger_update_channel_config(MINT_LOG_WINDOW, logger_config);
 }
 
 Mint_Window mint_window_create(Window_Desc description)

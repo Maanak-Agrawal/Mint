@@ -1,4 +1,5 @@
 #pragma once
+#include "file_center/config.h"
 #include "platform/file.h"
 // here for `abort`
 #include<stdlib.h>
@@ -106,10 +107,33 @@ void mint_logger_hotswap();
 Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file);
 
 /*
+ *  Enable `channel` on one destination and set its level threshold, from a config..
+ *  No-op if not initialized. Handle must be a valid destination index.
+ *  Asserts config != NULL (abort on NULL)
+ *
+ *  Expected keys:
+ *  "logging": <bool>, // true/false
+ *  "log_level": <string> // Choose one: "trace", "debug", "info", "warning", "error"
+ */
+void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channel channel, Config* config);
+
+/*
  *  Enable `channel` on one destination and set its level threshold.
  *  No-op if not initialized. Handle must be a valid destination index.
  */
 void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, const char* level);
+
+/*
+ *  Updates settings for `channel` on all destinations.
+ *  No-op if not initialized.
+ *  Asserts config != NULL (abort on NULL)
+ *
+ *  Expected keys:
+ *  "logging": <bool>, // true/false
+ *  "log_level": <string> // Choose one: "trace", "debug", "info", "warning", "error"
+ *
+ */
+void mint_logger_update_channel_config(Mint_Log_Channel channel, Config* config);
 
 /*
  *  Set `channel` level (and enable it) on every destination. No-op if !initialized.

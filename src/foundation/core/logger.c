@@ -272,6 +272,20 @@ Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
     return cur_log_idx++;
 }
 
+void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channel channel, Config* config)
+{
+    if (!initialized)
+    {
+        ENGINE_WARNING("mint_logger_register_channel_config: logger not initialized yet");
+        return;
+    }
+    ENGINE_ASSERT(config != NULL, "mint_logger_register_channel_config: bad args; config=%p", config);
+
+    Mint_Logger* view = &logs[logger];
+    view->enabled_channels[channel] = config_get_bool(config, "logging");
+    view->channel_levels[channel] = log_level_from_str(config_get_string(config, "log_level").chars);
+}
+
 void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, const char* level)
 {
     if (!initialized)
@@ -283,6 +297,26 @@ void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel chann
     view->enabled_channels[channel] = true;
     view->channel_levels[channel] = log_level_from_str(level);
 }
+
+void mint_logger_update_channel_config(Mint_Log_Channel channel, Config* config)
+{
+    if (!initialized)
+    {
+        ENGINE_WARNING("mint_logger_register_channel_config: logger not initialized yet");
+        return;
+    }
+    ENGINE_ASSERT(config != NULL, "mint_logger_register_channel_config: bad args; config=%p", config);
+
+    if (config_get_bool(config, "logging"))
+    {
+        mint_logger_set_level(channel, config_get_string(config, "log_level").chars);
+    }
+    else
+    {
+        mint_logger_disable_channel(channel);
+    }
+}
+
 
 void mint_logger_set_level(Mint_Log_Channel channel, const char* level)
 {
