@@ -38,6 +38,7 @@ typedef struct
 */
 void input_init(const char* config_path);
 void input_shutdown(void);
+void input_hotswap(void);
 void input_update(void);
 
 

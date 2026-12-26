@@ -142,6 +142,10 @@ void mint_begin()
         {
             mint_window_hotswap();
         }
+        if (mint_desc.logger_config.enabled)
+        {
+            input_hotswap();
+        }
         if (mint_desc.graphics_config.enabled)
         {
             mint_graphics_hotswap();

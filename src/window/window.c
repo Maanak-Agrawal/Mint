@@ -109,7 +109,7 @@ void mint_window_hotswap()
         return;
     }
 
-    if (logger_config == NULL || logger_config->dirty)
+    if (logger_config == NULL || !logger_config->dirty)
     {
         return;
     }
