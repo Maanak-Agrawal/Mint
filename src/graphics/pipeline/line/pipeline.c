@@ -80,18 +80,23 @@ void line_pipeline_destroy(Line_Pipeline* pipeline)
     graphics_program_destroy(&pipeline->program);
 }
 
+void line_pipeline_hotswap(Line_Pipeline* pipeline)
+{
+    Graphics_Program* program = &pipeline->program;
+    if (program->shader->dirty)
+    {
+        GRAPHICS_INFO("Hot-reloading shader for pipeline %u", pipeline->spec.id);
+        graphics_program_relink(program);
+    }
+    graphics_program_bind(program);
+}
+
 void line_pipeline_render(Line_Pipeline* pipeline, Mint_Graphics_CPU_Storage_Registry* registry)
 {
     GRAPHICS_ASSERT(pipeline != NULL, "cannot render a NULL line pipeline");
 
     Graphics_Program* program = &pipeline->program;
-    if (program->shader->dirty)
-    {
-        GRAPHICS_INFO("Hot-reloading shader");
-        graphics_program_relink(program);
-    }
     graphics_program_bind(program);
-
     graphics_program_set_uniform_mat3(program, "projection", *pipeline->projection);
     graphics_program_set_uniformf(program, "cam_zoom", pipeline->camera->zoom);
     graphics_program_set_uniform2f(program, "cam_pos", pipeline->camera->pos);
