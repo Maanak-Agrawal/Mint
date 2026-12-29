@@ -21,3 +21,4 @@ void shape2D_pipeline_render(Shape2D_Pipeline* pipeline, Mint_Graphics_CPU_Stora
 
 void shape2D_pipeline_link_quad_mesh(VAO* vao, u64 instance_count);
 void shape2D_pipeline_link_instance_data(VAO* vao, u64 instance_count);
+void shape2D_pipeline_hotswap(Shape2D_Pipeline* pipeline);

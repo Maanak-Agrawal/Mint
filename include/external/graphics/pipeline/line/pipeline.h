@@ -20,4 +20,4 @@ void line_pipeline_render(Line_Pipeline* pipeline, Mint_Graphics_CPU_Storage_Reg
 
 void line_pipeline_link_quad_mesh(VAO* vao, u64 instance_count);
 void line_pipeline_link_instance_data(VAO* vao, u64 instance_count);
-
+void line_pipeline_hotswap(Line_Pipeline* pipeline);

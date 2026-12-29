@@ -121,6 +121,10 @@ void mint_graphics_hotswap()
         GRAPHICS_WARNING("mint_graphics_hotswap: Graphics not initialized");
         return;
     }
+    shape2D_pipeline_hotswap(&graphics.circle_pipeline);
+    shape2D_pipeline_hotswap(&graphics.rectangle_pipeline);
+    line_pipeline_hotswap(&graphics.line_pipeline);
+
     if (graphics.config == NULL || !graphics.config->dirty)
     {
         return;
@@ -129,6 +133,7 @@ void mint_graphics_hotswap()
     GRAPHICS_INFO("Reloading Graphcis Config");
     graphics.config->dirty = false;
     mint_logger_update_channel_config(MINT_LOG_GRAPHICS, graphics.config);
+    graphics.camera.zoom = config_get_f32(graphics.config, "camera_zoom");
 }
 
 void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform)
