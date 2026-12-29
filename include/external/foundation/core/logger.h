@@ -15,31 +15,31 @@
  *  ENGINE_* → mint_log(mint_default_logger(), MINT_LOG_ENGINE, LEVEL, …).
  *  ENGINE_ASSERT logs ERROR then abort() when expression is false.
  */
-#define ENGINE_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_TRACE, __VA_ARGS__))
-#define ENGINE_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_DEBUG, __VA_ARGS__))
-#define ENGINE_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_INFO, __VA_ARGS__))
-#define ENGINE_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_WARN, __VA_ARGS__))
-#define ENGINE_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
+#define ENGINE_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_TRACE, __FILE__, __VA_ARGS__))
+#define ENGINE_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_DEBUG, __FILE__, __VA_ARGS__))
+#define ENGINE_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_INFO, __FILE__, __VA_ARGS__))
+#define ENGINE_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_WARN, __FILE__, __VA_ARGS__))
+#define ENGINE_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_ENGINE, MINT_LOG_ERROR, __FILE__, __VA_ARGS__); mint_log_flush(); } while (false)
 #define ENGINE_ASSERT(expression, ...) do { if (!(expression)) { ENGINE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 /*
  *  MEMORY_* → MINT_LOG_MEMORY channel on the default destination.
  */
-#define MEMORY_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_TRACE, __VA_ARGS__))
-#define MEMORY_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_DEBUG, __VA_ARGS__))
-#define MEMORY_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_INFO, __VA_ARGS__))
-#define MEMORY_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_WARN, __VA_ARGS__))
-#define MEMORY_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
+#define MEMORY_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_TRACE, __FILE__, __VA_ARGS__))
+#define MEMORY_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_DEBUG, __FILE__, __VA_ARGS__))
+#define MEMORY_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_INFO, __FILE__, __VA_ARGS__))
+#define MEMORY_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_WARN, __FILE__, __VA_ARGS__))
+#define MEMORY_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_MEMORY, MINT_LOG_ERROR, __FILE__, __VA_ARGS__); mint_log_flush(); } while (false)
 #define MEMORY_ASSERT(expression, ...) do { if (!(expression)) { MEMORY_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 /*
  *  DATASTRUCTURE_* → MINT_LOG_DATASTRUCTURE channel on the default destination.
  */
-#define DATASTRUCTURE_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_TRACE, __VA_ARGS__))
-#define DATASTRUCTURE_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_DEBUG, __VA_ARGS__))
-#define DATASTRUCTURE_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_INFO, __VA_ARGS__))
-#define DATASTRUCTURE_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_WARN, __VA_ARGS__))
-#define DATASTRUCTURE_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_ERROR, __VA_ARGS__); mint_log_flush(); } while (false)
+#define DATASTRUCTURE_TRACE(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_TRACE, __FILE__, __VA_ARGS__))
+#define DATASTRUCTURE_DEBUG(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_DEBUG, __FILE__, __VA_ARGS__))
+#define DATASTRUCTURE_INFO(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_INFO, __FILE__, __VA_ARGS__))
+#define DATASTRUCTURE_WARNING(...) (mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_WARN, __FILE__, __VA_ARGS__))
+#define DATASTRUCTURE_ERROR(...) do { mint_log(mint_default_logger(), MINT_LOG_DATASTRUCTURE, MINT_LOG_ERROR, __FILE__, __VA_ARGS__); mint_log_flush(); } while (false)
 #define DATASTRUCTURE_ASSERT(expression, ...) do { if (!(expression)) { DATASTRUCTURE_ERROR(__VA_ARGS__); abort(); } } while(0)
 
 /*
@@ -172,8 +172,10 @@ Mint_Log_Handle mint_default_logger();
  *  Drop-oldest while at log_limit. Prefix: wall date + [CHANNEL] + [LEVEL].
  *  Specifiers: %i i64, %u u64, %f f64, %p void*, %h u64, %c char*, %s String, %sv String_View, %v2 Vec2, %v3 Vec3, %gr Rectangle_Geometry, %gc Circle_Geometry, %ec Component Enum
  *  Does not check file->valid. NULL %c/%s is undefined.
+ *  args;
+ *      file - should be passed via __FILE__ (used when determining whether source overrides are relevant)
  */
-void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* fmt, ...);
+void mint_log(Mint_Log_Handle log, Mint_Log_Channel channel, Mint_Log_Level level, const char* file, const char* fmt, ...);
 
 /*
     Fast-forwards the internal logging queue to instantly write to file.

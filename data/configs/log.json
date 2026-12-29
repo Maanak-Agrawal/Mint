@@ -5,7 +5,7 @@
         "logging": true,
         "log_level": "debug",
         "search_directories": ["src/"],
-        "source_levels": []
+        "source_levels": ["client/main.c|trace"]
     },
 
     "memory": {
@@ -26,7 +26,7 @@
         "logging": true,
         "log_level": "info",
         "search_directories": ["src/foundation/file_center/"],
-        "source_levels": ["file_center.c|debug"]
+        "source_levels": []
     },
 
     "log_limit": 10000
