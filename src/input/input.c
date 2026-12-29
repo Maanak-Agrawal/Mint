@@ -36,10 +36,8 @@ void input_init(const char* config_path)
     if (input_config != NULL)
     {
         mint_logger_register_channel_config(mint_default_logger(), MINT_LOG_INPUT, input_config);
-        #ifdef MINT_ENABLE_HOT_RELOAD
-            String_View conf_path_sv = string_view_from_cstr(config_path);
-            hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
-        #endif
+        String_View conf_path_sv = string_view_from_cstr(config_path);
+        hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
     }
     else
     {

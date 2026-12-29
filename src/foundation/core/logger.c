@@ -200,13 +200,8 @@ void mint_logger_init(const char* config)
         config_destroy(channel_config, false, false);
 
         logs[0].log_limit = config_get_u64(log_config, "log_limit");
-
-        #ifdef MINT_ENABLE_HOT_RELOAD
-
-            String_View config_path = string_view_from_cstr(config);
-            hotswap_register(&config_path, ASSET_TYPE_CONFIG);
-
-        #endif
+        String_View config_path = string_view_from_cstr(config);
+        hotswap_register(&config_path, ASSET_TYPE_CONFIG);
     }
     source_levels_initialized = true;
 }

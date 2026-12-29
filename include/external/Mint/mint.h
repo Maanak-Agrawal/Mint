@@ -34,4 +34,5 @@ void mint_shutdown();
 void mint_begin();
 void mint_end();
 void mint_simulate();
+void mint_toggle_hotswap();
 b8 mint_should_simulate();

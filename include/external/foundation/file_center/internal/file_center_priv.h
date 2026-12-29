@@ -4,12 +4,9 @@
 
 typedef struct
 {
-    #ifdef MINT_ENABLE_HOT_RELOAD
-        /*  Per-Asset_Type lists of registered handles and their last-seen File_Info.
-            Used within hotswap files. Never directly within file_center.c  */
-        Array* swappable_files_info[ASSET_TYPE_COUNT];
-    #endif
-
+    /*  Per-Asset_Type lists of registered handles and their last-seen File_Info.
+        Used within hotswap files. Never directly within file_center.c  */
+    Array* swappable_files_info[ASSET_TYPE_COUNT];
     Asset_Storage resources;
 
     // These could be refactored into a asset storage array (similar to swappable_files). Not sure if its worth due to calling sight complexity.
