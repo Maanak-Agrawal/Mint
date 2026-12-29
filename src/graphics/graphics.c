@@ -113,6 +113,7 @@ void mint_graphics_shutdown()
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_graphics_shutdown: Graphics not initialized");
         return;
     }
     shape2D_pipeline_destroy(&graphics.rectangle_pipeline);
@@ -143,6 +144,7 @@ void mint_draw_rectangle_u(Rectangle_Render instance, Rectangle_Uniform uniform)
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_draw_rectangle_u: Graphics not initialized");
         return;
     }
     // add into thread-local storage through registry.
@@ -158,6 +160,7 @@ void mint_draw_circle_u(Circle_Render instance, Circle_Uniform uniform)
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_draw_circle_u: Graphics not initialized");
         return;
     }
     // add into thread-local storage through registry.
@@ -172,6 +175,7 @@ void mint_draw_line_u(Line_Render instance, Line_Uniform uniform)
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_draw_line_u: Graphics not initialized");
         return;
     }
     // add into thread-local storage through registry.
@@ -186,6 +190,7 @@ void mint_draw_outlined_rectangle_u(Rectangle_Render rect, f32 thickness, Line_U
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_draw_outlined_rectangle_u: Graphics not initialized");
         return;
     }
 
@@ -229,6 +234,7 @@ void mint_draw_outlined_circle_u(Circle_Render circle, f32 thickness, Line_Unifo
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_draw_outlined_circle_u: Graphics not initialized");
         return;
     }
 
@@ -279,6 +285,7 @@ void mint_draw_arrow_u(Line_Render line, Line_Uniform uniform)
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_draw_arrow_u: Graphics not initialized");
         return;
     }
 
@@ -317,6 +324,7 @@ void mint_render()
 {
     if (!graphics.valid)
     {
+        GRAPHICS_WARNING("mint_render: Graphics not initialized");
         return;
     }
 
