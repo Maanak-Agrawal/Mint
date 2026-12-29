@@ -185,7 +185,7 @@ Asset_Resolved asset_storage_resolve(Asset_Storage* storage, String_View* key)
         asset = joined_asset;
     }
 
-    FILE_CENTER_TRACE("%c: resolve '%c' → '%sv' asset=%p", storage->label, *key, resolved->chars, asset);
+    FILE_CENTER_TRACE("%c: resolve '%sv' → '%sv' asset=%p", storage->label, *key, *resolved, asset);
     return (Asset_Resolved){ .asset = asset, .resolved = resolved };
 }
 

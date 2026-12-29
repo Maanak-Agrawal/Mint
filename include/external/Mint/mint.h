@@ -13,6 +13,7 @@ typedef struct
     Mint_Subsystem_Configuration file_center_config;
     Mint_Subsystem_Configuration logger_config;
     Mint_Subsystem_Configuration ecs_config;
+    Mint_Subsystem_Configuration window_config;
     Mint_Subsystem_Configuration graphics_config;
     Mint_Subsystem_Configuration input_config;
     Window_Desc window_desc;

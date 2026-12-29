@@ -64,7 +64,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
     );
 
     Array* arr = flallocate(heap, Array, MINT_ALLOCATION_NONE);
-    MEMORY_ASSERT(arr != NULL, "Failed to allcoate array heap=%p", heap);
+    DATASTRUCTURE_ASSERT(arr != NULL, "Failed to allcoate array heap=%p", heap);
 
     arr->data_alignment = data_alignment;
     arr->data_size = data_size;
@@ -74,7 +74,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
     arr->length = 0;
     u64 elem_size = element_size(arr);
     arr->data = freelist_alloc(heap, capacity * elem_size, data_alignment, MINT_ALLOCATION_ZERO);
-    MEMORY_ASSERT(arr->data != NULL, "Array=%p failed to allcoate data buffer elements=%u bytes_per=%u total_bytes=%u", arr, capacity, elem_size, elem_size * capacity);
+    DATASTRUCTURE_ASSERT(arr->data != NULL, "Array=%p failed to allcoate data buffer elements=%u bytes_per=%u total_bytes=%u", arr, capacity, elem_size, elem_size * capacity);
     DATASTRUCTURE_TRACE(
         "Array %p initialized data=%p capacity=%u length=%u",
         arr, arr->data, arr->capacity, arr->length
@@ -85,7 +85,7 @@ Array* array_create(Freelist* heap, const Array_Mode mode, const u64 data_size, 
 
 void array_destroy(Array* array)
 {
-    MEMORY_ASSERT(array != NULL, "array_destroy called with NULL array");
+    DATASTRUCTURE_ASSERT(array != NULL, "array_destroy called with NULL array");
     DATASTRUCTURE_TRACE(
         "Destroying array %p buffer=%p length=%u capacity=%u",
         array, array->data, array->length, array->capacity

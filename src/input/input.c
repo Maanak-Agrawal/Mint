@@ -1,5 +1,8 @@
 #include"input/input.h"
+#include "core/logger.h"
 #include "data_structures/hashmap.h"
+#include "file_center/config.h"
+#include "file_center/hotswap/hotswap.h"
 #include"input/event.h"
 #include"file_center/file_center.h"
 #include"input/log.h"
@@ -25,17 +28,44 @@ typedef struct
 } Input_State;
 
 static Input_State input;
+static Config* input_config;
 
 void input_init(const char* config_path)
 {
-    // set up configs within the subsystem and then this can be uncommented. Will currently crash the engine.
-    // Config* input_config = fc_config_load(config_path);
+    input_config = fc_config_load(config_path);
+    if (input_config != NULL)
+    {
+        mint_logger_register_channel_config(mint_default_logger(), MINT_LOG_INPUT, input_config);
+        #ifdef MINT_ENABLE_HOT_RELOAD
+            String_View conf_path_sv = string_view_from_cstr(config_path);
+            hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
+        #endif
+    }
+    else
+    {
+        mint_logger_register_channel(mint_default_logger(), MINT_LOG_INPUT, "info");
+    }
+
     event_init();
+    INPUT_INFO("Input initialized");
 }
 
 void input_shutdown(void)
 {
     event_shutdown();
+    INPUT_INFO("Input shutdown");
+}
+
+void input_hotswap(void)
+{
+    if (input_config == NULL || !input_config->dirty)
+    {
+        return;
+    }
+
+    INPUT_INFO("Reloading Input Config");
+    input_config->dirty = false;
+    mint_logger_update_channel_config(MINT_LOG_INPUT, input_config);
 }
 
 void input_update(void)

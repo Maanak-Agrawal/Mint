@@ -104,7 +104,53 @@ u64 file_tell(Mint_File_Handle handle);
 u64 file_size(Mint_File_Handle handle);
 
 /*
+ *  Flushes buffered file data to the underlying soorage device
+ *  Returns flush success (true=succes, false = ivalid handle || OS error)
+ */
+b8 file_flush(Mint_File_Handle handle);
+
+/*
  *  Stat metadata for path (size, mtime as wall Mint_Time, exists, is_directory).
  *  Returns a zeroed File_Info if the path cannot be stated.
  */
 File_Info file_info(const char* path);
+
+/*
+ *  Enumerates regular files within a directory.
+ *
+ *  Requires Mint initialization up until memory context.
+ *      Call `mint_memory_context_init()` before using.
+ *      ** Will crash unless this is done **
+ *
+ *  Returns:
+ *      A dynamically allocated array of `const char*` containing the
+ *      paths of all discovered regular files.
+ *
+ *      Returned paths include the supplied directory path.
+ *      Enumeration order is unspecified.
+ *
+ *  Limitations:
+ *      - Symbolic links are ignored and never followed.
+ *      - Special filesystem entries (sockets, pipes, devices, etc.) are ignored.
+ *      - Inaccessible directories and entries are silently skipped.
+ *      - Filesystem changes during enumeration may result in missing entries.
+ *      - No maximum recursion depth is enforced.
+ *      - No sorting is performed.
+ *
+ *  Memory:
+ *      Uses `memory_context.persistent_heap` for all allocations.
+ *      ** Array memory needs to be cleaned up. **
+ *
+ *      To do so:
+ *      ```
+ *      for (u64 i = 0; i < buffer_length(files); i++)
+ *      {
+ *          freelist_free(memory_context.persistent_heap, (u8*)(files[i]));
+ *      }
+ *      buffer_destroy(files);
+ *      ```
+ *
+ *      The caller is responsible for freeing every returned path
+ *      individually before destroying the array.
+ */
+const char** files_in_dir(const char* path, b8 recursive);

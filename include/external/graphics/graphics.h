@@ -29,6 +29,12 @@ void mint_graphics_init(const char* config_path);
 void mint_graphics_shutdown();
 
 /*
+ *  Reloads the config file settings
+ *  As of currently; only communicates logger updates to logger.
+ */
+void mint_graphics_hotswap();
+
+/*
  *  Queue one rectangle instance into the batch keyed by uniform.
  *  Drawn on the next mint_render(); batches do not persist across frames.
  */

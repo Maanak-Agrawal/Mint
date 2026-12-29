@@ -1,7 +1,14 @@
+#include <errno.h>
+#include <string.h>
+#include <stdio.h>
+
 #include<fcntl.h>
 #include<unistd.h>
+#include<dirent.h>
 #include<sys/stat.h>
 #include"platform/file.h"
+#include"data_structures/buffer.h"
+#include"core/memory_context.h"
 
 Mint_File_Handle file_open(const char* path, File_Mode mode)
 {
@@ -153,10 +160,33 @@ u64 file_size(Mint_File_Handle handle)
     struct stat st;
     if (fstat((int)handle.handle, &st) != 0)
     {
+        // noticing an incredibly weird bug with config reloads, where fstat returns 0 for no reason. Running from shell via GDB returns the proper value. Leaving this here so that I can run and get some output when it eventually fails and I come back to this issue.
+        fprintf(stderr,
+            "[FILE] fstat failed: fd=%d, errno=%d (%s)\n",
+            (int)handle.handle, errno, strerror(errno));
         return 0;
     }
 
     return (u64)st.st_size;
+}
+
+b8 file_flush(Mint_File_Handle handle)
+{
+    if (!handle.valid)
+    {
+        return false;
+    }
+
+    int fd = (int)handle.handle;
+    int result;
+
+    do
+    {
+        result = fsync(fd);
+    }
+    while (result == -1 && errno == EINTR);
+
+    return result == 0;
 }
 
 File_Info file_info(const char* path)
@@ -184,4 +214,77 @@ File_Info file_info(const char* path)
 
     info.path = path;
     return info;
-} 
+}
+
+
+static void files_in_dir_internal(const char* path, b8 recursive, const char*** files)
+{
+    DIR* directory = opendir(path);
+
+    if (!directory)
+    {
+        return;
+    }
+
+    struct dirent* entry;
+
+    while ((entry = readdir(directory)) != NULL)
+    {
+        // Skip current and parent directory.
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+        {
+            continue;
+        }
+
+        // Construct full path.
+        u64 path_length = strlen(path);
+        u64 name_length = strlen(entry->d_name);
+        b8 needs_separator = path_length > 0 && path[path_length - 1] != '/';
+        u64 full_length = path_length + needs_separator + name_length;
+        char* full_path = (char*)(freelist_alloc(memory_context.persistent_heap, full_length + 1, alignof(char), MINT_ALLOCATION_NONE));
+        memcpy(full_path, path, path_length);
+        u64 offset = path_length;
+
+        if (needs_separator)
+        {
+            full_path[offset++] = '/';
+        }
+        memcpy(full_path + offset, entry->d_name, name_length);
+        full_path[full_length] = '\0';
+
+        struct stat info;
+        // lstat does not follow symbolic links.
+        if (lstat(full_path, &info) != 0)
+        {
+            freelist_free(memory_context.persistent_heap, (u8*)full_path);
+            continue;
+        }
+
+        if (S_ISDIR(info.st_mode))
+        {
+            if (recursive)
+            {
+                files_in_dir_internal(full_path, recursive, files);
+            }
+        }
+        else if (S_ISREG(info.st_mode))
+        {
+            buffer_push(*files, full_path);
+        }
+        else
+        {
+            freelist_free(memory_context.persistent_heap, (u8*)full_path);
+        }
+    }
+
+    closedir(directory);
+
+}
+
+const char** files_in_dir(const char* path, b8 recursive)
+{
+    const char** files;
+    buffer_create(files, memory_context.persistent_heap);
+    files_in_dir_internal(path, recursive, &files);
+    return files;
+}
