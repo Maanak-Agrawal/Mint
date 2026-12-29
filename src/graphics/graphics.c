@@ -52,11 +52,8 @@ void mint_graphics_init(const char* config_path)
     {
         mint_logger_register_channel_config(mint_default_logger(), MINT_LOG_GRAPHICS, graphics.config);
         graphics.camera = camera_create(config_get_vec2(graphics.config, "camera_start_pos"), config_get_f32(graphics.config, "camera_zoom"));
-
-        #ifdef MINT_ENABLE_HOT_RELOAD
-            String_View conf_path_sv = string_view_from_cstr(config_path);
-            hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
-        #endif
+        String_View conf_path_sv = string_view_from_cstr(config_path);
+        hotswap_register(&conf_path_sv, ASSET_TYPE_CONFIG);
     }
     else
     {
@@ -79,26 +76,20 @@ void mint_graphics_init(const char* config_path)
     String_View rectangle_fragment_path = string_view_from_cstr("shape/rectangle.frag");
     Shader* rectangle_shader = shader_load(shape2D_vertex_path.chars, rectangle_fragment_path.chars);
     GRAPHICS_ASSERT(rectangle_shader != NULL, "Failed to load rectangle shaders");
-    #ifdef MINT_ENABLE_HOT_RELOAD
-        hotswap_register_shader(&shape2D_vertex_path, &rectangle_fragment_path);
-    #endif
+    hotswap_register_shader(&shape2D_vertex_path, &rectangle_fragment_path);
     graphics.rectangle_pipeline = shape2D_pipeline_create(&graphics.projection_mat, rectangle_shader, &graphics.camera);
 
     String_View circle_fragment_path = string_view_from_cstr("shape/circle.frag");
     Shader* circle_shader = shader_load(shape2D_vertex_path.chars, circle_fragment_path.chars);
     GRAPHICS_ASSERT(circle_shader != NULL, "Failed to load circle shaders");
-    #ifdef MINT_ENABLE_HOT_RELOAD
-        hotswap_register_shader(&shape2D_vertex_path, &circle_fragment_path);
-    #endif
+    hotswap_register_shader(&shape2D_vertex_path, &circle_fragment_path);
     graphics.circle_pipeline = shape2D_pipeline_create(&graphics.projection_mat, circle_shader, &graphics.camera);
 
     String_View line_vertex_path = string_view_from_cstr("line/line.vert");
     String_View line_fragment_path = string_view_from_cstr("line/line.frag");
     Shader* line_shader = shader_load(line_vertex_path.chars, line_fragment_path.chars);
     GRAPHICS_ASSERT(line_shader != NULL, "Failed to load line shaders");
-    #ifdef MINT_ENABLE_HOT_RELOAD
-        hotswap_register_shader(&line_vertex_path, &line_fragment_path);
-    #endif
+    hotswap_register_shader(&line_vertex_path, &line_fragment_path);
     graphics.line_pipeline = line_pipeline_create(&graphics.projection_mat, line_shader, &graphics.camera);
 
     // ECS system creation:

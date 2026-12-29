@@ -1,19 +1,5 @@
 #include"file_center/file_center.h"
 #include"file_center/log.h"
-
-#ifndef MINT_ENABLE_HOT_RELOAD
-
-#define ERROR_MSG \
-    FILE_CENTER_WARNING("hotswap_register: hot reload is not enabled. To enable, compile with: '-DMINT_ENABLE_HOT_RELOAD=ON' if using CMake."); \
-    return;
-void hotswap_register(String_View* path, Asset_Type type) { ERROR_MSG }
-
-void hotswap_register_shader(String_View *vertex_path, String_View *fragment_path) { ERROR_MSG }
-
-void hotswap_check() { ERROR_MSG };
-
-#endif
-#ifdef MINT_ENABLE_HOT_RELOAD
 #include"file_center/hotswap/hotswap.h"
 #include"file_center/internal/file_center_priv.h"
 #include "file_center/loaders/config.h"
@@ -381,4 +367,3 @@ void hotswap_check()
         }
     }
 }
-#endif
