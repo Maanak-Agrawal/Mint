@@ -129,6 +129,7 @@ void mint_begin()
     if (!mint_initialized)
     {
         ENGINE_WARNING("Mint has not been initialized. Ignoring call to mint_begin");
+        return;
     }
     mint_frame_start();
     if (mint_desc.hotswap_enabled)
@@ -166,6 +167,7 @@ void mint_end()
     if (!mint_initialized)
     {
         ENGINE_WARNING("Mint has not been initialized. Ignoring call to mint_end");
+        return;
     }
     if (mint_desc.graphics_config.enabled)
     {
@@ -194,4 +196,15 @@ void mint_simulate()
 b8 mint_should_simulate()
 {
     return (!mint_paused() || mint_in_step());
+}
+
+void mint_toggle_hotswap()
+{
+    if (!mint_initialized)
+    {
+        ENGINE_WARNING("Mint not initialized; ignoring call to 'mint_toggle_hotswap'");
+        return;
+    }
+    mint_desc.hotswap_enabled = !mint_desc.hotswap_enabled;
+    ENGINE_INFO("Toggled hotswap %c.", mint_desc.hotswap_enabled ? "on" : "off");
 }

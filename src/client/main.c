@@ -87,6 +87,10 @@ int main()
             mint_step();
         }
 
+        if (input_key_pressed(MK_H))
+        {
+            mint_toggle_hotswap();
+        }
         if (!mint_should_simulate())
         {
             mint_end();
