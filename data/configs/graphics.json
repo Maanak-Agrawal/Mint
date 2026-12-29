@@ -1,7 +1,7 @@
 {
     "logging": true,
     "log_level": "info",
-    "search_directories": [],
+    "search_directories": ["src/graphics/"],
     "source_levels": [],
     "camera_zoom": 1.0,
     "camera_start_pos": [0.0, 0.0]

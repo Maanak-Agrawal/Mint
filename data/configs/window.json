@@ -1,6 +1,6 @@
 {
     "logging": true,
     "log_level": "info",
-    "search_directories": [],
+    "search_directories": ["src/window/"],
     "source_levels": []
 }
