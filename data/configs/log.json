@@ -1,32 +1,32 @@
 {
-    "mint_root": "home/maanak-agrawal/Mint",
+    "mint_root": "/home/maanak-agrawal/Mint",
 
     "engine": {
         "logging": true,
         "log_level": "debug",
-        "relative_paths": ["src/"],
+        "search_directories": ["src/"],
         "source_levels": []
     },
 
     "memory": {
         "logging": true,
         "log_level": "info",
-        "relative_paths": ["src/foundation/allocators/"],
+        "search_directories": ["src/foundation/allocators/"],
         "source_levels": []
     },
 
     "data_structures": {
         "logging": true,
         "log_level": "info",
-        "relative_paths": ["src/foundation/data_structures/"],
+        "search_directories": ["src/foundation/data_structures/"],
         "source_levels": []
     },
 
     "file_center": {
         "logging": true,
         "log_level": "info",
-        "relative_paths": ["src/foundation/file_center/"],
-        "source_levels": []
+        "search_directories": ["src/foundation/file_center/"],
+        "source_levels": ["file_center.c|debug"]
     },
 
     "log_limit": 10000

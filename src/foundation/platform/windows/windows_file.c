@@ -223,3 +223,89 @@ File_Info file_info(const char* path)
     info.path = path;
     return info;
 }
+
+static void files_in_dir_internal(const char* path, b8 recursive, const char*** files)
+{
+    u64 path_length = strlen(path);
+    b8 needs_separator = path_length > 0 && path[path_length - 1] != '/' && path[path_length - 1] != '\\';
+    u64 search_length = path_length + needs_separator + 1;
+    char* search_path = (char*)(freelist_alloc(memory_context.persistent_heap, search_length + 1, alignof(char), MINT_ALLOCATION_NONE));
+    memcpy(search_path, path, path_length);
+    u64 offset = path_length;
+
+    if (needs_separator)
+    {
+        search_path[offset++] = '\\';
+    }
+    search_path[offset++] = '*';
+    search_path[offset] = '\0';
+
+    WIN32_FIND_DATAA entry;
+    HANDLE directory = FindFirstFileA(search_path, &entry);
+    freelist_free(memory_context.persistent_heap, (u8*)search_path);
+
+    if (directory == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    do
+    {
+        // Skip current and parent directory.
+        if (strcmp(entry.cFileName, ".") == 0 || strcmp(entry.cFileName, "..") == 0)
+        {
+            continue;
+        }
+
+        // Skip symbolic links, junctions, and other reparse points.
+        if (entry.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+        {
+            continue;
+        }
+
+        // Skip device entries.
+        if (entry.dwFileAttributes & FILE_ATTRIBUTE_DEVICE)
+        {
+            continue;
+        }
+
+        // Construct full path.
+        u64 name_length = strlen(entry.cFileName);
+        u64 full_length = path_length + needs_separator + name_length;
+        char* full_path = (char*)(freelist_alloc(memory_context.persistent_heap, full_length + 1, alignof(char), MINT_ALLOCATION_NONE));
+        memcpy(full_path, path, path_length);
+        offset = path_length;
+
+        if (needs_separator)
+        {
+            full_path[offset++] = '\\';
+        }
+        memcpy(full_path + offset, entry.cFileName, name_length);
+        full_path[full_length] = '\0';
+
+        if (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+        {
+            if (recursive)
+            {
+                files_in_dir_internal(full_path, recursive, files);
+            }
+
+            freelist_free(memory_context.persistent_heap, (u8*)full_path);
+        }
+        else
+        {
+            buffer_push(*files, full_path);
+        }
+
+    } while (FindNextFileA(directory, &entry));
+
+    FindClose(directory);
+}
+
+const char** files_in_dir(const char* path, b8 recursive)
+{
+    const char** files;
+    buffer_create(files, memory_context.persistent_heap);
+    files_in_dir_internal(path, recursive, &files);
+    return files;
+}

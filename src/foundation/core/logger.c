@@ -1,5 +1,10 @@
 #include"core/logger.h"
+#include "ECS/entity_registry.h"
+#include "core/memory.h"
+#include "core/memory_context.h"
+#include "allocators/arena.h"
 #include"core/types.h"
+#include "data_structures/buffer.h"
 #include "data_structures/hashmap.h"
 #include"file_center/config.h"
 #include"file_center/file_center.h"
@@ -114,6 +119,9 @@ static b8 bootloaded;
 static b8 initialized;
 static Config* log_config;
 
+// This feels out of place going in the logger; I think this should move to mint.c or something along those lines.
+static String project_root;
+
 // Callable functions
 void mint_logger_bootload()
 {
@@ -168,6 +176,7 @@ void mint_logger_init(const char* config)
     log_config = fc_config_load(config);
     if (log_config != NULL)
     {
+        project_root = path_normalize(config_get_string(log_config, "mint_root"));
         Config* channel_config = config_get_object(log_config, "engine");
         mint_logger_register_channel_config(0, MINT_LOG_ENGINE, channel_config);
         config_destroy(channel_config, false, false);
@@ -207,12 +216,16 @@ void mint_logger_shutdown()
     cond_destroy(&log_queue.is_empty);
     cond_destroy(&log_queue.is_full);
 
-    for (u8 i = 0; i < cur_log_idx; i++)
+    if (initialized)
     {
-        for (u8 j = 0; j < MINT_LOG_CHANNEL_COUNT; j++)
+        for (u8 i = 0; i < cur_log_idx; i++)
         {
-            hashmap_destroy(&logs[i].channel_source_levels[j]);
+            for (u8 j = 0; j < MINT_LOG_CHANNEL_COUNT; j++)
+            {
+                hashmap_destroy(&logs[i].channel_source_levels[j]);
+            }
         }
+        string_destroy(&project_root);
     }
 
     initialized = false;
@@ -235,6 +248,10 @@ void mint_logger_hotswap()
     }
     ENGINE_INFO("reloading logger config");
     log_config->dirty = false;
+
+    // destroy old normalized path before re-loading
+    string_destroy(&project_root);
+    project_root = path_normalize(config_get_string(log_config, "mint_root"));
 
     Config* channel_config = config_get_object(log_config, "engine");
     mint_logger_register_channel_config(0, MINT_LOG_ENGINE, channel_config);
@@ -303,6 +320,114 @@ void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channe
     Mint_Logger* view = &logs[logger];
     view->enabled_channels[channel] = config_get_bool(config, "logging");
     view->channel_levels[channel] = log_level_from_str(config_get_string(config, "log_level").chars);
+
+    // Parse sources
+    u64 mark = memory_context.scratch_arena->pos;
+    Array* relatives = config_get_string_array(config, "search_directories");
+
+    Array* sources = config_get_string_array(config, "source_levels");
+    String* normalized_sources = arallocate_n(memory_context.scratch_arena, String, sources->length, MINT_ALLOCATION_NONE);
+    Mint_Log_Level* source_severity = arallocate_n(memory_context.scratch_arena, Mint_Log_Level, sources->length, MINT_ALLOCATION_NONE);
+    u64* depths = arallocate_n(memory_context.scratch_arena, u64, sources->length, MINT_ALLOCATION_ZERO);
+
+    // search through and find depths:
+    for (u64 i = 0; i < sources->length; i++)
+    {
+        String_View* path = array_get(sources, i);
+        u64 delim_idx = string_view_indexof(*path, "|");
+        source_severity[i] = log_level_from_str(path->chars + delim_idx + 1);
+        path->length -= path->length - delim_idx;
+        normalized_sources[i] = path_normalize(*path);
+        for (u64 j = 0; j < normalized_sources[i].length; j++)
+        {
+            if (normalized_sources[i].chars[j] == '/')
+            {
+                depths[i]++;
+            }
+        }
+
+        if (normalized_sources[i].length > 0 && normalized_sources[i].chars[normalized_sources[i].length - 1] != '/')
+        {
+            depths[i]++;
+        }
+    }
+
+
+    // find min depth, add, go next
+    for (u64 i = 0; i < sources->length; i++)
+    {
+        u64 cur_min = (u64)(-1);
+        u64 min_idx = (u64)(-1);
+        for (u64 j = 0; j < sources->length; j++)
+        {
+            if (depths[j] < cur_min)
+            {
+                min_idx = j;
+                cur_min = depths[j];
+            }
+        }
+        if (min_idx == (u64)(-1))
+        {
+            break;
+        }
+        depths[min_idx] = (u64)(-1);
+
+        // construct actual path to search for:
+        for (u64 i = 0; i < relatives->length; i++)
+        {
+            String_View* path = array_get(relatives, i);
+            String normalized_relative = path_normalize(*path);
+            String builder = string_create("");
+
+            path_append(&builder, string_view(&project_root));
+            path_append(&builder, string_view(&normalized_relative));
+
+            path_append(&builder, string_view(&normalized_sources[min_idx]));
+            if (string_ends_with(&builder, "/"))
+            {
+                const char** files = files_in_dir(builder.chars, true);
+                for (u64 i = 0; i < buffer_length(files); i++)
+                {
+                    b8 exists = file_info(files[i]).exists;
+                    if (!exists)
+                    {
+                        freelist_free(memory_context.persistent_heap, (u8*)(files[i]));
+                        continue;
+                    }
+
+                    String_View source = string_view_from_cstr(files[i]);
+                    hashmap_put(&logs[logger].channel_source_levels[channel], &source, &source_severity[min_idx], NULL);
+                    freelist_free(memory_context.persistent_heap, (u8*)(files[i]));
+                }
+                buffer_destroy(files);
+            }
+            else
+            {
+                b8 exists = file_info(builder.chars).exists;
+                if (!exists)
+                {
+                    continue;
+                }
+
+                hashmap_put(&logs[logger].channel_source_levels[channel], &builder, &source_severity[min_idx], NULL);
+            }
+
+            string_destroy(&builder);
+            string_destroy(&normalized_relative);
+        }
+        string_destroy(&normalized_sources[min_idx]);
+    }
+
+    Hashmap_Iterator it = hashmap_iterator(&logs[logger].channel_source_levels[channel]);
+    Key_Value kvp = hashmap_next(&it);
+    while (kvp.key != NULL)
+    {
+        ENGINE_DEBUG("Key: %sv  |   Value: %u", *((String_View*)(kvp.key)), *((Mint_Log_Level*)(kvp.value)));
+        kvp = hashmap_next(&it);
+    }
+
+    arena_popto(memory_context.scratch_arena, mark);
+    array_destroy(relatives);
 }
 
 void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, const char* level)
