@@ -1,4 +1,5 @@
 #include"platform/file.h"
+#include<stdint.h>
 #include<windows.h>
 #define WINDOWS_TO_UNIX_EPOCH 116444736000000000ULL
 
@@ -193,6 +194,17 @@ void file_truncate(Mint_File_Handle handle, u64 size)
 
     FILE_END_OF_FILE_INFO info = { .EndOfFile.QuadPart = (LONGLONG)size };
     SetFileInformationByHandle(mint_to_handle(handle), FileEndOfFileInfo, &info, sizeof(info));
+}
+
+b8 file_flush(Mint_File_Handle handle)
+{
+    if (!handle.valid)
+    {
+        return false;
+    }
+
+    HANDLE file = (HANDLE)(uintptr_t)handle.handle;
+    return FlushFileBuffers(file) != 0;
 }
 
 File_Info file_info(const char* path)

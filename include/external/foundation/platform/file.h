@@ -104,6 +104,12 @@ u64 file_tell(Mint_File_Handle handle);
 u64 file_size(Mint_File_Handle handle);
 
 /*
+ *  Flushes buffered file data to the underlying soorage device
+ *  Returns flush success (true=succes, false = ivalid handle || OS error)
+ */
+b8 file_flush(Mint_File_Handle handle);
+
+/*
  *  Stat metadata for path (size, mtime as wall Mint_Time, exists, is_directory).
  *  Returns a zeroed File_Info if the path cannot be stated.
  */

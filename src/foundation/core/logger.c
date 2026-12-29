@@ -749,7 +749,7 @@ void logger_thread_fn(void* user_data)
         // wait until log is either full, or ~0.5 seconds:
         while (log_queue.queue_head == 0 && log_queue.running)
         {
-            cond_timedwait(&log_queue.is_full, &log_queue.lock, 1000);
+            cond_timedwait(&log_queue.is_full, &log_queue.lock, 500);
         }
 
         // read & combine data, and then write.
@@ -827,6 +827,7 @@ void logger_thread_fn(void* user_data)
             }
             file_seek(*cur_logger->file, 0, FILE_SEEK_END);
             file_write(*cur_logger->file, combined_buffer[i], size);
+            file_flush(*cur_logger->file);
         }
 
         memset(combined_buffer, 0, sizeof(combined_buffer));

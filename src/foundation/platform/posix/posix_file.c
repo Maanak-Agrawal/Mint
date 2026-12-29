@@ -170,6 +170,25 @@ u64 file_size(Mint_File_Handle handle)
     return (u64)st.st_size;
 }
 
+b8 file_flush(Mint_File_Handle handle)
+{
+    if (!handle.valid)
+    {
+        return false;
+    }
+
+    int fd = (int)handle.handle;
+    int result;
+
+    do
+    {
+        result = fsync(fd);
+    }
+    while (result == -1 && errno == EINTR);
+
+    return result == 0;
+}
+
 File_Info file_info(const char* path)
 {
     File_Info info = {0};
