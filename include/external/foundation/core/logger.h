@@ -87,6 +87,10 @@ void mint_logger_bootload();
 /*
  *  Marks the logger initialized so policy APIs (register/set/enable/…) run.
  *  Not required for ENGINE_* macros after bootload alone.
+ *  By default:
+ *      Enables all channels and sets severity to be WARN.
+ *      This is so that early returns (see graphics functions) can properly utilize the logger
+ *  Default settings can be changed via `mint_logger_set_level` and/or `mint_logger_enable/disable_channel`
  */
 void mint_logger_init(const char* config);
 

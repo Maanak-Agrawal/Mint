@@ -175,6 +175,11 @@ void mint_logger_init(const char* config)
         logs[0].channel_source_levels[i] = hmap_create(String_View, Mint_Log_Level, Hashmap_Owned, hash_path, path_view_equals);
     }
 
+    for (u8 i = 0; i < MINT_LOG_CHANNEL_COUNT; i++)
+    {
+        mint_logger_set_level(i, "warning");
+    }
+
     log_config = fc_config_load(config);
     if (log_config != NULL)
     {
