@@ -15,7 +15,6 @@
 #include"util/to_string.h"
 #include"data_structures/string.h"
 #include<stdarg.h>
-#include <stdio.h>
 #include "platform/thread.h"
 
 // Helpers for log code
@@ -263,19 +262,19 @@ void mint_logger_hotswap()
     project_root = path_normalize(config_get_string(log_config, "mint_root"));
 
     Config* channel_config = config_get_object(log_config, "engine");
-    mint_logger_register_channel_config(0, MINT_LOG_ENGINE, channel_config);
+    mint_logger_update_channel_config(MINT_LOG_ENGINE, channel_config);
     config_destroy(channel_config, false, false);
 
     channel_config = config_get_object(log_config, "memory");
-    mint_logger_register_channel_config(0, MINT_LOG_MEMORY, channel_config);
+    mint_logger_update_channel_config(MINT_LOG_MEMORY, channel_config);
     config_destroy(channel_config, false, false);
 
     channel_config = config_get_object(log_config, "data_structures");
-    mint_logger_register_channel_config(0, MINT_LOG_DATASTRUCTURE, channel_config);
+    mint_logger_update_channel_config(MINT_LOG_DATASTRUCTURE, channel_config);
     config_destroy(channel_config, false, false);
 
     channel_config = config_get_object(log_config, "file_center");
-    mint_logger_register_channel_config(0, MINT_LOG_FILE_CENTER, channel_config);
+    mint_logger_update_channel_config(MINT_LOG_FILE_CENTER, channel_config);
     config_destroy(channel_config, false, false);
 
     for (u8 i = 0; i < num_log_files; i++)
@@ -317,19 +316,13 @@ Mint_Log_Handle mint_logger_register_file(Mint_File_Handle* file)
     return cur_log_idx++;
 }
 
-void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channel channel, Config* config)
+static void config_parse_sources(Mint_Log_Handle* loggers, u8 log_count, Mint_Log_Channel channel, Config* config)
 {
-    if (!initialized)
+    for (u8 j = 0; j < log_count; j++)
     {
-        ENGINE_WARNING("mint_logger_register_channel_config: logger not initialized yet");
-        return;
+        Mint_Logger* view = &logs[loggers[j]];
+        hashmap_clear(&view->channel_source_levels[channel]);
     }
-    ENGINE_ASSERT(config != NULL, "mint_logger_register_channel_config: bad args; config=%p", config);
-
-    Mint_Logger* view = &logs[logger];
-    view->enabled_channels[channel] = config_get_bool(config, "logging");
-    view->channel_levels[channel] = log_level_from_str(config_get_string(config, "log_level").chars);
-
     // Parse sources
     u64 mark = memory_context.scratch_arena->pos;
     Array* relatives = config_get_string_array(config, "search_directories");
@@ -395,17 +388,20 @@ void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channe
             path_append(&builder, string_view(&normalized_sources[min_idx]));
             ENGINE_TRACE("Searching: %s", builder);
 
-            if (string_ends_with(&builder, "/"))
+            File_Info info = file_info(builder.chars);
+            if (info.is_directory)
             {
+                ENGINE_TRACE("TEST");
                 const char** files = files_in_dir(builder.chars, true);
                 for (u64 i = 0; i < buffer_length(files); i++)
                 {
-                    b8 exists = file_info(files[i]).exists;
-                    if (exists)
+                    String_View* source = string_intern(files[i]);
+                    ENGINE_TRACE("Putting file: %sv", *source);
+                    for (u8 j = 0; j < log_count; j++)
                     {
-                        String_View* source = string_intern(files[i]);
-                        hashmap_put(&logs[logger].channel_source_levels[channel], source, &source_severity[min_idx], NULL);
-                        ENGINE_TRACE("Registered source: %c | Severity: %u", files[i], source_severity[min_idx]);
+                        Mint_Logger* view = &logs[loggers[j]];
+                        hashmap_put(&view->channel_source_levels[channel], source, &source_severity[min_idx], NULL);
+                        ENGINE_TRACE("(logger %u) Registered source: %c | Severity: %u", j, files[i], source_severity[min_idx]);
                     }
 
                     freelist_free(memory_context.persistent_heap, (u8*)(files[i]));
@@ -414,12 +410,15 @@ void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channe
             }
             else
             {
-                b8 exists = file_info(builder.chars).exists;
-                if (exists)
+                if (info.exists)
                 {
                     String_View* source = string_intern(builder.chars);
-                    hashmap_put(&logs[logger].channel_source_levels[channel], source, &source_severity[min_idx], NULL);
-                    ENGINE_TRACE("Registered source: %s | Severity: %u", builder, source_severity[min_idx]);
+                    for (u8 j = 0; j < log_count; j++)
+                    {
+                        Mint_Logger* view = &logs[loggers[j]];
+                        hashmap_put(&view->channel_source_levels[channel], source, &source_severity[min_idx], NULL);
+                        ENGINE_TRACE("(logger %u) Registered source: %s | Severity: %u", j, builder, source_severity[min_idx]);
+                    }
                 }
             }
 
@@ -432,6 +431,21 @@ void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channe
     arena_popto(memory_context.scratch_arena, mark);
     array_destroy(sources);
     array_destroy(relatives);
+}
+
+void mint_logger_register_channel_config(Mint_Log_Handle logger, Mint_Log_Channel channel, Config* config)
+{
+    if (!initialized)
+    {
+        ENGINE_WARNING("mint_logger_register_channel_config: logger not initialized yet");
+        return;
+    }
+    ENGINE_ASSERT(config != NULL, "mint_logger_register_channel_config: bad args; config=%p", config);
+
+    Mint_Logger* view = &logs[logger];
+    view->enabled_channels[channel] = config_get_bool(config, "logging");
+    view->channel_levels[channel] = log_level_from_str(config_get_string(config, "log_level").chars);
+    config_parse_sources(&logger, 1, channel, config);
 }
 
 void mint_logger_register_channel(Mint_Log_Handle logger, Mint_Log_Channel channel, const char* level)
@@ -463,6 +477,11 @@ void mint_logger_update_channel_config(Mint_Log_Channel channel, Config* config)
     {
         mint_logger_disable_channel(channel);
     }
+    u64 mark = memory_context.scratch_arena->pos;
+    Mint_Log_Handle* loggers = arallocate_n(memory_context.scratch_arena, Mint_Log_Handle, num_log_files, MINT_ALLOCATION_ZERO);
+    for (u8 i = 0; i < num_log_files; i++) { loggers[i] = i; }
+    config_parse_sources(loggers, num_log_files, channel, config);
+    arena_popto(memory_context.scratch_arena, mark);
 }
 
 

@@ -5,7 +5,7 @@
         "logging": true,
         "log_level": "debug",
         "search_directories": ["src/"],
-        "source_levels": ["client/main.c|trace"]
+        "source_levels": []
     },
 
     "memory": {
