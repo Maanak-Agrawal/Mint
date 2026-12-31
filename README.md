@@ -89,6 +89,12 @@ If you use Mint in your project, attribution is appreciated!
 Consider including a reference to Mint:
 https://github.com/Maanak-Agrawal/Mint
 
+## Usage
+
+To use, create a git submodule:
+`git submodule add https://Maanak-Agrawal/Mint <directory>`
+Then, compile with `DMINT_BUILD_ENGINE=OFF` to disable the `main.c` that ships with Mint.
+
 ## Demonstrations
 
 ### Overview

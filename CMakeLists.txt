@@ -3,6 +3,7 @@ project(Mint C)
 set(CMAKE_C_STANDARD 17)
 
 option(MINT_ENABLE_LOG_ALWAYS_FLUSH "Always flush logger" OFF)
+option(MINT_BUILD_ENGINE "Build the Mint engine with demo code" ON)
 
 # Config 
 add_library(MintConfig INTERFACE)
@@ -264,18 +265,19 @@ target_include_directories(Mint
 target_link_libraries(Mint PUBLIC MintCore MintECS MintGraphics MintAPI MintPhysics)
 target_link_libraries(Mint PRIVATE MintConfig)
 
-# App
-add_executable(MintApp
-    src/client/main.c
-)
+if (MINT_BUILD_ENGINE)
+    add_executable(MintApp
+        src/client/main.c
+    )
 
-target_link_libraries(MintApp
-    PRIVATE Mint
-)
+    target_link_libraries(MintApp
+        PRIVATE Mint
+    )
 
-target_include_directories(MintApp
-    PRIVATE include/internal
-)
+    target_include_directories(MintApp
+        PRIVATE include/internal
+    )
+endif()
 
 # Unit tests (foundation)
 enable_testing()
